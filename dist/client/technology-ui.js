@@ -1,6 +1,6 @@
-import * as E from './engine.js?v=248';
-import {COUNTRY,TECH} from './data.js?v=248';
-import {icon,button,esc,campaignHeading,flag} from './ui.js?v=248';
+import * as E from './engine.js?v=249';
+import {COUNTRY,TECH} from './data.js?v=249';
+import {icon,button,esc,campaignHeading,flag} from './ui.js?v=249';
 
 const catalogs={satellite:['relay','filature','balayage'],hq:['ai','logistics','medical','liaison']};
 const agentMissions={

@@ -1,5 +1,5 @@
 'use strict';
-const {app,Menu,protocol,session,net,dialog,ipcMain}=require('electron');
+const {app,Menu,protocol,session,net,dialog,ipcMain,shell}=require('electron');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs');
@@ -126,7 +126,10 @@ else {
       webPreferences:{session:desktop,preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,devTools:false}
     });
     const {contents}=display;
-    contents.setWindowOpenHandler(()=>({action:'deny'}));
+    contents.setWindowOpenHandler(({url})=>{
+      if(url.startsWith('https://github.com/JFeffe/Sigma2040/compare/'))void shell.openExternal(url).catch(()=>{});
+      return {action:'deny'};
+    });
     contents.on('will-navigate',(event,url)=>{if(!isGameURL(url))event.preventDefault();});
     contents.on('will-attach-webview',(event)=>event.preventDefault());
     contents.on('render-process-gone',(_event,details)=>{

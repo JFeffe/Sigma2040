@@ -1,5 +1,5 @@
-import {readStorageItem} from './storage-keys.js?v=248';
-import {mountRelief} from './orbital-relief.js?v=248';
+import {readStorageItem} from './storage-keys.js?v=249';
+import {mountRelief} from './orbital-relief.js?v=249';
 
 const appearanceKey='shadow-mandate-2040-globe-view';
 const radians=Math.PI/180;
@@ -7,8 +7,10 @@ const turn=2*Math.PI;
 const svgNS='http://www.w3.org/2000/svg';
 
 export function readGlobeAppearance(){
-  try{return readStorageItem(localStorage,appearanceKey)==='orbital'?'orbital':'classic';}
-  catch{return 'classic';}
+  try{
+    if(readStorageItem(globalThis.localStorage,appearanceKey)==='classic')return 'classic';
+  }catch{}
+  return 'orbital';
 }
 
 export function toggleGlobeAppearance(camera){

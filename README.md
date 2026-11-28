@@ -1,8 +1,14 @@
 # Shadow Mandate 2040
 
+## Build 249 — Burgundy orbital globe and shared game client
+
+**[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/49210a313878dea921afb70940f669f5589488ae...build-249)
+
+The campaign opens on the burgundy orbital globe. The web and Windows editions now share the same game client, including portraits, alerts, case files and training screens.
+
 ## Build 248 — Orbital operations and campaign updates
 
-**[Play Shadow Mandate 2040 in English](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/2958b42e39359128578bc23868cecaf7f71e0b06...build-248)
+**[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/2958b42e39359128578bc23868cecaf7f71e0b06...build-248)
 
 Explore the new orbital globe and regional campaigns, run investigations from the redesigned case files, and coordinate satellite and headquarters support. This release brings the latest Windows gameplay and interface changes to the browser, including recruitment filters, refreshed debriefings and updated audio.
 

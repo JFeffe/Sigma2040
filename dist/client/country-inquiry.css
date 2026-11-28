@@ -13,7 +13,10 @@
 .inquiry-action-inputs .icon{width:16px;height:16px}.inquiry-action-inputs .is-inactive{color:#b5b3c2;background:#22232d}.inquiry-action-inputs .inquiry-modifier{background:transparent;color:#c9c2cf;padding-inline:0;flex-basis:100%}
 .inquiry-effects.btn{grid-column:2;grid-row:1;justify-self:end;display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;font-size:14px;font-weight:600;color:#d5edff;border:1px solid #78b9f1;border-radius:5px;padding:9px 10px;background:#203f60;min-height:40px}
 .inquiry-effects.btn::-webkit-details-marker{display:none}.inquiry-effects.btn:hover{background:#2a527a}.inquiry-effects.btn:focus-visible{outline:2px solid #a8d5ff;outline-offset:3px}.inquiry-effects.btn>.icon{width:16px;height:16px}.inquiry-effects.btn[aria-expanded=true]{margin:0}.inquiry-effects.btn[aria-expanded=true]>.icon:last-child{transform:rotate(90deg)}
-
+.inquiry-mechanics{grid-column:1/-1;grid-row:2;margin:0;padding:12px;border:1px solid #4b5c71;border-radius:5px;background:#20232f;color:#d3cddb;font-size:16px;line-height:1.5}.inquiry-mechanics[hidden]{display:none}
+/* The boost occupies the same column as every agent's chance. */
+.inquiry-agents-heading{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:end;margin:12px 0 5px;padding-right:8px}
+.inquiry-agent-label{font-size:14px;margin:0 0 4px}
 
 
 .inquiry-agent-row>.inquiry-agent.btn{grid-template-columns:minmax(0,1fr) 112px;gap:8px}.inquiry-agent-numbers{text-align:center}.inquiry-agent small{font-size:14px}.inquiry-costs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;margin:10px 0 0;padding:10px 0;border-top:1px solid #ffffff20;font-size:14px;line-height:1.5;color:#d3cddb}.inquiry-costs>div{min-width:0}.inquiry-costs strong{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:4px;color:#eee8df}.inquiry-costs .icon{width:17px;height:17px}.inquiry-costs .inquiry-outcomes{display:flex;flex-wrap:wrap;gap:4px 10px}.inquiry-costs .on-success{color:#a7ddbd}.inquiry-costs .on-failure{color:#efb4c0}.inquiry-costs-empty{font-size:14px;margin:10px 0;color:#c9c2cf}

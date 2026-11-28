@@ -1,5 +1,5 @@
-import {localizeContent,translateText} from './localization.js?v=248';
-import {readPreference,writePreference} from './browser-preferences.js?v=248';
+import {localizeContent,translateText} from './localization.js?v=249';
+import {readPreference,writePreference} from './browser-preferences.js?v=249';
 // Non-modal windows live outside #app so rendering the globe never destroys them.
 export function clampWindowPosition(x,y,width,height,viewportWidth,viewportHeight){
  return {x:Math.max(8,Math.min(x,Math.max(8,viewportWidth-width-8))),y:Math.max(8,Math.min(y,Math.max(8,viewportHeight-height-8)))};
@@ -16,13 +16,13 @@ export function resizeWindowRect(rect,edge,dx,dy,vw,vh){
 }
 export function createFloatingWindows(doc=document,win=window){
  const records=new Map();let layer=1000;
- let savedLayouts={};try{savedLayouts=JSON.parse(readPreference('sigma-window-layouts-v210','{}'))||{};}catch{}
+ let savedLayouts={};try{savedLayouts=JSON.parse(readPreference('shadow-mandate-window-layouts-v210','{}'))||{};}catch{}
  const valid=p=>p&&['x','y','width'].every(k=>Number.isFinite(p[k]))&&p.width>=200;
  const remember=r=>{
   if(r.defaultRect&&!r.customRect)return;
   const p={x:r.x,y:r.y,width:r.width,...(r.defaultRect?{customRect:true,height:r.height}:{autoHeight:true})};
   savedLayouts[r.key]=p;savedLayouts[r.key.split(':')[0]]=p;
-  writePreference('sigma-window-layouts-v210',JSON.stringify(savedLayouts));
+  writePreference('shadow-mandate-window-layouts-v210',JSON.stringify(savedLayouts));
  };
  function keepInView(r,bottom){
   if(r.el.hidden)return;

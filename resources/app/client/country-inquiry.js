@@ -1,15 +1,15 @@
-import {localizeContent} from './localization.js?v=248';
-import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=248';
-import {isTutorial,tutorialHint} from './tutorial-rules.js?v=248';
-import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=248';
-import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=248';
-import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=248';
-import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=248';
-import * as E from './engine.js?v=248';
-import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=248';
-import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=248';
-import {suspectPortrait} from './fracture-profiles.js?v=248';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup,missionBoostLabel} from './operations-ui.js?v=248';
+import {localizeContent} from './localization.js?v=249';
+import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=249';
+import {isTutorial,tutorialHint} from './tutorial-rules.js?v=249';
+import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=249';
+import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=249';
+import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=249';
+import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=249';
+import * as E from './engine.js?v=249';
+import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=249';
+import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=249';
+import {suspectPortrait} from './fracture-profiles.js?v=249';
+import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup,missionBoostLabel} from './operations-ui.js?v=249';
 
 const relevant=new Set(['contacts','collect','analyze','surveil','authorize','prepare','arrest','influence','intimidate','hack','drone']);
 // The dropdown owns the ordering. Never maintain a second ordered action list.

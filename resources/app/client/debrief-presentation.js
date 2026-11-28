@@ -1,6 +1,6 @@
-import {formatText,setLocalizedHTML,translateText} from './localization.js?v=248';
-import {menuMotionReduced} from './main-menu.js?v=248';
-import {button} from './ui.js?v=248';
+import {formatText,setLocalizedHTML,translateText} from './localization.js?v=249';
+import {menuMotionReduced} from './main-menu.js?v=249';
+import {button} from './ui.js?v=249';
 
 const openingDuration=1360;
 const wipeDuration=120;

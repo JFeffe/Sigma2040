@@ -1,6 +1,6 @@
-import {COUNTRY} from './data.js?v=248';
-import {esc,flag,icon} from './ui.js?v=248';
-import {travelInProgress} from './engine.js?v=248';
+import {COUNTRY} from './data.js?v=249';
+import {esc,flag,icon} from './ui.js?v=249';
+import {travelInProgress} from './engine.js?v=249';
 export function agentLocation(a,{compact=false,pin=false,flagOnly=false}={}){
  const moving=travelInProgress(a),from=moving?(a.task.origin||a.country):a.country,to=a.task?.target;
  const location=esc(COUNTRY[from].name)+(moving?' → '+esc(COUNTRY[to].name):'');

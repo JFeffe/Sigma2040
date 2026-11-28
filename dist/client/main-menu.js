@@ -1,13 +1,13 @@
-import {hasReviewedPatchNotes,unreadPatchCount} from './patch-notes.js?v=248';
-import {AI_LEVELS} from './ai-difficulty.js?v=248';
-import {BUILD_VERSION} from './build-version.js?v=248';
-import {menuTitleMarkup} from './menu-title.js?v=248';
-import {campaignRules} from './campaign-rules.js?v=248';
-import {renderRatio} from './graphics.js?v=248';
-import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=248';
-import {hasDesktopDisplay} from './desktop-display.js?v=248';
-import {brand,button,esc,icon} from './ui.js?v=248';
-import {COUNTRY} from './data.js?v=248';
+import {hasReviewedPatchNotes,unreadPatchCount} from './patch-notes.js?v=249';
+import {AI_LEVELS} from './ai-difficulty.js?v=249';
+import {BUILD_VERSION} from './build-version.js?v=249';
+import {menuTitleMarkup} from './menu-title.js?v=249';
+import {campaignRules} from './campaign-rules.js?v=249';
+import {renderRatio} from './graphics.js?v=249';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=249';
+import {hasDesktopDisplay} from './desktop-display.js?v=249';
+import {brand,button,esc,icon} from './ui.js?v=249';
+import {COUNTRY} from './data.js?v=249';
 export function menuChromeMarkup(){
  const build=`<button type="button" class="menu-build" data-cmd="patch-notes">BUILD ${BUILD_VERSION}</button>`;
  return `<div class="menu-chrome">${build}${button(icon('arrow')+'<span>Retour</span>','menu-back','small command-back')}</div>`;

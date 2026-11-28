@@ -1,11 +1,11 @@
-import {formatText,gameLanguage,translateText} from './localization.js?v=248';
-import {selectOperationMap,travelTurns} from './operation-map.js?v=248';
-import {operationRegion} from './operation-regions.js?v=248';
-import {COUNTRY,DISPLAY_ROSTER,STAT_NAMES,TALENTS} from './data.js?v=248';
-import {draftCountry,draftRoundOrder} from './game-setup.js?v=248';
-import {brand,button,flag,esc,icon,portrait,talentIcon,talentTooltip,sortedTalents} from './ui.js?v=248';
-import {recruitCard,recruitControls,recruitGrid,visibleRecruits,statHelp} from './recruit-selection.js?v=248';
-import {teamBalanceMarkup} from './team-balance.js?v=248';
+import {formatText,gameLanguage,translateText} from './localization.js?v=249';
+import {selectOperationMap,travelTurns} from './operation-map.js?v=249';
+import {operationRegion} from './operation-regions.js?v=249';
+import {COUNTRY,DISPLAY_ROSTER,STAT_NAMES,TALENTS} from './data.js?v=249';
+import {draftCountry,draftRoundOrder} from './game-setup.js?v=249';
+import {brand,button,flag,esc,icon,portrait,talentIcon,talentTooltip,sortedTalents} from './ui.js?v=249';
+import {recruitCard,recruitControls,recruitGrid,visibleRecruits,statHelp} from './recruit-selection.js?v=249';
+import {teamBalanceMarkup} from './team-balance.js?v=249';
 
 export function operationMapMarkup(ids,hq=null,regionRules){
  if(!ids?.length)return '';

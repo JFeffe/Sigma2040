@@ -1,7 +1,7 @@
-import {visiblePlots,visibleLogs} from './engine.js?v=248';
-import {COUNTRY} from './data.js?v=248';
-import {formatText,translateText} from './localization.js?v=248';
-import {esc} from './ui.js?v=248';
+import {visiblePlots,visibleLogs} from './engine.js?v=249';
+import {COUNTRY} from './data.js?v=249';
+import {formatText,translateText} from './localization.js?v=249';
+import {esc} from './ui.js?v=249';
 
 function alertItem(plot,turn){
  const turns=Math.max(0,plot.turn-turn+1);
@@ -20,4 +20,3 @@ export function newsTicker(s){
  const content=items.join(''),duration=Math.max(35,content.replace(/<[^>]*>/g,'').length/9);
  return `<section class="news-ticker" aria-label="Bulletin de renseignements et alertes"><span class="news-brand"><b>Info</b></span><div class="news-window" tabindex="0" aria-label="Actualités défilantes. Survoler ou sélectionner pour suspendre."><div class="news-track" style="--news-duration:${duration}s"><div class="news-group">${content}</div><div class="news-group" aria-hidden="true" inert>${content}</div></div></div><button class="news-journal" data-cmd="nav" data-id="journal" title="Lire toutes les actualités">Journal</button></section>`;
 }
-

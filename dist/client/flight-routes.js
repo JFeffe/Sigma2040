@@ -1,4 +1,4 @@
-import {COUNTRY} from './data.js?v=248';
+import {COUNTRY} from './data.js?v=249';
 
 // Representative commercial corridors. Coordinates are [longitude, latitude].
 // Qantas/LATAM connect Sydney to Brazil via Santiago; Qantas connects London via Singapore.

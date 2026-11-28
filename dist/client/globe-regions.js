@@ -1,8 +1,8 @@
-import {COUNTRY} from './data.js?v=248';
-import {translateText} from './localization.js?v=248';
-import {activeRegionalCountry} from './operation-map.js?v=248';
-import {OPERATION_REGIONS,operationRegion} from './operation-regions.js?v=248';
-import {esc,icon} from './ui.js?v=248';
+import {COUNTRY} from './data.js?v=249';
+import {translateText} from './localization.js?v=249';
+import {activeRegionalCountry} from './operation-map.js?v=249';
+import {OPERATION_REGIONS,operationRegion} from './operation-regions.js?v=249';
+import {esc,icon} from './ui.js?v=249';
 
 const views=['all','active','countries'];
 const viewNames={

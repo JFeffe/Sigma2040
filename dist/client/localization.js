@@ -1,6 +1,6 @@
-import {readPreference,writePreference} from './browser-preferences.js?v=248';
-import {ENGLISH_MESSAGES} from './locale-en.js?v=248';
-import {RESEARCH_ICON_PATH,strokeIcon} from './game-icon.js?v=248';
+import {readPreference,writePreference} from './browser-preferences.js?v=249';
+import {ENGLISH_MESSAGES} from './locale-en.js?v=249';
+import {RESEARCH_ICON_PATH,strokeIcon} from './game-icon.js?v=249';
 
 const LANGUAGE_KEY='shadow-mandate-2040-language';
 const linkedLanguage=new URLSearchParams(globalThis.location?.search).get('lang');
@@ -77,10 +77,11 @@ function translate(key,depth=0){
   const match=pattern.regex.exec(key);
   if(!match)continue;
   const values=new Map(pattern.slots.map((id,i)=>[id,match[i+1]]));
-  return pattern.english.replace(slot,(placeholder,id)=>{
+  const translated=pattern.english.replace(slot,(placeholder,id)=>{
    const value=values.get(id);
    return value===undefined?placeholder:translate(value,depth+1);
   });
+  if(translated!==key)return translated;
  }
  // Some reports are assembled from several independently displayed labels.
  const pieces=key.split(/( · | — | \/ | \| | ; |, )/u);

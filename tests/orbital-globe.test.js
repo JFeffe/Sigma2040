@@ -104,6 +104,27 @@ test('The appearance button precedes the foreign agents, and the two views share
   assert.deepEqual(camera,before);
 });
 
+test('The burgundy orbital globe is the default and a saved classic view is restored',()=>{
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'localStorage');
+  const preferences=new Map();
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>preferences.get(key)??null,
+    setItem:(key,value)=>preferences.set(key,value),
+  }});
+  try{
+    const camera=createCamera();
+    assert.equal(camera.appearance,'orbital');
+    toggleGlobeAppearance(camera);
+    assert.equal(createCamera().appearance,'classic');
+    preferences.clear();
+    preferences.set('sigma2040-globe-view','classic');
+    assert.equal(createCamera().appearance,'classic');
+  }finally{
+    if(previous)Object.defineProperty(globalThis,'localStorage',previous);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('Globe satellites and HQ open their slots and share the activity icon while occupied',()=>{
   const s=createGame('FR',['p0','p12','p13','p21'],42);
   assert.match(headquartersMarker(s),/data-cmd="support-slot" data-id="hq" aria-label="Poste du QG · Disponible"/);

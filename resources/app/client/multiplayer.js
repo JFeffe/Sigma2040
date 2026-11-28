@@ -1,17 +1,18 @@
-import {localizeContent,translateText} from './localization.js?v=248';
-import {confirmInGame} from './dialog-behavior.js?v=248';
-import {resetRecruitFilters,toggleRecruitSelection} from './recruit-selection.js?v=248';
-import {GAME_MODES,reorderTeam} from './game-setup.js?v=248';
-import {draftScreen,draftCandidate} from './draft-ui.js?v=248';
-import {aiDifficultyControl} from './ai-difficulty.js?v=248';
-import {OBSERVER_COLORS} from './map-markers.js?v=248';
-import {setupScreen} from './screens.js?v=248';
-import {PROTOCOL,playingMembers,newRoom,joinRoom,disconnect,execute,roomView,restoreRoom} from './multiplayer-core.js?v=248';
-import {RelayPeer} from './relay.js?v=248';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER,DEFAULT_TEAM_IDS} from './data.js?v=248';
-import {brand,esc,button,flag,portrait,statlines,talents,nationalities,countryOption,countrySelect} from './ui.js?v=248';
-const ACTIVE='sigma-active-multiplayer';
-const SAVE='sigma2040-multiplayer-v1',BACKUP='sigma2040-multiplayer-before-free-actions-v82';
+import {localizeContent,translateText} from './localization.js?v=249';
+import {legacyStorageKey,readStorageItem} from './storage-keys.js?v=249';
+import {confirmInGame} from './dialog-behavior.js?v=249';
+import {resetRecruitFilters,toggleRecruitSelection} from './recruit-selection.js?v=249';
+import {GAME_MODES,reorderTeam} from './game-setup.js?v=249';
+import {draftScreen,draftCandidate} from './draft-ui.js?v=249';
+import {aiDifficultyControl} from './ai-difficulty.js?v=249';
+import {OBSERVER_COLORS} from './map-markers.js?v=249';
+import {setupScreen} from './screens.js?v=249';
+import {PROTOCOL,playingMembers,newRoom,joinRoom,disconnect,execute,roomView,restoreRoom} from './multiplayer-core.js?v=249';
+import {RelayPeer} from './relay.js?v=249';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER,DEFAULT_TEAM_IDS} from './data.js?v=249';
+import {brand,esc,button,flag,portrait,statlines,talents,nationalities,countryOption,countrySelect} from './ui.js?v=249';
+const ACTIVE='shadow-mandate-active-multiplayer';
+const SAVE='shadow-mandate-2040-multiplayer-v1',BACKUP='shadow-mandate-2040-multiplayer-before-free-actions-v82';
 const PUBLIC_GAME_URL='https://sigma-2040.docile-hero-2836.chatgpt.site/';
 const invitationId=/^[a-zA-Z0-9-]{20,80}$/;
 function invitationFromHash(hash){
@@ -26,7 +27,7 @@ export class Multiplayer{
  observe(country){if(!this.host||!this.observer)return;this.observedCountry=country;this.hooks.close();this.receive(roomView(this.room,this.token,country));}
  get host(){return !!this.room;}
  get me(){return this.snapshot?.members.find(m=>m.country===this.snapshot.country);}
- hasSave(){try{return !!localStorage.getItem(SAVE);}catch{return false;}}
+ hasSave(){try{return !!readStorageItem(localStorage,SAVE);}catch{return false;}}
  invitation(){try{return invitationFromHash(location.hash.slice(1));}catch{return '';}}
  parseInvitation(value){
   const input=String(value).trim();
@@ -71,7 +72,7 @@ export class Multiplayer{
   if(this.hooks.openEntry)this.hooks.openEntry(html);else this.hooks.modal(html);
  }
  async restoreSession(){
-  let saved,active;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null');active=JSON.parse(sessionStorage.getItem(ACTIVE)||'null');}catch{}
+  let saved,active;try{saved=JSON.parse(readStorageItem(localStorage,SAVE)||'null');active=JSON.parse(readStorageItem(sessionStorage,ACTIVE)||'null');}catch{}
   const invite=this.invitation();
   // A host opening their own invitation must resume the authoritative room, not join as a guest.
   if(saved&&(active?.host&&active.details?.id===saved.id||invite===saved.id+'.'+saved.invite)){await this.resume();return true;}
@@ -83,7 +84,16 @@ export class Multiplayer{
   if(this.active)throw Error('Quittez votre session actuelle avant de rejoindre une autre partie.');
   await this.loadPeer();this.active=true;this.room=room;this.details=room?{id:room.id,invite:room.invite}:details;this.status='Connexion au salon…';this.epoch++;const epoch=this.epoch;
   if(room)this.token=room.members.find(m=>m.host).token;
-  else{try{this.token=sessionStorage.getItem('sigma-seat-'+details.id)||localStorage.getItem('sigma-seat-'+details.id)||uid();sessionStorage.setItem('sigma-seat-'+details.id,this.token);localStorage.setItem('sigma-seat-'+details.id,this.token);}catch{this.token=uid();}}
+  else{
+   const seatKey='shadow-mandate-seat-'+details.id;
+   let token;
+   try{
+    token=readStorageItem(sessionStorage,seatKey)||readStorageItem(localStorage,seatKey)||uid();
+    sessionStorage.setItem(seatKey,token);
+    localStorage.setItem(seatKey,token);
+   }catch{}
+   this.token=token??uid();
+  }
   this.name=name;try{sessionStorage.setItem(ACTIVE,JSON.stringify({host:!!room,details:this.details,name}));}catch{}if(this.host)this.publish();this.peer=new (globalThis.Peer||RelayPeer)(room?'shadow-mandate-2040-'+room.id:undefined,{details:this.details,hostToken:this.host?this.token:null});
   this.peer.on('open',()=>{if(epoch!==this.epoch)return;this.status=this.host?'':'Connexion à l’hôte…';if(this.host){this.publish();}else this.connectGuest();this.refreshPanel();});
   this.peer.on('connection',conn=>{if(epoch!==this.epoch||!this.host){conn.close();return;}this.attachHost(conn);});
@@ -93,7 +103,7 @@ export class Multiplayer{
   this.panel();
  }
  async create(name,country,gameMode='regular'){if(this.hasSave()&&!await confirmInGame('Créer ce salon remplacera la sauvegarde multijoueur hébergée sur cet appareil. Continuer ?'))return;return this.connect(newRoom(uid(),uid(),uid(),name,country,gameMode,1),null,name);}
- resume(raw=null){const original=raw?JSON.stringify(raw):localStorage.getItem(SAVE),parsed=JSON.parse(original),room=restoreRoom(parsed);if(parsed.protocol===1&&!localStorage.getItem(BACKUP))localStorage.setItem(BACKUP,original);return this.connect(room,null,room.members.find(m=>m.host).name);}
+ resume(raw=null){const original=raw?JSON.stringify(raw):readStorageItem(localStorage,SAVE),parsed=JSON.parse(original),room=restoreRoom(parsed);if(parsed.protocol===1&&!readStorageItem(localStorage,BACKUP))localStorage.setItem(BACKUP,original);return this.connect(room,null,room.members.find(m=>m.host).name);}
  connectGuest(){if(!this.active||this.host||this.connection?.open||this.connecting)return;this.connecting=true;this.status='Connexion à l’hôte…';const conn=this.peer.connect('shadow-mandate-2040-'+this.details.id,{reliable:true,serialization:'binary'});this.connection=conn;const epoch=this.epoch;this.lastHost=Date.now();conn.on('open',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;conn.send({kind:'hello',protocol:PROTOCOL,invite:this.details.invite,token:this.token,name:this.name});});conn.on('data',data=>{if(epoch!==this.epoch||this.connection!==conn)return;this.lastHost=Date.now();if(data?.kind==='snapshot'){this.status='';this.receive(data.value);}else if(data?.kind==='ack'){this.finishPending(data);}else if(data?.kind==='error'){this.hooks.toast(data.message);this.status=data.message;this.refreshPanel();}else if(data?.kind==='pong'){}else if(data?.kind==='removed'){this.leave();this.hooks.toast('Votre pays a été confié à un PNJ par l’hôte.');}});conn.on('close',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Hôte déconnecté — la partie est en pause.';this.hooks.render();});conn.on('error',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Liaison avec l’hôte impossible. Réessayez depuis un autre réseau.';this.refreshPanel();});setTimeout(()=>{if(epoch===this.epoch&&this.connection===conn&&!conn.open){this.connecting=false;this.retryPaused=true;conn.close();this.status='La liaison avec l’hôte n’a pas abouti. Vérifiez qu’il est connecté ; certains réseaux peuvent bloquer la connexion.';this.refreshPanel();}},25000).unref?.();}
  attachHost(conn){let token=null,last=Date.now();const epoch=this.epoch;conn.on('data',data=>{
   if(epoch!==this.epoch||!this.room||!data||typeof data!=='object')return;
@@ -116,8 +126,8 @@ export class Multiplayer{
  finishPending(data){if(this.pending?.message.seq!==data.seq)return;const pending=this.pending;this.pending=null;data.ok?pending.resolve(data):pending.reject(Error(data.message));this.hooks.render();}
  tick(){if(!this.active)return;const now=Date.now();if(this.host){let changed=false;for(const [token,link] of this.links){const member=this.room.members.find(m=>m.token===token);if(member?.connected&&now-link.last>15000){disconnect(this.room,token);changed=true;}}if(changed)this.publish();}
   else{if(this.connection?.open){this.connection.send({kind:'ping'});if(now-this.lastHost>15000&&!this.status){this.status='Connexion perdue — attente de l’hôte.';this.hooks.render();}if(this.pending&&now-this.pending.sent>4000){this.pending.sent=now;this.connection.send(this.pending.message);}}else if(this.peer?.open&&!this.retryPaused)this.connectGuest();}}
- leave(){try{sessionStorage.removeItem(ACTIVE);}catch{}this.epoch++;this.active=false;this.peer?.destroy();this.peer=null;this.links.clear();this.room=null;this.snapshot=null;this.connection=null;this.connecting=false;this.retryPaused=false;this.pending?.reject(Error('Session quittée.'));this.pending=null;this.status='';this.seq=0;this.draft=null;this.draftCountry=null;this.observedCountry=null;return this.hooks.leave();}
- export(backup=false){if(backup){const raw=localStorage.getItem(BACKUP);if(!raw)throw Error('Aucune copie multijoueur antérieure dans ce navigateur.');const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='shadow-mandate-2040-multi-avant-economie-v82.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}if(!this.room)throw Error('Seul l’hôte possède la sauvegarde complète.');const url=URL.createObjectURL(new Blob([JSON.stringify(this.room)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`shadow-mandate-2040-multi-jour-${this.room.game?.turn||1}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ leave(){try{sessionStorage.removeItem(ACTIVE);sessionStorage.removeItem(legacyStorageKey(ACTIVE));}catch{}this.epoch++;this.active=false;this.peer?.destroy();this.peer=null;this.links.clear();this.room=null;this.snapshot=null;this.connection=null;this.connecting=false;this.retryPaused=false;this.pending?.reject(Error('Session quittée.'));this.pending=null;this.status='';this.seq=0;this.draft=null;this.draftCountry=null;this.observedCountry=null;return this.hooks.leave();}
+ export(backup=false){if(backup){const raw=readStorageItem(localStorage,BACKUP);if(!raw)throw Error('Aucune copie multijoueur antérieure dans ce navigateur.');const url=URL.createObjectURL(new Blob([raw],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='shadow-mandate-2040-multi-avant-economie-v82.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return;}if(!this.room)throw Error('Seul l’hôte possède la sauvegarde complète.');const url=URL.createObjectURL(new Blob([JSON.stringify(this.room)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`shadow-mandate-2040-multi-jour-${this.room.game?.turn||1}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  refreshPanel(){if(this.snapshot?.phase==='playing'){this.hooks.render();if(document.querySelector('dialog[open] #mpLobby'))this.panel();}else this.panel();}
  panel(){
   if(!this.active){this.entry();return;}

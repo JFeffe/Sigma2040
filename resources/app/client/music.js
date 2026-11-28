@@ -1,9 +1,10 @@
-import {translateText} from './localization.js?v=248';
-import {settingsSlider,settingsToggle} from './settings-controls.js?v=248';
-const KEY='sigma2040-music';
+import {readStorageItem} from './storage-keys.js?v=249';
+import {translateText} from './localization.js?v=249';
+import {settingsSlider,settingsToggle} from './settings-controls.js?v=249';
+const KEY='shadow-mandate-2040-music';
 export const TRACKS=[{title:'Ticking Shadows — A Cello Study',artist:'AICanvas',src:'ticking-shadows.mp3'},{title:'Steering Politics',artist:'Grand Project',src:'steering-politics.mp3'},{title:'The Perfect System',artist:'Grand Project',src:'the-perfect-system.mp3'}];
 let prefs={enabled:true,volume:20};
-try{const p=JSON.parse(localStorage.getItem(KEY)||'{}');prefs={enabled:p.enabled!==false,volume:Number.isFinite(p.volume)?Math.max(0,Math.min(100,p.volume)):20};}catch{}
+try{const p=JSON.parse(readStorageItem(localStorage,KEY)||'{}');prefs={enabled:p.enabled!==false,volume:Number.isFinite(p.volume)?Math.max(0,Math.min(100,p.volume)):20};}catch{}
 const interactionRequired='La musique démarrera à votre première interaction.';
 let decks=[],current=0,index=0,started=false,loading=false,fade=null,last=0,unlocked=false,message=interactionRequired;
 function announce(){document.querySelectorAll('[data-music-status]').forEach(el=>el.textContent=translateText(message));}

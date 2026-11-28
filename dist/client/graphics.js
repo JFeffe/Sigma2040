@@ -1,6 +1,6 @@
-import {readStorageItem} from './storage-keys.js?v=248';
+import {readStorageItem} from './storage-keys.js?v=249';
 
-import {settingsSelect} from './settings-controls.js?v=248';
+import {settingsSelect} from './settings-controls.js?v=249';
 
 const KEY='shadow-mandate-2040-graphics-quality';
 export const GRAPHICS={ '1080p':{width:1920,height:1080,terrain:640},'1440p':{width:2560,height:1440,terrain:800},'4k':{width:3840,height:2160,terrain:1200} };

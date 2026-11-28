@@ -1,66 +1,66 @@
-import {gameLanguage,setGameLanguage,translateText,localizeContent,setLocalizedHTML} from './localization.js?v=248';
-import {mapCountries,countryOnMap,selectOperationMap} from './operation-map.js?v=248';
-import {focusChoice,mountChoiceControls} from './choice-controls.js?v=248';
-import {isCompactTutorial} from './tutorial-compact.js?v=248';
-import {dismissAttackDelays} from './attack-delay-ui.js?v=248';
-import {createGameWorkspace} from './workspace-windows.js?v=248';
-import {isNpcTutorial,tutorialGuaranteed,tutorialRiskNote} from './tutorial-mode.js?v=248';
-import {readPreference,writePreference} from './browser-preferences.js?v=248';
-import {tutorialPendingOrders,tutorialHint} from './tutorial-rules.js?v=248';
-import {isTutorial,createTutorialGame,tutorialObjective,tutorialMission,readTutorialProgress,saveTutorialProgress} from './tutorial.js?v=248';
-import {newGameMenu} from './new-game-menu.js?v=248';
-import {tutorialMenu,tutorialGuide,markTutorialControls} from './tutorial-ui.js?v=248';
-import {createMapAgentActivation} from './map-agent-activation.js?v=248';
-import {GAME_MODES,usesDraft,createDraft,selectParticipants,draftCountry,pickDraftAgent,advanceNpcDraft,reorderTeam} from './game-setup.js?v=248';
-import {draftScreen,draftCandidate} from './draft-ui.js?v=248';
-import {agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment} from './deployment.js?v=248';
-import {refreshCountryInquiry,handleInquiryCommand,handleInquiryChange} from './country-inquiry.js?v=248';
-import {setRecruitFilter,resetRecruitFilters,toggleRecruitSelection,recruitDetails} from './recruit-selection.js?v=248';
-import {aiDifficultyControl,AI_LEVELS} from './ai-difficulty.js?v=248';
+import {gameLanguage,setGameLanguage,translateText,localizeContent,setLocalizedHTML} from './localization.js?v=249';
+import {mapCountries,countryOnMap,selectOperationMap} from './operation-map.js?v=249';
+import {focusChoice,mountChoiceControls} from './choice-controls.js?v=249';
+import {isCompactTutorial} from './tutorial-compact.js?v=249';
+import {dismissAttackDelays} from './attack-delay-ui.js?v=249';
+import {createGameWorkspace} from './workspace-windows.js?v=249';
+import {isNpcTutorial,tutorialGuaranteed,tutorialRiskNote} from './tutorial-mode.js?v=249';
+import {readPreference,writePreference} from './browser-preferences.js?v=249';
+import {tutorialPendingOrders,tutorialHint} from './tutorial-rules.js?v=249';
+import {isTutorial,createTutorialGame,tutorialObjective,tutorialMission,readTutorialProgress,saveTutorialProgress} from './tutorial.js?v=249';
+import {newGameMenu} from './new-game-menu.js?v=249';
+import {tutorialMenu,tutorialGuide,markTutorialControls} from './tutorial-ui.js?v=249';
+import {createMapAgentActivation} from './map-agent-activation.js?v=249';
+import {GAME_MODES,usesDraft,createDraft,selectParticipants,draftCountry,pickDraftAgent,advanceNpcDraft,reorderTeam} from './game-setup.js?v=249';
+import {draftScreen,draftCandidate} from './draft-ui.js?v=249';
+import {agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment} from './deployment.js?v=249';
+import {refreshCountryInquiry,handleInquiryCommand,handleInquiryChange} from './country-inquiry.js?v=249';
+import {setRecruitFilter,resetRecruitFilters,toggleRecruitSelection,recruitDetails} from './recruit-selection.js?v=249';
+import {aiDifficultyControl,AI_LEVELS} from './ai-difficulty.js?v=249';
 let setupDifficulty='bb2',setupMode='regular',setupDraft=null,setupConfirmed=false,setupDraftCandidate=null,setupMap=null;
-import {selectOrderTarget} from './order-targets.js?v=248';
-import {patchNotesPage} from './patch-notes.js?v=248';
+import {selectOrderTarget} from './order-targets.js?v=249';
+import {patchNotesPage} from './patch-notes.js?v=249';
 let menuPage='home',multiplayerPage='';
-import './report-tooltips.js?v=248';
-import {createInquiryTracker} from './inquiry-notifications.js?v=248';
-import {campaignRules} from './campaign-rules.js?v=248';
-import {patchOrderDialog} from './order-dialog.js?v=248';
-import {setGraphicsQuality} from './graphics.js?v=248';
-import {changeDesktopDisplay,initDesktopDisplay} from './desktop-display.js?v=248';
-import {requestGameFrame} from './frame-clock.js?v=248';
-import {forgetLegacyCampaign,readCampaign} from './save-compat.js?v=248';
-import {canDeleteCampaignSlot,createBrowserCampaignStore,createCampaignSaves,firstFreeCampaignSlot,isCampaignSlot,latestCampaignSlot} from './campaign-slots.js?v=248';
-import {saveScreen,saveSlotPicker,saveConfirmation,saveDeletionConfirmation} from './save-ui.js?v=248';
-import {endingScreen,mountEnding} from './ending-ui.js?v=248';
-import {wikiPanel,wikiResults} from './wiki.js?v=248';
-import {sortTable} from './data-tables.js?v=248';
-import {startClock,elapsedMs,formatDuration,clockMarkup} from './campaign-clock.js?v=248';
-import {selectSupportSlot,selectSupportTarget,technologyCancellationMarkup} from './technology-ui.js?v=248';
-import {mountModuleDrag} from './module-drag.js?v=248';
-import {campaignSummary} from './campaign-stats.js?v=248';
-import {missionCards,missionRevealMarkup,revealDelay} from './mission-reveal.js?v=248';
-import {debriefFrameMarkup,updateDebriefFrame,startDebriefOpening,stopDebriefMotion,wipeDebriefPage} from './debrief-presentation.js?v=248';
-import {cooperationRules} from './cooperation.js?v=248';
-import {bindBackdropDismiss,confirmInGame} from './dialog-behavior.js?v=248';
-import {eventsGuide} from './events-ui.js?v=248';
-import {prestigeHistory} from './prestige.js?v=248';
-import {Multiplayer} from './multiplayer.js?v=248';
-import {mainMenu,optionPage,optionsNavigation,menuChromeMarkup,menuSkyMarkup,menuMotionReduced,mountMenuEarth,mountMenuIntro,slideMenuPage} from './main-menu.js?v=248';
-import {initMusic,setMusic,nextTrack} from './music.js?v=248';
-import {suspectProfile} from './fracture-profiles.js?v=248';
-import {investigationSnapshot,investigationHighlights,milestoneBanner} from './milestones.js?v=248';
-import {trackExperience,trackThreatCues,resetExperience,paintResourceFeedback,settingsMarkup,applyPreferences,updatePreference,playCue,preloadLogoCue,dismissNotices} from './experience.js?v=248';
-import {stageSignal,turnSignals,orderFeedback,paintSignals,clearSignals} from './feedback.js?v=248';
-import {diplomacyOutcome,selectGovernmentFavor} from './command-ui.js?v=248';
-import {proofTitle} from './intelligence.js?v=248';
-import {missionCostsMarkup,missionTimingMarkup,missionBoostLabel,forecastMarkup,caseBrief} from './operations-ui.js?v=248';
-import {agentMenuActions,locationActions,actionOptions,actionEffects,actionResources,actionUnavailable,countryOptions,progressMarkup} from './presentation.js?v=248';
-import {syncCameraTurn,createCamera,mountMap,focusCountry,renderMap} from './map.js?v=248';
-import {gameShell} from './shell.js?v=248';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,DEFAULT_TEAM_IDS,TALENTS,STAT_NAMES,ACTIONS,CELLS,TECH,regionalAgentProfile} from './data.js?v=248';
-import * as E from './engine.js?v=248';
-import {esc,icon,button,flag,nationalities,nationalityFlags,regionalBonusLabels,portrait,statlines,talents,brand,formatScore,countryOption,countrySelect} from './ui.js?v=248';
-import {setupScreen,makeScreens} from './screens.js?v=248';
+import './report-tooltips.js?v=249';
+import {createInquiryTracker} from './inquiry-notifications.js?v=249';
+import {campaignRules} from './campaign-rules.js?v=249';
+import {patchOrderDialog} from './order-dialog.js?v=249';
+import {setGraphicsQuality} from './graphics.js?v=249';
+import {changeDesktopDisplay,initDesktopDisplay} from './desktop-display.js?v=249';
+import {requestGameFrame} from './frame-clock.js?v=249';
+import {forgetLegacyCampaign,readCampaign} from './save-compat.js?v=249';
+import {canDeleteCampaignSlot,createBrowserCampaignStore,createCampaignSaves,firstFreeCampaignSlot,isCampaignSlot,latestCampaignSlot} from './campaign-slots.js?v=249';
+import {saveScreen,saveSlotPicker,saveConfirmation,saveDeletionConfirmation} from './save-ui.js?v=249';
+import {endingScreen,mountEnding} from './ending-ui.js?v=249';
+import {wikiPanel,wikiResults} from './wiki.js?v=249';
+import {sortTable} from './data-tables.js?v=249';
+import {startClock,elapsedMs,formatDuration,clockMarkup} from './campaign-clock.js?v=249';
+import {selectSupportSlot,selectSupportTarget,technologyCancellationMarkup} from './technology-ui.js?v=249';
+import {mountModuleDrag} from './module-drag.js?v=249';
+import {campaignSummary} from './campaign-stats.js?v=249';
+import {missionCards,missionRevealMarkup,revealDelay} from './mission-reveal.js?v=249';
+import {debriefFrameMarkup,updateDebriefFrame,startDebriefOpening,stopDebriefMotion,wipeDebriefPage} from './debrief-presentation.js?v=249';
+import {cooperationRules} from './cooperation.js?v=249';
+import {bindBackdropDismiss,confirmInGame} from './dialog-behavior.js?v=249';
+import {eventsGuide} from './events-ui.js?v=249';
+import {prestigeHistory} from './prestige.js?v=249';
+import {Multiplayer} from './multiplayer.js?v=249';
+import {mainMenu,optionPage,optionsNavigation,menuChromeMarkup,menuSkyMarkup,menuMotionReduced,mountMenuEarth,mountMenuIntro,slideMenuPage} from './main-menu.js?v=249';
+import {initMusic,setMusic,nextTrack} from './music.js?v=249';
+import {suspectProfile} from './fracture-profiles.js?v=249';
+import {investigationSnapshot,investigationHighlights,milestoneBanner} from './milestones.js?v=249';
+import {trackExperience,trackThreatCues,resetExperience,paintResourceFeedback,settingsMarkup,applyPreferences,updatePreference,playCue,preloadLogoCue,dismissNotices} from './experience.js?v=249';
+import {stageSignal,turnSignals,orderFeedback,paintSignals,clearSignals} from './feedback.js?v=249';
+import {diplomacyOutcome,selectGovernmentFavor} from './command-ui.js?v=249';
+import {proofTitle} from './intelligence.js?v=249';
+import {missionCostsMarkup,missionTimingMarkup,missionBoostLabel,forecastMarkup,caseBrief} from './operations-ui.js?v=249';
+import {agentMenuActions,locationActions,actionOptions,actionEffects,actionResources,actionUnavailable,countryOptions,progressMarkup} from './presentation.js?v=249';
+import {syncCameraTurn,createCamera,mountMap,focusCountry,renderMap} from './map.js?v=249';
+import {gameShell} from './shell.js?v=249';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,DEFAULT_TEAM_IDS,TALENTS,STAT_NAMES,ACTIONS,CELLS,TECH,regionalAgentProfile} from './data.js?v=249';
+import * as E from './engine.js?v=249';
+import {esc,icon,button,flag,nationalities,nationalityFlags,regionalBonusLabels,portrait,statlines,talents,brand,formatScore,countryOption,countrySelect} from './ui.js?v=249';
+import {setupScreen,makeScreens} from './screens.js?v=249';
 let inquiryStorage;try{inquiryStorage=localStorage;}catch{}
 const inquiryTracker=createInquiryTracker(inquiryStorage);
 const inquiryRoom=()=>isTutorial(state)?'tutorial:'+state.tutorial.mission:multiplayer.active?multiplayer.details?.id||'multi':'solo';
@@ -125,7 +125,7 @@ const saves=createCampaignSaves(pc??createBrowserCampaignStore(E.validateSave),E
 let campaignWriteError=false,saveCandidate=null,saveCommandPending=false;
 let workspace=null;
 let wikiCategory='qg',wikiQuery='',wikiReturnView='world',reportTab='overview',reportCountry=null;
-let tutorialProgress=readTutorialProgress(inquiryStorage),campaignBeforeTutorial=null,tutorialGuideCollapsed=readPreference('sigma2040-tutorial-minimized','false')==='true';
+let tutorialProgress=readTutorialProgress(inquiryStorage),campaignBeforeTutorial=null,tutorialGuideCollapsed=readPreference('shadow-mandate-2040-tutorial-minimized','false')==='true';
 let state=null,view='world',selectedCountry='DE',selectedAgent=null,setupCountry='FR',setupAgents=[],setup=true,world=[],order={},saveWarning=false;
 const multiplayer=new Multiplayer({
  modal:showModal,toast,render,close:()=>modal.close(),
@@ -781,7 +781,7 @@ document.addEventListener('click',event=>{const el=event.target.closest('[data-c
  case 'patch-notes':void showMenuPage('patch-notes');break;
  case 'tutorial-menu':if(isTutorial(state))leaveTutorial();void showMenuPage('tutorials');break;
  case 'tutorial-start':void navigateMenu(null,()=>launchTutorial(id));break;
- case 'tutorial-guide-toggle':tutorialGuideCollapsed=!tutorialGuideCollapsed;writePreference('sigma2040-tutorial-minimized',String(tutorialGuideCollapsed));render();break;
+ case 'tutorial-guide-toggle':tutorialGuideCollapsed=!tutorialGuideCollapsed;writePreference('shadow-mandate-2040-tutorial-minimized',String(tutorialGuideCollapsed));render();break;
  case 'tutorial-restart':showModal(`<div class="simple-modal"><h2>Recommencer cette mission ?</h2><p>Seul cet exercice revient à son état de départ. Vos autres missions et votre campagne sont conservées.</p><div class="suspect-actions">${button('Continuer l’exercice','close')}${button('Recommencer','tutorial-restart-confirm','primary')}</div></div>`);break;
  case 'tutorial-restart-confirm':if(isTutorial(state))launchTutorial(state.tutorial.mission,true);break;
  case 'tutorial-help':if(isTutorial(state))showModal(`<div class="simple-modal"><span class="eyebrow">FORMATION / FILIGRANE</span><h2>${esc(tutorialMission(state.tutorial.mission).title)}</h2><p>${esc(tutorialMission(state.tutorial.mission).brief)}</p><h3>À faire maintenant</h3><p translate="no">${esc(tutorialHint(state))}</p><h3>À retenir</h3><p>${esc(tutorialMission(state.tutorial.mission).lesson)}</p><p>Affectez les agents disponibles en parallèle, confirmez leurs ordres, puis terminez le tour. Les missions de plusieurs tours continuent automatiquement. Vous pouvez annuler un ordre avant son départ.</p><p>${esc(tutorialRiskNote(state))}</p>${button('Reprendre','close','primary')}</div>`);break;
@@ -801,7 +801,6 @@ document.addEventListener('click',event=>{const el=event.target.closest('[data-c
  case 'save-delete-confirm':if(saveCandidate?.action==='delete')void saveOperation(()=>deleteSave(saveCandidate),el,'La sauvegarde a changé ou n’a pas pu être supprimée.');break;
  case 'save-slot-select':chooseSaveSlot(Number(id));break;
  case 'save-commit':if(saveCandidate?.campaign&&isCampaignSlot(saveCandidate.slot))void saveOperation(()=>applySaveChoice(saveCandidate),el);break;
- case 'quit-game':pc?.quit();break;
  case 'settings-tab':{
   const settings=el.closest('.settings-modal');
   const active=settings?.querySelector('#'+el.getAttribute('aria-controls'));
@@ -821,6 +820,7 @@ document.addEventListener('click',event=>{const el=event.target.closest('[data-c
   }
   break;
  }
+ case 'quit-game':pc?.quit();break;
  case 'music-next':nextTrack();break;
  case 'ai-difficulty':if(!setupDraft&&Object.hasOwn(AI_LEVELS,id)){setupDifficulty=id;render();}break;
  case 'country':if(!setupDraft&&setupCountry!==id){setupCountry=id;setupMap=null;setupAgents=[];render();}break;
@@ -972,11 +972,11 @@ modal.addEventListener('cancel',e=>{
 modal.addEventListener('close',()=>{if(modal.open)return;if(cinematic){finishHighlights();return;}const svg=document.querySelector('#strategicMap');if(svg)paintSignals(svg);});
 bindBackdropDismiss(modal,()=>{if(!revealSession&&!cinematic&&!saveCommandPending)closeCurrentModal();});
 async function loadMap(){try{const r=await fetch('./assets/world.json');if(!r.ok)throw Error('Carte indisponible.');world=await r.json();if(!menuOpen&&!setup)render();}catch(e){toast('Fond cartographique indisponible. Utilisez le sélecteur de pays.');}}
-function registerTools(){const context=document.modelContext;if(!context?.registerTool)return;const lifecycle=new AbortController();const common={type:'object',properties:{},additionalProperties:false};const entries=[{name:'read_sigma_multiplayer',title:'Lire le salon Sigma',description:'Lire les places, connexions et états prêts ; uniquement les renseignements du pays courant.',inputSchema:common,annotations:{readOnlyHint:true},execute(){return multiplayer.snapshot||{active:multiplayer.active,status:multiplayer.status};}},{name:'open_sigma_multiplayer',title:'Ouvrir une session multijoueur Sigma',description:'Créer un salon avec sauvegarde chez l’hôte, rejoindre une invitation ou reprendre la sauvegarde multijoueur locale. Ne démarre pas la campagne.',inputSchema:{type:'object',properties:{mode:{type:'string',enum:['host','join','resume']},name:{type:'string'},country:{type:'string',enum:COUNTRIES.filter(c=>c.power).map(c=>c.id)},invitation:{type:'string'}},required:['mode'],additionalProperties:false},annotations:{readOnlyHint:false},async execute(input){if(isTutorial(state))throw Error('Quittez la formation depuis le menu avant d’ouvrir un salon.');if(multiplayer.active)throw Error('Une session est déjà ouverte.');if(input.mode==='host'){if(multiplayer.hasSave())throw Error('Une sauvegarde multijoueur existe : reprenez-la ou confirmez son remplacement dans le menu.');await multiplayer.create(input.name||'Joueur',input.country||'FR');}else if(input.mode==='resume')await multiplayer.resume();else if(input.mode==='join')await multiplayer.connect(null,multiplayer.parseInvitation(input.invitation),input.name||'Joueur');else throw Error('Mode invalide.');return {active:multiplayer.active,status:multiplayer.status};}},{name:'start_sigma_multiplayer',title:'Lancer la campagne multijoueur',description:'L’hôte lance le salon avec au moins deux humains connectés ayant tous confirmé leur équipe ; les places restantes deviennent des PNJ.',inputSchema:common,annotations:{readOnlyHint:false},async execute(){return await multiplayer.command('start');}},{name:'read_sigma_campaign',title:'Lire la campagne Sigma',description:'Lire le tour, les agents et les renseignements connus du joueur. Ne révèle pas les secrets adverses.',inputSchema:common,annotations:{readOnlyHint:true},execute(){if(!state)throw Error('Aucune campagne commencée.');return E.publicState(state);}},{name:'stage_sigma_operation',title:'Affecter une opération',description:'Affecter gratuitement un ordre ; renfort facultatif de 6 crédits pour +10 points. Ne termine pas le tour.',inputSchema:{type:'object',properties:{agentId:{type:'string'},action:{type:'string',enum:Object.keys(ACTIONS).filter(id=>!ACTIONS[id].disabled)},target:{type:'string'},useCredits:{type:'boolean'}},required:['agentId','action'],additionalProperties:false},annotations:{readOnlyHint:false},async execute(input){if(!state||typeof input?.agentId!=='string'||!ACTIONS[input.action]||state.agents.find(a=>a.id===input.agentId)?.faction!==state.player)throw Error('Agent ou action invalide.');if(multiplayer.active){await multiplayer.command('assign',{id:input.agentId,type:input.action,target:input.target||null,useCredits:!!input.useCredits});return E.publicState(state);}E.assign(state,input.agentId,input.action,input.target||null,!!input.useCredits);stageSignal(state.agents.find(a=>a.id===input.agentId));persist();render();clearTimeout(toast.timer);orderFeedback(state,input.agentId);return E.publicState(state);}},{name:'advance_sigma_turn',title:'Terminer le tour',description:'En solo, termine le tour. En multijoueur, déclare le pays prêt ; la journée avance uniquement quand tous les humains sont prêts. Des agents peuvent rester inactifs.',inputSchema:common,annotations:{readOnlyHint:false},async execute(){if(!state)throw Error('Aucune campagne commencée.');if(isTutorial(state)){finishTurn();return E.publicState(state);}if(multiplayer.active){await multiplayer.command('ready',{ready:true});return E.publicState(state);}const turn=state.turn;clearSignals();E.advance(state);playCue('turn-end');await persist();render();turnSignals(state,turn);if(state.attackReports?.some(interceptedAttack))playCue('intercepted');returnToCommand();return E.publicState(state);}}];for(const tool of entries){try{Promise.resolve(context.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{});}catch(e){}}window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});}
+function registerTools(){const context=document.modelContext;if(!context?.registerTool)return;const lifecycle=new AbortController();const common={type:'object',properties:{},additionalProperties:false};const entries=[{name:'read_shadow_mandate_multiplayer',title:'Lire le salon Shadow Mandate',description:'Lire les places, connexions et états prêts ; uniquement les renseignements du pays courant.',inputSchema:common,annotations:{readOnlyHint:true},execute(){return multiplayer.snapshot||{active:multiplayer.active,status:multiplayer.status};}},{name:'open_shadow_mandate_multiplayer',title:'Ouvrir une session multijoueur Shadow Mandate',description:'Créer un salon avec sauvegarde chez l’hôte, rejoindre une invitation ou reprendre la sauvegarde multijoueur locale. Ne démarre pas la campagne.',inputSchema:{type:'object',properties:{mode:{type:'string',enum:['host','join','resume']},name:{type:'string'},country:{type:'string',enum:COUNTRIES.filter(c=>c.power).map(c=>c.id)},invitation:{type:'string'}},required:['mode'],additionalProperties:false},annotations:{readOnlyHint:false},async execute(input){if(isTutorial(state))throw Error('Quittez la formation depuis le menu avant d’ouvrir un salon.');if(multiplayer.active)throw Error('Une session est déjà ouverte.');if(input.mode==='host'){if(multiplayer.hasSave())throw Error('Une sauvegarde multijoueur existe : reprenez-la ou confirmez son remplacement dans le menu.');await multiplayer.create(input.name||'Joueur',input.country||'FR');}else if(input.mode==='resume')await multiplayer.resume();else if(input.mode==='join')await multiplayer.connect(null,multiplayer.parseInvitation(input.invitation),input.name||'Joueur');else throw Error('Mode invalide.');return {active:multiplayer.active,status:multiplayer.status};}},{name:'start_shadow_mandate_multiplayer',title:'Lancer la campagne multijoueur',description:'L’hôte lance le salon avec au moins deux humains connectés ayant tous confirmé leur équipe ; les places restantes deviennent des PNJ.',inputSchema:common,annotations:{readOnlyHint:false},async execute(){return await multiplayer.command('start');}},{name:'read_shadow_mandate_campaign',title:'Lire la campagne Shadow Mandate',description:'Lire le tour, les agents et les renseignements connus du joueur. Ne révèle pas les secrets adverses.',inputSchema:common,annotations:{readOnlyHint:true},execute(){if(!state)throw Error('Aucune campagne commencée.');return E.publicState(state);}},{name:'stage_shadow_mandate_operation',title:'Affecter une opération',description:'Affecter gratuitement un ordre ; renfort facultatif de 6 crédits pour +10 points. Ne termine pas le tour.',inputSchema:{type:'object',properties:{agentId:{type:'string'},action:{type:'string',enum:Object.keys(ACTIONS).filter(id=>!ACTIONS[id].disabled)},target:{type:'string'},useCredits:{type:'boolean'}},required:['agentId','action'],additionalProperties:false},annotations:{readOnlyHint:false},async execute(input){if(!state||typeof input?.agentId!=='string'||!ACTIONS[input.action]||state.agents.find(a=>a.id===input.agentId)?.faction!==state.player)throw Error('Agent ou action invalide.');if(multiplayer.active){await multiplayer.command('assign',{id:input.agentId,type:input.action,target:input.target||null,useCredits:!!input.useCredits});return E.publicState(state);}E.assign(state,input.agentId,input.action,input.target||null,!!input.useCredits);stageSignal(state.agents.find(a=>a.id===input.agentId));persist();render();clearTimeout(toast.timer);orderFeedback(state,input.agentId);return E.publicState(state);}},{name:'advance_shadow_mandate_turn',title:'Terminer le tour',description:'En solo, termine le tour. En multijoueur, déclare le pays prêt ; la journée avance uniquement quand tous les humains sont prêts. Des agents peuvent rester inactifs.',inputSchema:common,annotations:{readOnlyHint:false},async execute(){if(!state)throw Error('Aucune campagne commencée.');if(isTutorial(state)){finishTurn();return E.publicState(state);}if(multiplayer.active){await multiplayer.command('ready',{ready:true});return E.publicState(state);}const turn=state.turn;clearSignals();E.advance(state);playCue('turn-end');await persist();render();turnSignals(state,turn);if(state.attackReports?.some(interceptedAttack))playCue('intercepted');returnToCommand();return E.publicState(state);}}];for(const tool of entries){try{Promise.resolve(context.registerTool(tool,{signal:lifecycle.signal})).catch(()=>{});}catch(e){}}window.addEventListener('pagehide',()=>lifecycle.abort(),{once:true});}
 const pageTitle=document.title,pageDescription=$('meta[name="description"]'),description=pageDescription.content;
 function applyLanguage(){
  document.documentElement.lang=gameLanguage();
- globalThis.shadowMandatePC?.setLanguage?.(gameLanguage());
+ pc?.setLanguage?.(gameLanguage());
  document.title=translateText(pageTitle);
  pageDescription.content=translateText(description);
 }

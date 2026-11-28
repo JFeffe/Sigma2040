@@ -1,10 +1,10 @@
-import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=248';
-import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=248';
-import {tutorialHint,isTutorial,tutorialAgentPlan} from './tutorial-rules.js?v=248';
-import {TUTORIAL_MISSIONS,tutorialMission,tutorialObjective} from './tutorial.js?v=248';
-import {ACTIONS,COUNTRY} from './data.js?v=248';
-import {button,brand,esc,icon} from './ui.js?v=248';
-const header=()=>`<header class="training-header">${brand()}<span class="training-label">ACADÉMIE / SIGMA</span></header>`;
+import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=249';
+import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=249';
+import {tutorialHint,isTutorial,tutorialAgentPlan} from './tutorial-rules.js?v=249';
+import {TUTORIAL_MISSIONS,tutorialMission,tutorialObjective} from './tutorial.js?v=249';
+import {ACTIONS,COUNTRY} from './data.js?v=249';
+import {button,brand,esc,icon} from './ui.js?v=249';
+const header=()=>`<header class="training-header">${brand()}<span class="training-label">ACADÉMIE / SHADOW MANDATE</span></header>`;
 const tutorialSummaries={
  basics:'Repérez les menaces, puis donnez votre premier ordre à IRIS.',
  inquiry:'Faites collecter une preuve par BISHOP pendant qu’APÉRO vérifie la première au QG.',

@@ -124,3 +124,5 @@ dialog.compact-report-dialog{width:min(900px,calc(100vw - 32px));max-width:none;
 .command-deck .map-dossier .agent-focus .country-case-button.btn>.suspect-portrait{flex-basis:26px;min-width:26px;width:26px;height:32px}
 .command-deck .map-dossier .agent-focus .focus-secondary{gap:5px}
 .command-deck .map-dossier .agent-focus .focus-secondary .btn{font-size:11px}
+
+#tutorialObjectiveTitle:focus-visible{outline:2px solid #ffd582;outline-offset:3px}

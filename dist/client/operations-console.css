@@ -54,6 +54,7 @@ dialog.order-modal .metric-exposure strong{font-size:21px}
 dialog.order-modal .metric-exposure small{margin-top:3px;gap:3px}
 dialog.order-modal .metric-chance{padding-bottom:15px}
 dialog.order-modal .metric-track{bottom:6px;left:12px;right:12px;height:3px}
+dialog.order-modal .order-form>.action-description{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line);min-height:0;line-height:1.5}
 
 .console-direct-cards{grid-template-columns:minmax(0,400px)}.console-card-art{position:relative}.console-card-art img{display:block;width:100%;height:190px;object-fit:cover}.console-card-art .btn{position:absolute;bottom:12px;left:12px;right:12px;width:calc(100% - 24px);box-shadow:0 3px 14px #0008}.console-direct-card[draggable="false"]{cursor:default}@media(max-width:760px){.console-direct-card{display:block}.console-direct-cards{grid-template-columns:1fr}}
 

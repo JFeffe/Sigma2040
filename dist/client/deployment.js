@@ -1,8 +1,8 @@
-import {COUNTRY} from './data.js?v=248';
-import {mapCountries} from './operation-map.js?v=248';
-import * as E from './engine.js?v=248';
-import {button,esc,flag,icon,portrait,countryOption,countrySelect} from './ui.js?v=248';
-import {missionCostReadings} from './operations-ui.js?v=248';
+import {COUNTRY} from './data.js?v=249';
+import {mapCountries} from './operation-map.js?v=249';
+import * as E from './engine.js?v=249';
+import {button,esc,flag,icon,portrait,countryOption,countrySelect} from './ui.js?v=249';
+import {missionCostReadings} from './operations-ui.js?v=249';
 
 export function deploymentOptions(s,type,target){
  return E.team(s).filter(a=>!['dead','retired'].includes(a.status)).map(a=>({agent:a,...E.options(s,a.id,type,target)}));

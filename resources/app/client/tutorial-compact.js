@@ -1,5 +1,5 @@
-import {translateText} from './localization.js?v=248';
-import {npcTutorialObjective} from './tutorial-npc.js?v=248';
+import {translateText} from './localization.js?v=249';
+import {npcTutorialObjective} from './tutorial-npc.js?v=249';
 export const COMPACT_IDS=['basics','inquiry','intervention','shield','recovery','simulation'];
 export const isCompactTutorial=s=>s?.tutorial?.version===1&&COMPACT_IDS.includes(s.tutorial.mission);
 export const COMPACT_BASE={basics:'contact',inquiry:'evidence',intervention:'arrest',shield:'countdown',recovery:'hostile',simulation:'allies'};
@@ -34,7 +34,7 @@ export function compactObjective(s){
  }
  if(id==='basics'){
   if(s.agents[0].country!=='DE')add('p0','travel','DE');else if(!f.access.DE)add('p0','contacts');
-  return result(orders.length?'Votre premier ordre':'Les bases sont acquises',orders.length?COMPACT_MISSIONS[0].brief+' '+COMPACT_MISSIONS[0].lesson:'Votre équipe peut maintenant recueillir des preuves à Berlin.',!orders.length,{instruction:guide({travel:'Sélectionnez l’Allemagne, puis Déployer un agent. Choisissez IRIS et confirmez son voyage.',contacts:'IRIS est à Berlin. Ouvrez le dossier Vesper et choisissez Activer un contact.'},'Ordre affecté : terminez le tour pour le résoudre.')});
+  return result(orders.length?'Votre premier ordre':'Les bases sont acquises',orders.length?COMPACT_MISSIONS[0].brief+' '+COMPACT_MISSIONS[0].lesson:'Votre équipe peut maintenant recueillir des preuves à Berlin.',!orders.length,{instruction:guide({travel:'Sélectionnez l’Allemagne, puis Déployer un agent. Choisissez IRIS et confirmez son voyage.',contacts:'IRIS est à Berlin. Ouvrez le dossier Vesper et choisissez Informateur.'},'Ordre affecté : terminez le tour pour le résoudre.')});
  }
  if(id==='inquiry'){
   const e=f.evidence.filter(e=>!e.contested);
@@ -56,7 +56,7 @@ export function compactObjective(s){
   const delayed=Boolean(plot&&((s.attackDelayReports||[]).some(r=>r.plotId===plot.id&&r.origin==='DE'&&r.country==='DE'&&r.reason==='protection')||
    // Fracture only marks a non-relocated plot as adapted when protection postpones it.
    plot.adapted&&plot.country==='DE'&&plot.turn>3));
-  const defended=Boolean(plot&&(attack?.status==='INTERCEPTÉE'&&attack.participants.includes('FR')||plot.resolved&&s.credited?.[plot.id+':FR']));
+  const defended=Boolean(plot&&(attack?.status==='INTERCEPTÉE'&&attack.participants?.includes('FR')||plot.resolved&&s.credited?.[plot.id+':FR']));
   const hacked=(f.cyberSupport?.DE||0)>0||(s.operationReports||[]).some(r=>r.type==='cyberSupport'&&r.faction==='FR'&&r.country==='DE'&&r.status==='RÉUSSITE');
   if(attack?.status==='RÉUSSIE'||plot?.resolved&&!defended&&!delayed)
    return result('Berlin a été touchée','Le hack soutient les opérations, mais ne protège pas Berlin à lui seul. Recommencez et lancez la protection avec IRIS au plus tard au tour 2.',false,{failed:true});

@@ -1,11 +1,11 @@
-import {COMPACT_IDS,COMPACT_BASE,COMPACT_MISSIONS} from './tutorial-compact.js?v=248';
-import {readStorageItem} from './storage-keys.js?v=248';
-import {isNpcTutorial,tutorialParticipants,tutorialSeed} from './tutorial-mode.js?v=248';
-import {NPC_MISSIONS,setupNpcTutorial} from './tutorial-npc.js?v=248';
-import * as E from './engine.js?v=248';
-import {tutorialTechAllowed} from './tutorial-advanced.js?v=248';
-import {SUSPECTS} from './data.js?v=248';
-import {isTutorial,TUTORIAL_IDS,tutorialObjective} from './tutorial-rules.js?v=248';
+import {COMPACT_IDS,COMPACT_BASE,COMPACT_MISSIONS} from './tutorial-compact.js?v=249';
+import {readStorageItem} from './storage-keys.js?v=249';
+import {isNpcTutorial,tutorialParticipants,tutorialSeed} from './tutorial-mode.js?v=249';
+import {NPC_MISSIONS,setupNpcTutorial} from './tutorial-npc.js?v=249';
+import * as E from './engine.js?v=249';
+import {tutorialTechAllowed} from './tutorial-advanced.js?v=249';
+import {SUSPECTS} from './data.js?v=249';
+import {isTutorial,TUTORIAL_IDS,tutorialObjective} from './tutorial-rules.js?v=249';
 export {isTutorial,tutorialObjective};
 export const TUTORIAL_KEY='shadow-mandate-2040-filigrane-v1';
 export const LEGACY_TUTORIAL_MISSIONS=Object.freeze([

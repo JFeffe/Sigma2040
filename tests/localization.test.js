@@ -85,7 +85,7 @@ test('English training instructions localize lessons, assigned actions, and visi
   const hints=Object.fromEntries(TUTORIAL_MISSIONS.map(({id})=>[id,tutorialHint(createTutorialGame(id))]));
   assert.match(hints.inquiry,/Assign BISHOP to gather evidence/);
   assert.match(hints.inquiry,/BISHOP: Gather evidence \(Vesper\)\. APÉRO: Verify evidence \(Transfers to a relay warehouse\)\./);
-  assert.match(hints.basics,/IRIS: Travel with passport \(Germany\)/);
+  assert.match(hints.basics,/IRIS: Travel with a passport \(Germany\)/);
   assert.match(hints.shield,/open the agent profile and choose Country hack/);
   for(const hint of Object.values(hints))assert.doesNotMatch(hint,/\b(?:Affectez|Recueillir|Vérifier|Protéger|Allemagne)\b|s0-e0|fiche agent/);
  }finally{

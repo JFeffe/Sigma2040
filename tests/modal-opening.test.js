@@ -18,7 +18,11 @@ import {localizeContent} from '../dist/client/localization.js';
 import {initCountryInquiry,openCountryInquiry,handleInquiryCommand} from '../dist/client/country-inquiry.js';
 const source=readFileSync(new URL('../dist/client/app.js',import.meta.url),'utf8');
 function applicationDialog(){
- const modal={open:false,dataset:{},className:'',innerHTML:'',classList:{contains:c=>modal.className===c},showModal(){this.open=true;},close(){this.open=false;},insertAdjacentHTML(_,html){this.innerHTML=html;},querySelector(q){return q==='.inquiry-body'?{scrollTop:0}:null;}};
+ const attributes=new Map();
+ const modal={open:false,dataset:{},className:'',innerHTML:'',classList:{contains:c=>modal.className===c},
+  showModal(){this.open=true;},close(){this.open=false;},insertAdjacentHTML(_,html){this.innerHTML=html;},
+  getAttribute(name){return attributes.get(name)??null;},setAttribute(name,value){attributes.set(name,value);},
+  removeAttribute(name){attributes.delete(name);},querySelector(q){return q==='.inquiry-body'?{scrollTop:0}:null;}};
  const context=vm.createContext({...ui,...data,mapCountries,...presentation,...operations,...tutorial,...tutorialMode,inquiryStorage:null,readPreference,E,energyHelp,exposureMarkup,selectOrderTarget,patchOrderDialog,localizeContent,modal,render(){},multiplayer:{observer:false}});
  // Execute the actual top-level state declarations and dialog functions from the application.
  vm.runInContext(source.match(/^let [^;\n]*;/gm).join('\n')+'\n'+source.match(/^function showModal[^\n]*/m)[0]+'\n'+source.slice(source.indexOf('function agentPager('),source.indexOf('let lastAgentClick=')),context);

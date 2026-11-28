@@ -1,14 +1,14 @@
-import {operationCountries} from './operation-map.js?v=248';
-import {isNpcTutorial} from './tutorial-mode.js?v=248';
-import {isTutorial,tutorialObjective} from './tutorial-rules.js?v=248';
-import {inquiryIndicator} from './inquiry-notifications.js?v=248';
-import {threatStatus} from './threat-status.js?v=248';
-import {campaignRules} from './campaign-rules.js?v=248';
-import {clockMarkup} from './campaign-clock.js?v=248';
-import {newsTicker} from './news.js?v=248';
-import {funding,moduleSlots,headquartersOccupants,governmentOptions,visiblePlots} from './engine.js?v=248';
-import {COUNTRY} from './data.js?v=248';
-import {icon,button,flag,brand,formatScore,esc} from './ui.js?v=248';
+import {operationCountries} from './operation-map.js?v=249';
+import {isNpcTutorial} from './tutorial-mode.js?v=249';
+import {isTutorial,tutorialObjective} from './tutorial-rules.js?v=249';
+import {inquiryIndicator} from './inquiry-notifications.js?v=249';
+import {threatStatus} from './threat-status.js?v=249';
+import {campaignRules} from './campaign-rules.js?v=249';
+import {clockMarkup} from './campaign-clock.js?v=249';
+import {newsTicker} from './news.js?v=249';
+import {funding,moduleSlots,headquartersOccupants,governmentOptions,visiblePlots} from './engine.js?v=249';
+import {COUNTRY} from './data.js?v=249';
+import {icon,button,flag,brand,formatScore,esc} from './ui.js?v=249';
 export function navigationAvailability(state,unreadInquiry=false,dismissed={}){
  if(state.ended||isTutorial(state)&&!isNpcTutorial(state))return {};
  const count=threatStatus(state).uncovered.length;
@@ -48,7 +48,7 @@ export function gameShell(state,view,content,saveWarning,background='',unreadInq
     </main>
    </div>
   </div>
-  <footer><span>${icon('lock')} ${saveWarning?'SAUVEGARDE INDISPONIBLE':'CANAL SÉCURISÉ · SAUVEGARDE LOCALE'}</span><span>DIVISION ${state.player} / ${state.agents.filter(a=>a.faction===state.player&&!['dead','retired'].includes(a.status)).length} AGENT(S)</span><span>SIGMA NETWORK / 2040</span></footer>
+  <footer><span>${icon('lock')} ${saveWarning?'SAUVEGARDE INDISPONIBLE':'CANAL SÉCURISÉ · SAUVEGARDE LOCALE'}</span><span>DIVISION ${state.player} / ${state.agents.filter(a=>a.faction===state.player&&!['dead','retired'].includes(a.status)).length} AGENT(S)</span><span>SHADOW MANDATE 2040</span></footer>
  </div>`;
 }
 
