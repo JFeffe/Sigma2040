@@ -33,16 +33,16 @@ test('Boost stays optional when broke, respects both probability bounds, and no-
  f.budget=6;a.stats=[1,1,1];a.fatigue=90;a.status='injured';a.exposure=100;assert.equal(E.options(s,a.id,'sneak',target).chance,10);assert.equal(E.options(s,a.id,'sneak',target,true).chance,20);
  a.stats=[10,10,10];a.fatigue=0;a.status='ready';a.exposure=0;a.country='TR';a.nationalities.push('TR');a.talents=['contacts'];const capped=E.options(s,a.id,'contacts');assert.equal(capped.chance,90);assert.ok(E.options(s,a.id,'contacts',null,true).error);assert.throws(()=>E.assign(s,a.id,'contacts',null,true));assert.equal(f.budget,6);
 });
-test('Income rises at 50 confidence and respects reserves',()=>{
- const s=fresh();for(const f of Object.values(s.factions)){assert.equal(f.budget,6);for(const confidence of [0,49,50,69,70,89,90,100])assert.deepEqual(E.funding({...f,confidence}),{income:confidence<10?0:confidence>=50?3:2,cap:18});f.budget=0;}
- for(let i=1;i<=3;i++){tick(s);assert.equal(s.factions.FR.budget,2*i);}s.factions.FR.budget=17;tick(s);assert.equal(s.factions.FR.budget,18);s.factions.FR.budget=25;tick(s);assert.equal(s.factions.FR.budget,25);
+test('Income rises at 50 confidence and keeps accumulating beyond 18 credits',()=>{
+ const s=fresh();for(const f of Object.values(s.factions)){assert.equal(f.budget,6);for(const confidence of [0,49,50,69,70,89,90,100])assert.deepEqual(E.funding({...f,confidence}),{income:confidence<10?0:confidence>=50?3:2});f.budget=0;}
+ for(let i=1;i<=3;i++){tick(s);assert.equal(s.factions.FR.budget,2*i);}s.factions.FR.budget=17;tick(s);assert.equal(s.factions.FR.budget,19);s.factions.FR.budget=25;tick(s);assert.equal(s.factions.FR.budget,27);
 });
 test('Recruitment at zero credits keeps the two-turn delay and occupied-post restrictions',()=>{
  const s=fresh(),f=s.factions.FR;f.budget=0;const id=ROSTER.find(r=>!s.agents.some(a=>a.id===r.id)).id;assert.throws(()=>E.recruit(s,id));E.team(s)[0].status='dead';E.recruit(s,id);assert.equal(f.budget,0);assert.equal(s.recruitments[0].remaining,2);tick(s);assert.equal(s.recruitments[0].remaining,1);tick(s);assert.ok(E.team(s).some(a=>a.id===id));assert.equal(E.team(s).length,4);
 });
 test('Boosted legacy two-turn drone reserves a module, charges once, and cancellation retains the spent reinforcement',()=>{
  const {s,a,f,target}=fixture('drone');E.assign(s,a.id,'drone',target,true);a.task.total=a.task.remaining=2;assert.equal(E.getTechSlots(s,'FR'),1);tick(s);assert.equal(a.task.remaining,1);assert.equal(f.budget,2);E.cancel(s,a.id);assert.equal(f.budget,2);assert.equal(E.getTechSlots(s,'FR'),0);assert.equal(f.access.TR,undefined);tick(s);assert.equal(f.access.TR,undefined);
- const x=fixture('drone');E.activateTech(x.s,'ai');x.f.budget=5;E.activateTech(x.s,'guard','TR');assert.ok(E.options(x.s,x.a.id,'drone',x.target).error);
+ const x=fixture('drone');E.activateTech(x.s,'relay');x.f.budget=5;E.activateTech(x.s,'guard','TR');assert.ok(E.options(x.s,x.a.id,'drone',x.target).error);
 });
 test('A resolved reinforcement is consumed on success or failure, including Hack support cancellation',()=>{
  for(const seed of [1,1000]){const {s,a,f,target}=fixture('cyberSupport');s.rng=seed;E.assign(s,a.id,'cyberSupport',target,true);a.task.chance=seed===1?100:10;tick(s);assert.equal(a.task,null);assert.equal(s.operationReports.find(r=>r.agentId===a.id).status,seed===1?'RÉUSSITE':'ÉCHEC');assert.equal(f.budget,2);if(f.cyberSupport[target]){assert.equal(f.cyberSupport[target].cost,0);E.cancelCyberSupport(s,target);assert.equal(f.budget,2);}E.cancel(s,a.id);assert.equal(f.budget,2);}
@@ -51,7 +51,7 @@ test('Cancelling AI preserves the paid bonus at and below the cap, including sav
  for(const stat of [4,6,7]){const {s,a,f,target}=fixture('analyze');a.stats[0]=stat;f.budget=10;const base=E.options(s,a.id,'analyze',target,true).chance,t=E.activateTech(s,'ai');E.assign(s,a.id,'analyze',target,true);const loaded=E.validateSave(structuredClone(s));E.cancelTech(loaded,t.id);assert.equal(loaded.agents.find(x=>x.id===a.id).task.chance,base);assert.equal(loaded.factions.FR.budget,10-6);assert.equal(loaded.agents.find(x=>x.id===a.id).task.cost,6);}
 });
 test('Legacy paid tasks, reserves and chance survive migration; only an unstarted boost is refunded',()=>{
- const {s,a,f}=fixture('authorize');delete s.economyRules;f.budget=37;a.task={type:'authorize',target:null,remaining:1,total:1,cost:3,chance:73,fatigue:8,queued:true,origin:'TR',bonusCredits:2};const t=structuredClone(a.task),loaded=E.validateSave(structuredClone(s));assert.equal(loaded.factions.FR.budget,37);assert.deepEqual(loaded.agents[0].task,{...t,fatigue:E.missionFatigue(a,t.type),energyRules:2});assert.deepEqual(E.validateSave(structuredClone(loaded)),loaded);E.cancel(loaded,a.id);assert.equal(loaded.factions.FR.budget,39);E.cancel(loaded,a.id);assert.equal(loaded.factions.FR.budget,39);tick(loaded);assert.equal(loaded.factions.FR.budget,39);
+ const {s,a,f}=fixture('authorize');delete s.economyRules;f.budget=37;a.task={type:'authorize',target:null,remaining:1,total:1,cost:3,chance:73,fatigue:8,queued:true,origin:'TR',bonusCredits:2};const t=structuredClone(a.task),loaded=E.validateSave(structuredClone(s));assert.equal(loaded.factions.FR.budget,37);assert.deepEqual(loaded.agents[0].task,{...t,fatigue:E.missionFatigue(a,t.type),energyRules:2});assert.deepEqual(E.validateSave(structuredClone(loaded)),loaded);E.cancel(loaded,a.id);assert.equal(loaded.factions.FR.budget,39);E.cancel(loaded,a.id);assert.equal(loaded.factions.FR.budget,39);tick(loaded);assert.equal(loaded.factions.FR.budget,41);
 });
 test('Original solo save is preserved byte-for-byte once before migration and never overwritten',()=>{
  const legacyKey='sigma2040-campaign-v1';

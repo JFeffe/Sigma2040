@@ -14,9 +14,9 @@
 .immersive-deck .field-team .agent-card,.immersive-deck .field-team .empty-slot{height:64px;min-height:64px;padding:3px 7px}
 .immersive-deck .field-team .agent-brief{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .immersive-deck .field-team .agent-brief>.agent-deployment{max-width:100%;font-size:11px}
-.immersive-deck .field-team .agent-deployment>span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.immersive-deck .field-team .agent-deployment .country-code{width:19px!important;height:13px!important;min-width:19px;flex-shrink:0}
-.immersive-deck .field-team .agent-deployment .country-code img{width:19px!important;height:13px!important}
+.field-team .agent-nationality .origin-nationalities img{width:14px!important;height:10px!important}
+.immersive-deck .field-team .agent-deployment .country-code{width:22px!important;height:15px!important;min-width:22px;flex-shrink:0}
+.immersive-deck .field-team .agent-deployment .country-code img{width:22px!important;height:15px!important}
 @media(max-width:700px){.immersive-deck .attack-delay-banner{left:8px;right:8px;width:auto;max-height:27vh}}
 
 .immersive-deck .field-team .agent-card h3,.immersive-deck .field-team .agent-card .availability{margin-bottom:1px}

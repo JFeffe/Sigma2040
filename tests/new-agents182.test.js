@@ -36,7 +36,7 @@ test('Twenty distinct profiles retain approved stats, identities and five agents
   for(const b of DISPLAY_ROSTER.filter(b=>b.id!==a.id))assert.ok(a.talents.filter(t=>b.talents.includes(t)).length<3,`${a.name} / ${b.name}`);
  }
 });
-test('Transparent artwork is present, and cards and map markers use the shared centered background',()=>{
+test('Transparent artwork is present in full-body cards and the map keeps the shared portrait background',()=>{
  for(const expected of additions){
   const a=DISPLAY_ROSTER.find(a=>a.id===expected.id);
   for(const suffix of ['portrait','full']){
@@ -45,7 +45,7 @@ test('Transparent artwork is present, and cards and map markers use the shared c
    assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
    assert.equal(bytes.toString('ascii',12,16),'VP8X');assert.ok(bytes[20]&0x10,'Actual alpha channel');
   }
-  assert.match(portrait(a),/portrait-cutout/);assert.match(recruitCard(a,[]),new RegExp(`${expected.slug}-portrait.webp`));
+  assert.match(portrait(a),/portrait-cutout/);assert.match(recruitCard(a,[]),new RegExp(`${expected.slug}-full.webp`));
   assert.match(recruitDetails(a.id),new RegExp(`${expected.slug}-full.webp`));
  }
  const s=E.createConfiguredGame('FR',additions.map(a=>a.id),182),html=agentMapMarkers(s);

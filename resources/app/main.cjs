@@ -1,9 +1,10 @@
 'use strict';
-const {app,BrowserWindow,protocol,session,net,dialog,ipcMain}=require('electron');
+const {app,Menu,protocol,session,net,dialog,ipcMain}=require('electron');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const fs=require('node:fs');
 const {createCampaignSlotStore}=require('./campaign-store.cjs');
+const {createDisplayWindow}=require('./display-window.cjs');
 const scheme='shadow-mandate';
 const appURL=scheme+'://game/index.html';
 const relay=new URL('https://sigma-2040.docile-hero-2836.chatgpt.site/api/relay');
@@ -17,7 +18,7 @@ const profile=path.join(appData,'Shadow Mandate');
 fs.mkdirSync(profile,{recursive:true});
 app.setPath('userData',profile);
 
-let window,store,gameLanguage,quitPending=false,quitReady=false;
+let display,store,gameLanguage,quitPending=false,quitReady=false;
 const isLanguage=value=>value==='fr'||value==='en';
 const usesEnglish=()=>gameLanguage?gameLanguage==='en':app.getLocale().startsWith('en');
 function showGameError(french,english,detail=''){
@@ -29,6 +30,7 @@ function isGameURL(value){
     return url.protocol===scheme+':'&&url.host==='game'&&!url.username&&!url.password;
   }catch{return false;}
 }
+const isGameFrame=value=>isGameURL(value)&&new URL(value).pathname==='/index.html';
 function relayError(error,status){
   return Response.json({error},{status,headers:{'cache-control':'no-store'}});
 }
@@ -50,9 +52,8 @@ async function requestRelay(request){
   }catch{return relayError('Relais multijoueur indisponible. Vérifiez votre connexion Internet.',503);}
 }
 function fromGame(event){
-  if(!window||event.sender!==window.webContents||!event.senderFrame||event.senderFrame.parent) return false;
-  const url=new URL(event.senderFrame.url);
-  return url.protocol===scheme+':'&&url.hostname==='game'&&url.pathname==='/index.html';
+  return display?.window&&event.sender===display.contents&&event.senderFrame&&!event.senderFrame.parent
+    &&isGameFrame(event.senderFrame.url);
 }
 function installGameCommands(){
   const handlers={
@@ -63,7 +64,7 @@ function installGameCommands(){
     'shadow-mandate:confirm':async(message,language)=>{
       if(typeof message!=='string'||message.length>1000||!isLanguage(language))return false;
       const buttons=language==='en'?['Confirm','Cancel']:['Confirmer','Annuler'];
-      const {response}=await dialog.showMessageBox(window,{
+      const {response}=await dialog.showMessageBox(display.window,{
         type:'question',title:'Shadow Mandate',message,buttons,defaultId:0,cancelId:1,noLink:true
       });
       return response===0;
@@ -82,15 +83,16 @@ function installGameCommands(){
 }
 if(!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance',()=>{if(window){if(window.isMinimized())window.restore();window.focus();}});
+  app.on('second-instance',()=>{const window=display?.window;if(window){if(window.isMinimized())window.restore();window.focus();}});
   app.whenReady().then(async()=>{
+    Menu.setApplicationMenu(null);
     const root=path.resolve(__dirname,'client');
     const {validateSave}=await import(pathToFileURL(path.join(root,'engine.js')).href);
     store=createCampaignSlotStore(path.join(profile,'saves'),validateSave);
     installGameCommands();
     const desktop=session.fromPartition('persist:shadow-mandate');
     const clipboardAllowed=(contents,permission,origin)=>
-      permission==='clipboard-sanitized-write'&&contents===window?.webContents&&isGameURL(origin)&&isGameURL(contents?.getURL());
+      permission==='clipboard-sanitized-write'&&contents===display?.contents&&isGameURL(origin)&&isGameURL(contents?.getURL());
     desktop.setPermissionCheckHandler(clipboardAllowed);
     desktop.setPermissionRequestHandler((contents,permission,answer,details)=>answer(clipboardAllowed(contents,permission,details.requestingUrl)));
     desktop.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*','file://*/*']},(_d,cb)=>cb({cancel:true}));
@@ -118,21 +120,21 @@ else {
       }catch{return new Response('Introuvable',{status:404});}
     });
     const icon=path.join(root,'assets','brand-triangle.png');
-    window=new BrowserWindow({
-      width:1440,height:900,minWidth:840,minHeight:610,title:'Shadow Mandate',autoHideMenuBar:true,
-      show:false,backgroundColor:'#0b1220',...(fs.existsSync(icon)?{icon}:{}),
+    display=createDisplayWindow({
+      minWidth:840,minHeight:610,title:'Shadow Mandate',profile,isGameFrame,
+      ...(fs.existsSync(icon)?{icon}:{}),
       webPreferences:{session:desktop,preload:path.join(__dirname,'preload.cjs'),nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true,devTools:false}
     });
-    window.removeMenu();
-    window.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-    window.webContents.on('will-navigate',(event,url)=>{if(!url.startsWith(scheme+'://game/'))event.preventDefault();});
-    window.webContents.on('will-attach-webview',(event)=>event.preventDefault());
-    window.webContents.on('render-process-gone',(_event,details)=>{
+    const {contents}=display;
+    contents.setWindowOpenHandler(()=>({action:'deny'}));
+    contents.on('will-navigate',(event,url)=>{if(!isGameURL(url))event.preventDefault();});
+    contents.on('will-attach-webview',(event)=>event.preventDefault());
+    contents.on('render-process-gone',(_event,details)=>{
       if(details.reason!=='clean-exit') showGameError('Le jeu s’est fermé de façon imprévue. Relancez-le pour reprendre votre sauvegarde.',
         'The game closed unexpectedly. Restart it to resume your campaign.');
     });
-    window.once('ready-to-show',()=>window.show());
-    await window.loadURL(appURL);
+    await contents.loadURL(appURL);
+    display.show();
   }).catch(err=>{showGameError('Impossible de lancer le jeu. Vérifiez que tous les fichiers du dossier ont été extraits.',
       'Could not start the game. Check that all game files have been extracted.',err.message);app.quit();});
 }

@@ -1,7 +1,8 @@
-import {COUNTRY} from './data.js?v=247';
-import {mapCountries} from './operation-map.js?v=247';
-import * as E from './engine.js?v=247';
-import {button,esc,portrait,countryOption,countrySelect} from './ui.js?v=247';
+import {COUNTRY} from './data.js?v=248';
+import {mapCountries} from './operation-map.js?v=248';
+import * as E from './engine.js?v=248';
+import {button,esc,flag,icon,portrait,countryOption,countrySelect} from './ui.js?v=248';
+import {missionCostReadings} from './operations-ui.js?v=248';
 
 export function deploymentOptions(s,type,target){
  return E.team(s).filter(a=>!['dead','retired'].includes(a.status)).map(a=>({agent:a,...E.options(s,a.id,type,target)}));
@@ -20,25 +21,36 @@ function deploymentMode(type){
 
 export function agentTravelPickerMarkup(s,id){
  const choice=agentTravelDestinations(s,id).find(row=>!row.travel.error||!row.sneak.error);
- return deploymentPickerMarkup(s,choice?.travel.error?'sneak':'travel',choice?.country.id,[id]);
+ return deploymentPickerMarkup(s,choice?.travel.error?'sneak':'travel',choice?.country.id,[id],{canChooseDestination:true});
 }
 
-export function deploymentPickerMarkup(s,type,target,selectedIds=[]){
- const countries=mapCountries(s).filter(c=>!c.power||c.id===s.player);
- if(!countries.some(c=>c.id===target))target=null;
- const rows=target?deploymentOptions(s,type,target):[],available=rows.some(o=>!o.error),selected=new Set(rows.filter(o=>!o.error&&selectedIds.includes(o.agent.id)).map(o=>o.agent.id)),count=selected.size;
+function destinationPicker(s,countries,target){
  const options=countries.map(country=>{
   const reachable=['travel','sneak'].some(mode=>deploymentOptions(s,mode,country.id).some(row=>!row.error));
-  return countryOption(country.id,country.name,{selected:country.id===target,disabled:!reachable});
+  return countryOption(country.id,`${country.name} · ${country.city}`,{selected:country.id===target,disabled:!reachable});
  }).join('');
- const destination=countrySelect((target?'':'<option value="" selected disabled>—</option>')+options,'id="deploymentDestination"');
+ return `<label class="deployment-mode">Destination${countrySelect((target?'':'<option value="" selected disabled>—</option>')+options,'id="deploymentDestination"')}</label>`;
+}
+
+function fixedDestination(country){
+ return `<div class="deployment-mode"><span>Destination</span><div class="deployment-destination-value">
+  ${country?`${flag(country.id)}<strong>${esc(country.name)}</strong><span>· ${esc(country.city)}</span>`:'—'}${icon('lock')}
+ </div></div>`;
+}
+
+export function deploymentPickerMarkup(s,type,target,selectedIds=[],{canChooseDestination=false}={}){
+ const countries=mapCountries(s).filter(c=>!c.power||c.id===s.player);
+ const country=countries.find(c=>c.id===target);
+ target=country?.id;
+ const rows=target?deploymentOptions(s,type,target):[],available=rows.some(o=>!o.error),selected=new Set(rows.filter(o=>!o.error&&selectedIds.includes(o.agent.id)).map(o=>o.agent.id)),count=selected.size;
+ const destination=canChooseDestination?destinationPicker(s,countries,target):fixedDestination(country);
  const modeHelp=type==='travel'?'Départ sans arme. Arrivée signalée et +10 points d’exposition de base. Réussite automatique.':'Arme conservée. Réussite : exposition remise à zéro. Échec : voyage raté, exposition accrue et risque de blessure ou de capture.';
- return `<div class="simple-modal deployment-picker" data-deployment-type="${esc(type)}" data-deployment-target="${esc(target)}">
+ return `<div class="simple-modal deployment-picker" data-deployment-type="${esc(type)}" data-deployment-target="${esc(target)}"${canChooseDestination?' data-deployment-editable':''}>
   <span class="eyebrow">DÉPLOIEMENT</span><h2 id="deploymentDialogTitle">Choisir un agent</h2>
-  <div class="deployment-fields"><label class="deployment-mode">Destination${destination}</label>${deploymentMode(type)}</div>
+  <div class="deployment-fields">${destination}${deploymentMode(type)}</div>
   <p id="deploymentModeHelp">${modeHelp}</p>
   <fieldset class="deployment-agents"><legend class="sr-only">Agents à déployer</legend>
-   ${rows.map(({agent:a,error,duration,fatigue,chance})=>`<label class="agent-picker deployment-agent ${error?'unavailable':''}"><input type="checkbox" name="deployAgent" value="${esc(a.id)}" ${error?'disabled':''} aria-label="Déployer ${esc(a.name)}" aria-describedby="deploy-${esc(a.id)}" ${selected.has(a.id)?'checked':''}>${portrait(a)}<div><strong>${esc(a.name)}</strong><span id="deploy-${esc(a.id)}">${esc(COUNTRY[a.country].city)} · ${error?esc(error):`${duration} tour(s) · ${fatigue} énergie · ${chance} % de réussite`}</span></div></label>`).join('')}
+   ${rows.map(o=>{const {agent:a,error,duration,chance}=o;return `<label class="agent-picker deployment-agent ${error?'unavailable':''}"><input type="checkbox" name="deployAgent" value="${esc(a.id)}" ${error?'disabled':''} aria-label="Déployer ${esc(a.name)}" aria-describedby="deploy-${esc(a.id)}" ${selected.has(a.id)?'checked':''}>${portrait(a)}<div><strong>${esc(a.name)}</strong><span id="deploy-${esc(a.id)}">${esc(COUNTRY[a.country].city)} · ${error?esc(error):`${duration} ${duration===1?'tour':'tours'} · ${chance} % de réussite`}</span>${error?'':`<span class="floating-agent-readings readings-compact">${missionCostReadings(s,a,type,o)}</span>`}</div></label>`;}).join('')}
   </fieldset>
   ${available?'':'<p class="notice warning">Aucun agent disponible pour cette destination.</p>'}
   <div class="deployment-confirm"><p id="deploymentCount" role="status">${count} agent${count>1?'s':''} sélectionné${count>1?'s':''}</p>${button(count?`Déployer ${count} agent${count>1?'s':''}`:'Déployer les agents','confirm-deployment','primary wide',count?'':'disabled')}</div>

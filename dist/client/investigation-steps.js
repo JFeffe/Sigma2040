@@ -1,5 +1,5 @@
-import * as E from './engine.js?v=247';
-import {esc,icon,button} from './ui.js?v=247';
+import * as E from './engine.js?v=248';
+import {esc,icon,button} from './ui.js?v=248';
 
 export const INVESTIGATION_SUBSTEPS={
  access:{open:['contacts','influence','drone'],mandate:['authorize']},

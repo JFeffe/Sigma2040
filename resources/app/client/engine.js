@@ -1,34 +1,36 @@
-import {incidentRates,incidentDescription} from './incident-rules.js?v=247';
-import {isNpcTutorial,tutorialGuaranteed,tutorialRecruitment,tutorialParticipants} from './tutorial-mode.js?v=247';
-import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=247';
-import {isTutorial,tutorialOrderError,tutorialObjective} from './tutorial-rules.js?v=247';
-import {normalizePrestige} from './score-rules.js?v=247';
-import {protectionShare} from './balance-rules.js?v=247';
-import {planBB2Faction} from './bot-brillant-2.js?v=247';
-import {planBB1Faction} from './bot-brillant-1.js?v=247';
-import {operationIds,operationCountries,mapCountries,countryOnMap,validOperationMap,selectOperationMap,travelTurns} from './operation-map.js?v=247';
+import {incidentRates,incidentDescription} from './incident-rules.js?v=248';
+import {isNpcTutorial,tutorialGuaranteed,tutorialRecruitment,tutorialParticipants} from './tutorial-mode.js?v=248';
+import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=248';
+import {isTutorial,tutorialOrderError,tutorialObjective} from './tutorial-rules.js?v=248';
+import {normalizePrestige} from './score-rules.js?v=248';
+import {protectionShare} from './balance-rules.js?v=248';
+import {planBB2Faction} from './bot-brillant-2.js?v=248';
+import {planBB1Faction} from './bot-brillant-1.js?v=248';
+import {operationIds,operationCountries,mapCountries,countryOnMap,validOperationMap,selectOperationMap,travelTurns} from './operation-map.js?v=248';
+import {operationRegion} from './operation-regions.js?v=248';
 export {travelTurns};
-import {isCooperative,usesSharedCoop,bindCooperativeIntel} from './cooperative.js?v=247';
-import {GAME_MODES,selectParticipants,usesDraft,participantCount} from './game-setup.js?v=247';
-import {CRIMINAL_POOL,selectCriminals} from './criminal-roster.js?v=247';
-import {balanceThreatCountries} from './threat-placement.js?v=247';
-import {AI_LEVELS,aiLevel,normalizeAI} from './ai-difficulty.js?v=247';
-import {exposurePenalty} from './exposure.js?v=247';
-export {exposurePenalty,exposureLabel,activeSightings} from './exposure.js?v=247';
-import {selectCells,variantPlots,plotDamage,activeCaptives,rescueTargets,captureLiaison,captivityTick,validateCellVariants} from './cell-variants.js?v=247';
-export {rescueTargets} from './cell-variants.js?v=247';
-import {cellName,namedCells,campaignSuspects,regularCells,architectEvidenceThreshold,PLAN_B_BONUS} from './data.js?v=247';
-import {campaignRules} from './campaign-rules.js?v=247';
-import {stopClock} from './campaign-clock.js?v=247';
-import {recordOperation,recordSupport,recordAgentCondition,validateCampaignDetails} from './campaign-stats.js?v=247';
-import {COOPERATION,initialCooperation,randomizedCooperation,legacyCooperation,cooperationInfo} from './cooperation.js?v=247';
-import {placeSuspects,restoreSecondaryCountries} from './placement.js?v=247';
-import {initFracture,observeFracture,observeProtection,tickFracture,validateFracture,threatAnnounced} from './fracture.js?v=247';
-import {caseFor,proofTitle,OUTCOMES} from './intelligence.js?v=247';
-import {STAT_NAMES,COUNTRIES,COUNTRY,ROSTER,DISPLAY_ROSTER,ACTIONS,SUSPECTS,TECH,TALENTS,LEGACY_TALENTS,DOCTRINE_ACTIONS,NATIONAL_BONUSES_ENABLED} from './data.js?v=247';
+import {isCooperative,usesSharedCoop,bindCooperativeIntel} from './cooperative.js?v=248';
+import {GAME_MODES,selectParticipants,usesDraft,participantCount} from './game-setup.js?v=248';
+import {CRIMINAL_POOL,selectCriminals} from './criminal-roster.js?v=248';
+import {balanceThreatCountries} from './threat-placement.js?v=248';
+import {AI_LEVELS,aiLevel,normalizeAI} from './ai-difficulty.js?v=248';
+import {COUNTER_EXPOSURE_THRESHOLD,exposurePenalty} from './exposure.js?v=248';
+export {exposurePenalty,exposureLabel,activeSightings} from './exposure.js?v=248';
+import {selectCells,variantPlots,plotDamage,activeCaptives,rescueTargets,captureLiaison,captivityTick,validateCellVariants} from './cell-variants.js?v=248';
+export {rescueTargets} from './cell-variants.js?v=248';
+import {cellName,namedCells,campaignSuspects,regularCells,architectEvidenceThreshold,PLAN_B_BONUS,isHeadquartersSupport} from './data.js?v=248';
+export {isHeadquartersSupport};
+import {campaignRules} from './campaign-rules.js?v=248';
+import {stopClock} from './campaign-clock.js?v=248';
+import {recordOperation,recordSupport,recordAgentCondition,validateCampaignDetails} from './campaign-stats.js?v=248';
+import {COOPERATION,initialCooperation,randomizedCooperation,legacyCooperation,cooperationInfo} from './cooperation.js?v=248';
+import {placeSuspects,restoreSecondaryCountries} from './placement.js?v=248';
+import {initFracture,observeFracture,observeProtection,tickFracture,validateFracture,threatAnnounced} from './fracture.js?v=248';
+import {caseFor,proofTitle,OUTCOMES} from './intelligence.js?v=248';
+import {STAT_NAMES,COUNTRIES,COUNTRY,ROSTER,DISPLAY_ROSTER,ACTIONS,WEAPON_ACTIONS,WEAPON_BONUS,SUSPECTS,TECH,TALENTS,LEGACY_TALENTS,DOCTRINE_ACTIONS,NATIONAL_BONUSES_ENABLED,regionalAgentProfile,agentOriginIds} from './data.js?v=248';
 export const VERSION=1;
-export const ECONOMY=Object.freeze({initial:6,income:2,cap:18,boostCost:6,boostPoints:10});
-export const funding=f=>({income:f.confidence<10?0:f.confidence>=50?3:ECONOMY.income,cap:ECONOMY.cap});
+export const ECONOMY=Object.freeze({initial:6,income:2,boostCost:6,boostPoints:10});
+export const funding=f=>({income:f.confidence<10?0:f.confidence>=50?3:ECONOMY.income});
 const boostedChance=(raw,boost)=>Math.min(90,clamp(raw,10,90)+(boost?ECONOMY.boostPoints:0));
 
 export function evidenceQueue(s,f){return s.factions[f].evidence.filter(e=>!e.verified&&!e.contested&&!s.suspects.find(t=>t.id===s.proofs.find(p=>p.id===e.id)?.suspect)?.arrested);}
@@ -38,9 +40,9 @@ export const medicalUses=(s,f=s.player)=>s.factions[f].medicalUses??Math.min(3,M
 export const medicalCarePending=(s,f=s.player)=>s.factions[f].lastFavor?.care===true&&s.factions[f].lastFavor.turn===s.turn;
 export function governmentOptions(s,type,country=null,f=s.player){
  const x=s.factions[f],d=Object.hasOwn(GOVERNMENT_FAVORS,type)?GOVERNMENT_FAVORS[type]:null,nextTurn=x.lastFavor?x.lastFavor.turn+2:1;
- const members=team(s,f),agents=members.filter(a=>a.fatigue>0),wounded=type==='medical'?members.filter(a=>a.status==='injured').map(a=>a.id):[],gain=Math.max(0,Math.min(5,ECONOMY.cap-x.budget));
+ const members=team(s,f),agents=members.filter(a=>a.fatigue>0),wounded=type==='medical'?members.filter(a=>a.status==='injured').map(a=>a.id):[],gain=5;
  const cost=type==='diplomacy'?([15,15,10,5][x.cooperation[country]]??null):d?.cost;
- const error=type==='diplomacy'&&COUNTRY[country]&&!operationIds(s).includes(country)&&!COUNTRY[country].power?'Ce pays ne fait pas partie de cette campagne.':isTutorial(s)&&(!tutorialGovernmentAllowed(s,type,country)||tutorialObjective(s).done||tutorialObjective(s).failed)?(s.tutorial.mission==='hostile'&&type==='diplomacy'&&country==='TR'?'Conservez au moins 15 confiance pour choisir le financement ou le soutien médical.':'Les faveurs gouvernementales sont hors de cet exercice.'):!d?'Faveur inconnue.':s.ended?'Campagne terminée.':type==='medical'&&medicalUses(s,f)>=3?'Les 3 soutiens médicaux de cette partie ont été utilisés.':s.turn<nextTurn?`Disponible au tour ${nextTurn}.`:cost!==null&&x.confidence<cost?`Il faut ${cost} confiance.`:type==='funding'&&!gain?'Réserve pleine.':type==='diplomacy'&&(!COUNTRY[country]||COUNTRY[country].power)?'Choisissez un pays secondaire.':type==='diplomacy'&&x.cooperation[country]>=4?'Coopération déjà maximale.':type==='medical'&&!agents.length&&!wounded.length?'Aucun agent à revigorer ou à soigner.':null;
+ const error=type==='diplomacy'&&COUNTRY[country]&&!operationIds(s).includes(country)&&!COUNTRY[country].power?'Ce pays ne fait pas partie de cette campagne.':isTutorial(s)&&(!tutorialGovernmentAllowed(s,type,country)||tutorialObjective(s).done||tutorialObjective(s).failed)?(s.tutorial.mission==='hostile'&&type==='diplomacy'&&country==='TR'?'Conservez au moins 15 confiance pour choisir le financement ou le soutien médical.':'Les faveurs gouvernementales sont hors de cet exercice.'):!d?'Faveur inconnue.':s.ended?'Campagne terminée.':type==='medical'&&medicalUses(s,f)>=3?'Les 3 soutiens médicaux de cette partie ont été utilisés.':s.turn<nextTurn?`Disponible au tour ${nextTurn}.`:cost!==null&&x.confidence<cost?`Il faut ${cost} confiance.`:type==='diplomacy'&&(!COUNTRY[country]||COUNTRY[country].power)?'Choisissez un pays secondaire.':type==='diplomacy'&&x.cooperation[country]>=4?'Coopération déjà maximale.':type==='medical'&&!agents.length&&!wounded.length?'Aucun agent à revigorer ou à soigner.':null;
  return {cost,nextTurn,error,gain,energy:type==='medical'?12:0,medicalRemaining:Math.max(0,3-medicalUses(s,f)),agents:agents.map(a=>a.id),wounded};
 }
 export function requestGovernmentFavor(s,type,country=null,f=s.player){
@@ -74,7 +76,10 @@ export const hasSafehouse=(s,f,c)=>usesSharedCoop(s)?(Object.values(s.factions).
 export function log(s,text,type='info',faction=null){s.logs.unshift({turn:s.turn,text:namedCells(text),type,faction,id:++s.logId});s.logs=s.logs.slice(0,400);}
 export const visibleLogs=s=>s.logs.filter(l=>!l.faction||l.faction===s.player||isCooperative(s));
 export const dossier=(s,f,id)=>s.factions[f].known[id];
-const baseAgent=(a,f)=>({...structuredClone(a),nationalities:[...new Set([...(a.nationalities||[]),f])],faction:f,country:f,fatigue:0,exposure:0,status:'ready',weapon:true,safehouses:[],task:null,aidUsed:false});
+function baseAgent(template,f,regionRules){
+ const a=regionalAgentProfile(template,regionRules);
+ return {...structuredClone(a),nationalities:[...new Set([...(a.nationalities||[]),f])],faction:f,country:f,fatigue:0,exposure:0,status:'ready',weapon:true,safehouses:[],task:null,aidUsed:false};
+}
 function reveal(s,f,id,source="Origine non consignée"){if(!id)return;const k=s.factions[f].known;k[id]??={identified:false,country:s.suspects.find(t=>t.id===id).country,locationUntil:0,prepared:false,discovery:{turn:s.turn,source}};}
 export const leadResearch=(s,f=s.player)=>s.factions[f].leadResearch||{progress:0,lastTurn:0};
 function discover(s,f,country,source,direct=false,points=1){
@@ -95,7 +100,7 @@ function npcProfile(s,f,slot=0){
 export function refreshNpcProfiles(s){
  if(usesDraft(s.gameMode))return;
  const changed=new Set();
- for(const a of s.agents.filter(npcId)){if(DISPLAY_ROSTER.some(t=>t.id===a.templateId))continue;const t=npcProfile(s,a.faction);changed.add(a.id);Object.assign(a,{templateId:t.id,name:t.name,role:t.role,bio:t.bio,stats:[...t.stats],talents:[...t.talents],portrait:t.portrait,nationalities:[...new Set([...t.nationalities,a.faction])]});}
+ for(const a of s.agents.filter(npcId)){if(DISPLAY_ROSTER.some(t=>t.id===a.templateId))continue;const t=regionalAgentProfile(npcProfile(s,a.faction),s.regionRules);changed.add(a.id);Object.assign(a,{templateId:t.id,name:t.name,role:t.role,bio:t.bio,stats:[...t.stats],talents:[...t.talents],portrait:t.portrait,nationalities:[...new Set([...t.nationalities,a.faction])]});}
  for(const f of Object.values(s.factions))for(const [id,seen] of Object.entries(f.publicAgents||{})){const a=s.agents.find(a=>a.id===id&&npcId(a));if(a&&changed.has(id))Object.assign(seen,{name:a.name,templateId:a.templateId,portrait:a.portrait});}
 }
 // Four-argument calls retain the historical six-country simulation for old saves and fixtures.
@@ -107,7 +112,10 @@ export function createGame(home,ids,seed=Date.now(),aiDifficulty='bb2',settings=
  if(settings&&usesDraft(mode)){const all=participants.flatMap(c=>teams[c]||[]);if(Object.keys(teams).length!==participantCount(mode)||all.length!==participantCount(mode)*4||new Set(all).size!==participantCount(mode)*4||all.some(id=>!DISPLAY_ROSTER.some(a=>a.id===id))||ids.join(',')!==teams[home].join(','))throw Error('Terminez le repêchage de tous les agents.');}
  const s={pressureRules:1,campaignStats:{partial:false,detailsPartial:false,factions:{},agents:{},support:{}},turnActivities:[],cooperationRules:1,version:VERSION,agentRules:1,operationsRules:3,economyRules:1,equipmentRules:2,seed:seed>>>0,rng:seed>>>0,turn:1,player:home,crisis:12,ended:null,factions:{},agents:[],suspects:SUSPECTS.map(t=>({...t,arrested:false})),proofs:[],plots:[],logs:[],logId:0,prestigeLedger:[],credited:{},event:null,eventsSeen:[],recruitments:[],nextAgent:1};
  if(settings){s.participantRules=1;s.gameMode=mode;}
- if(settings?.operationMap===true){s.operationCountries=selectOperationMap(participants,settings.mapSeed??seed,mode);}
+ if(settings?.operationMap===true){
+  if(settings.regionRules===1&&mode!=='cooperative')s.regionRules=1;
+  s.operationCountries=selectOperationMap(participants,settings.mapSeed??seed,mode,s.regionRules);
+ }
  const fields=operationCountries(s);
  if(isCooperative(s)){s.coopNetworkRules=1;s.coopCampaignRules=2;s.suspects=campaignSuspects(s).map(t=>({...t,arrested:false}));}
  if(settings?.cellVariants){s.cellVariantRules=1;s.activeCells=isCooperative(s)?[0,1,2,4]:selectCells(s.seed);s.captives=[];s.suspects=campaignSuspects(s).map(t=>({...t,arrested:false}));}
@@ -115,8 +123,8 @@ export function createGame(home,ids,seed=Date.now(),aiDifficulty='bb2',settings=
  placeSuspects(s,random);
  for(const c of COUNTRIES.filter(c=>participants.includes(c.id))){
   s.factions[c.id]={id:c.id,budget:ECONOMY.initial,score:0,confidence:20,medicalUses:0,lastFavor:null,internalInfluenceUses:0,internalInfluenceLastTurn:0,cyberSupport:{},foreignIntel:{},safehouses:[],leadResearch:{progress:0,lastTurn:0},known:{},evidence:[],access:{[c.id]:true},authorized:{[c.id]:true},cooperation:randomizedCooperation(c.id,mapCountries(s),s.seed),cooperationRaised:{},defense:{},defenseBase:{},techSerial:0,tech:[],publicAgents:{},replacementUsed:[]};
-  if(c.id===home)s.agents.push(...ids.map(id=>baseAgent(ROSTER.find(a=>a.id===id),home)));
-  else for(let i=0;i<4;i++){const a=teams[c.id]?ROSTER.find(a=>a.id===teams[c.id][i]):npcProfile(s,c.id,i);s.agents.push(baseAgent({...a,templateId:a.id,id:`${c.id}-${i}`},c.id));}
+  if(c.id===home)s.agents.push(...ids.map(id=>baseAgent(ROSTER.find(a=>a.id===id),home,s.regionRules)));
+  else for(let i=0;i<4;i++){const a=teams[c.id]?ROSTER.find(a=>a.id===teams[c.id][i]):npcProfile(s,c.id,i);s.agents.push(baseAgent({...a,templateId:a.id,id:`${c.id}-${i}`},c.id,s.regionRules));}
   s.agents.find(a=>a.faction===c.id).chief=true;
   const leads=s.suspects.filter(t=>t.cell!==3),pick=list=>list[Math.floor(random(s)*list.length)];
   const first=pick(leads.filter(t=>travelTurns(c.id,t.country,s)===1));
@@ -147,6 +155,38 @@ const countProofs=(s,f,id)=>evidenceFor(s,f,id).length;
 export function cellsDone(s){return regularCells(s).filter(c=>s.suspects.filter(t=>t.cell===c).every(t=>t.arrested));}
 export function requiresModule(type,agent){return !!ACTIONS[type]?.tech&&(type!=='drone'||!agent?.talents.includes('drones'));}
 export function getTechSlots(s,f){return s.factions[f].tech.filter(t=>t.until>=s.turn).length+team(s,f).filter(a=>requiresModule(a.task?.type,a)).length;}
+const isSatelliteSlot=slot=>slot===0||slot===1;
+export function headquartersSupports(s,f=s.player){
+ return s.factions[f].tech.filter(t=>t.until>=s.turn&&isHeadquartersSupport(t.type));
+}
+export function headquartersOccupants(s,f=s.player){
+ // Protection orders queued in older saves keep their assigned HQ slot until they resolve.
+ return [...headquartersSupports(s,f).map(t=>({kind:t.type,t})),
+  ...team(s,f).filter(a=>a.task?.type==='protect'&&a.task.slot==='hq').map(a=>({kind:'protect',a}))];
+}
+const availableHeadquartersSupport=(s,f,type)=>headquartersSupports(s,f).find(t=>t.type===type&&!t.used);
+export const liaisonCountry=(s,f=s.player)=>headquartersSupports(s,f).find(t=>t.type==='liaison')?.target;
+export function moduleSlots(s,f=s.player){
+ const slots=[null,null],unplaced=[];
+ const supports=s.factions[f].tech.filter(t=>t.until>=s.turn&&!isHeadquartersSupport(t.type)).map(t=>({kind:t.type,t}));
+ const missions=team(s,f).filter(a=>a.task?.slot!=='hq'&&requiresModule(a.task?.type,a)).map(a=>({kind:a.task.type,a}));
+ for(const occupant of [...supports,...missions]){
+  const slot=(occupant.a?.task||occupant.t).slot;
+  if(isSatelliteSlot(slot)&&!slots[slot])slots[slot]=occupant;
+  else unplaced.push(occupant);
+ }
+ for(const occupant of unplaced){
+  const free=slots.indexOf(null);
+  if(free<0)break;
+  slots[free]=occupant;
+ }
+ return slots;
+}
+export function techCapacityError(s,type,f=s.player){
+ if(type!=='guard'&&s.factions[f].tech.some(t=>t.type===type&&t.until>=s.turn))return 'Ce module est déjà actif.';
+ if(isHeadquartersSupport(type))return headquartersOccupants(s,f).length?'Le poste du QG est occupé.':'';
+ return moduleSlots(s,f).includes(null)?'':'Les deux satellites sont occupés.';
+}
 export function territoryError(a,type,target,s){
  const moving=['travel','sneak'].includes(type),country=moving?target:a.country;
  if(COUNTRY[country]&&!countryOnMap(s,country))return 'Ce pays ne fait pas partie de cette campagne.';
@@ -155,6 +195,10 @@ export function territoryError(a,type,target,s){
 export function options(s,agentId,type,target,useCredits=false){
  const a=s.agents.find(a=>a.id===agentId),d=ACTIONS[type];if(!a||!d)return {error:'Action inconnue.'};
  const f=s.factions[a.faction],t=s.suspects.find(t=>t.id===target),k=t&&dossier(s,a.faction,t.id);
+ const fromHeadquarters=a.country===a.faction;
+ const liaison=type==='authorize'&&fromHeadquarters?availableHeadquartersSupport(s,a.faction,'liaison'):null;
+ const medical=type==='heal'?availableHeadquartersSupport(s,a.faction,'medical'):null;
+ const mandateCountry=liaison?.target||a.country;
  let error=null;
  if(d.disabled)error='Action retirée des opérations.';
  else if(s.ended)error='La campagne est terminée.';
@@ -175,11 +219,13 @@ export function options(s,agentId,type,target,useCredits=false){
  if(type==='analyze'&&!evidenceQueue(s,a.faction).some(e=>(!target||e.id===target)&&!analysisAgent(s,a.faction,e.id)))error='Aucune pièce en attente disponible pour cette vérification.';
  if(type==='cyberSupport'&&!operationIds(s).includes(target))error='Choisissez un pays secondaire actif pour le Hack.';
  if(type==='drone'&&target&&(!t||!k||t.arrested||a.country!==k.country))error='Sélectionnez une cible locale ou une reconnaissance libre.';
- if(['contacts','authorize','hide','influence','drone','rescue'].includes(type)&&a.country===a.faction)error='Cette action se fait à l’étranger.';
+ if(['contacts','hide','influence','drone','rescue'].includes(type)&&fromHeadquarters)error='Cette action se fait à l’étranger.';
+ if(type==='authorize'&&fromHeadquarters&&!liaison)error=liaisonCountry(s,a.faction)?'La liaison diplomatique est déjà affectée.':'Activez une liaison diplomatique pour demander un mandat depuis le QG.';
+ if(liaison&&target&&target!==liaison.target)error='Ce pays doit correspondre à celui de la liaison diplomatique.';
  if(type==='intimidate'&&k?.intimidated)error='Votre équipe a déjà réussi une intimidation sur cette cible.';
  if(type==='influence'&&f.access[a.country]&&(f.cooperation[a.country]===4||f.cooperationRaised?.[a.country]===s.turn))error='Accès déjà ouvert ; progression diplomatique indisponible ce tour ou soutien maximal atteint.';
  if(type==='contacts'&&f.access[a.country])error='Accès déjà ouvert dans ce pays.';
- if(type==='authorize'&&f.authorized[a.country])error='Mandat déjà obtenu dans ce pays. Action terminée.';
+ if(type==='authorize'&&(!fromHeadquarters||liaison)&&f.authorized[mandateCountry])error='Mandat déjà obtenu dans ce pays. Action terminée.';
  if(useCredits&&d.safe&&!error)error='Cette action est automatique : aucun renfort nécessaire.';
  if(type==='heal'&&a.status!=='injured')error='Cet agent n’a pas besoin de soins.';
  if(d.field&&a.country===a.faction)error='Cette action se fait à l’étranger.';
@@ -192,8 +238,9 @@ export function options(s,agentId,type,target,useCredits=false){
  if(['prepare','arrest'].includes(type)&&k&&countProofs(s,a.faction,target)<2&&f.evidence.some(e=>e.contested&&s.proofs.find(p=>p.id===e.id)?.suspect===target))error='Preuve falsifiée écartée : recueillez une nouvelle pièce avant de préparer ou de procéder à une arrestation.';
  if(type==='blackmail'&&k&&!evidenceFor(s,a.faction,target).some(e=>e.verified))error='Une preuve vérifiée sur cette cible est nécessaire.';
  if(type==='rescue'){const victim=rescueTargets(s,a.faction).find(b=>b.id===target);if(!victim||victim.country!==a.country)error='Rejoignez le pays où cet agent est détenu.';}
- if(requiresModule(type,a)&&getTechSlots(s,a.faction)>=2)error='Les deux Modules d’opération sont occupés.';
+ if(requiresModule(type,a))error=error||techCapacityError(s,type,a.faction)||null;
  let duration=d.duration;if(['travel','sneak'].includes(type)&&COUNTRY[target]){duration=travelTurns(a.country,target,s);}
+ if(medical)duration=1;
  if(type==='travel'&&f.tech.some(t=>t.type==='logistics'&&t.until>=s.turn))duration=Math.max(1,duration-1);
  const cost=useCredits?ECONOMY.boostCost:0;if(f.budget<cost&&!error)error='Budget insuffisant.';
  const used=d.talents.filter(t=>a.talents.includes(t)&&(t!=='langues'||a.country!==a.faction));
@@ -202,11 +249,16 @@ export function options(s,agentId,type,target,useCredits=false){
  const explanations=[];const support=cyberStatus(s,a.faction,a.country);if(!d.safe&&a.country!==a.faction&&support.active&&!['travel','sneak'].includes(type)){bonus+=10;explanations.push('Hack d’un pays +10');}if(a.fatigue>=50)explanations.push('Fatigue −'+(a.fatigue>=75?20:10));if(a.status==='injured')explanations.push('Blessure −10');if(exposurePenalty(a,type)){const risk=exposurePenalty(a,type);penalty+=risk;explanations.push('Exposition −'+risk);}if(used.some(t=>t!=='langues'))explanations.push('Talents +10');if(languageBonus)explanations.push('Langues étrangères +5 (cumulable)');
  if(NATIONAL_BONUSES_ENABLED&&DOCTRINE_ACTIONS[a.faction]?.includes(type)){bonus+=10;explanations.push('Doctrine nationale +10');}
  if(type==='analyze'&&f.tech.some(t=>t.type==='ai'&&t.until>=s.turn)){bonus+=10;explanations.push('IA +10');}
- if(a.weapon&&d.stat===2&&!d.safe&&!d.disabled&&type!=='equip'){bonus+=10;explanations.push('Arme +10');}
+ if(a.weapon&&WEAPON_ACTIONS.includes(type)){bonus+=WEAPON_BONUS;explanations.push('Arme +'+WEAPON_BONUS);}
  if(type==='arrest'&&!f.authorized[a.country]){penalty+=15;explanations.push('Sans mandat −15');}
- const coop=cooperationInfo(s,a.faction,a.country),coopBonus=type==='authorize'?coop.mandate:type==='surveil'||type==='arrest'&&f.authorized[a.country]?coop.field:0;if(coopBonus){bonus+=coopBonus;explanations.push('Coopération des autorités · '+coop.name+' '+(coopBonus>0?'+':'')+coopBonus);}
+ const coop=cooperationInfo(s,a.faction,mandateCountry),coopBonus=type==='authorize'?coop.mandate:type==='surveil'||type==='arrest'&&f.authorized[a.country]?coop.field:0;if(coopBonus){bonus+=coopBonus;explanations.push('Coopération des autorités · '+coop.name+' '+(coopBonus>0?'+':'')+coopBonus);}
+ if(liaison)explanations.push('Liaison diplomatique · '+COUNTRY[mandateCountry].name);
+ if(medical)explanations.push('Cellule médicale · −1 tour de soins');
  const operationCountry=['travel','sneak'].includes(type)?target:a.country;
- if(!d.safe&&ROSTER.find(r=>r.id===(a.templateId||a.id))?.nationalities.includes(operationCountry)){bonus+=5;explanations.push('Nationalité locale +5');}
+ if(!d.safe){
+  const originBonus=nationalityBonusLabel(a,operationCountry);
+  if(originBonus){bonus+=5;explanations.push(originBonus);}
+ }
  const tactical=type==='arrest'&&k?.tacticalArrestBonus&&!s.agents.some(b=>b.faction===a.faction&&b.task?.type==='arrest'&&b.task.target===target&&b.task.tacticalBonus===5);if(tactical){bonus+=5;explanations.push('Planification tactique +5 · prochaine tentative');}
  const chief=!d.safe&&coordinationChief(s,a);if(chief){bonus+=5;explanations.push(`Coordination · ${chief.name} +5`);}
  const statChance=50+7*(a.stats[d.stat]-5);
@@ -223,12 +275,57 @@ export function options(s,agentId,type,target,useCredits=false){
  if(isTutorial(s)&&tutorialGuaranteed(s,a.faction)){error=error||tutorialOrderError(s,agentId,type,target,useCredits);return {error,duration,cost:0,chance:100,tacticalBonus:tactical?5:0,coordination:chief?5:0,coordinationChief:chief?.id||null,baseChance:100,boostGain:0,rawChance,aiApplied:false,cyberApplied:false,aiBonus:0,cyberBonus:0,stat:d.stat,talents:used,explanations:[...explanations,`Formation scénarisée : réussite garantie (campagne : ${baseChance} % dans ces conditions).`],fatigue:missionFatigue(a,type),clandestine:false};}
  return {error,duration,cost,chance,planBonus,tacticalBonus:tactical?5:0,coordination:chief?5:0,coordinationChief:chief?.id||null,baseChance,boostGain,rawChance,aiApplied,cyberApplied,aiBonus,cyberBonus,stat:d.stat,talents:used,explanations,fatigue:missionFatigue(a,type),clandestine:type==='arrest'&&!f.authorized[a.country]};
 }
-export function assign(s,id,type,target=null,useCredits=false){const o=options(s,id,type,target,useCredits);if(o.error)throw Error(o.error);const a=s.agents.find(a=>a.id===id);if(type==='analyze'&&!target)target=evidenceQueue(s,a.faction).find(e=>!analysisAgent(s,a.faction,e.id))?.id;s.factions[a.faction].budget-=o.cost;for(const t of s.factions[a.faction].tech.filter(t=>t.until>=s.turn)){if(type==='travel'&&t.type==='logistics'&&o.duration<travelTurns(a.country,target,s)||type==='analyze'&&t.type==='ai'&&o.aiBonus>0)t.used=true;}const distance=['travel','sneak'].includes(type)?travelTurns(a.country,target,s):null,logistics=type==='travel'&&o.duration<distance?s.factions[a.faction].tech.find(t=>t.type==='logistics'&&t.until>=s.turn):null;a.task={...(distance?{travelDistance:distance,logisticsApplied:!!logistics,logisticsModuleId:logistics?.id||null}:{}),nationalityRules:1,type,target,remaining:o.duration,total:o.duration,cost:o.cost,chance:o.chance,tacticalBonus:o.tacticalBonus,energyRules:2,coordination:o.coordination,coordinationChief:o.coordinationChief,aiBonus:o.aiBonus||0,cyberBonus:o.cyberBonus||0,fatigue:o.fatigue,queued:true,...(o.planBonus?{planBonus:o.planBonus}:{}),clandestine:o.clandestine,origin:a.country,bonusCredits:useCredits?ECONOMY.boostCost:0,...(!ACTIONS[type].safe?{chanceInputs:{raw:o.rawChance,boost:!!useCredits,ai:o.aiApplied,cyber:o.cyberApplied}}:{})};return a.task;}
-export function cancel(s,id){if(s.ended)throw Error('La campagne est terminée.');const a=s.agents.find(a=>a.id===id);if(!a?.task)return;if(travelInProgress(a))throw Error('Un déplacement commencé ne peut pas être annulé.');const refund=a.task.queued?Math.max(0,Math.min(a.task.cost,a.task.bonusCredits||0)):0;s.factions[a.faction].budget+=refund;log(s,`${a.name} : opération annulée. L’agent est disponible.${refund?` Renfort non commencé remboursé : ${refund} crédits.`:''}`,'info',a.faction);a.task=null;}
+export function assign(s,id,type,target=null,useCredits=false){
+ const o=options(s,id,type,target,useCredits);
+ if(o.error)throw Error(o.error);
+ const a=s.agents.find(a=>a.id===id),f=s.factions[a.faction];
+ if(type==='analyze'&&!target)target=evidenceQueue(s,a.faction).find(e=>!analysisAgent(s,a.faction,e.id))?.id;
+ const slot=requiresModule(type,a)?moduleSlots(s,a.faction).indexOf(null):null;
+ const hqSupport=type==='heal'?availableHeadquartersSupport(s,a.faction,'medical'):
+  type==='authorize'&&a.country===a.faction?availableHeadquartersSupport(s,a.faction,'liaison'):null;
+ if(hqSupport){
+  hqSupport.used=true;
+  if(type==='authorize')target=hqSupport.target;
+ }
+ const distance=['travel','sneak'].includes(type)?travelTurns(a.country,target,s):null;
+ const active=f.tech.filter(t=>t.until>=s.turn);
+ const logistics=type==='travel'&&o.duration<distance?active.find(t=>t.type==='logistics'):null;
+ f.budget-=o.cost;
+ for(const t of active){
+  if(type==='travel'&&t.type==='logistics'&&o.duration<distance||type==='analyze'&&t.type==='ai'&&o.aiBonus>0)t.used=true;
+ }
+ a.task={
+  ...(distance?{travelDistance:distance,logisticsApplied:!!logistics,logisticsModuleId:logistics?.id||null}:{}),
+  ...(slot===null?{}:{slot}),
+  ...(hqSupport?{hqSupportId:hqSupport.id}:{}),
+  nationalityRules:1,type,target,remaining:o.duration,total:o.duration,cost:o.cost,chance:o.chance,
+  tacticalBonus:o.tacticalBonus,energyRules:2,coordination:o.coordination,coordinationChief:o.coordinationChief,
+  aiBonus:o.aiBonus||0,cyberBonus:o.cyberBonus||0,fatigue:o.fatigue,queued:true,
+  ...(o.planBonus?{planBonus:o.planBonus}:{}),clandestine:o.clandestine,origin:a.country,
+  bonusCredits:useCredits?ECONOMY.boostCost:0,
+  ...(!ACTIONS[type].safe?{chanceInputs:{raw:o.rawChance,boost:!!useCredits,ai:o.aiApplied,cyber:o.cyberApplied}}:{})
+ };
+ return a.task;
+}
+export function cancel(s,id){
+ if(s.ended)throw Error('La campagne est terminée.');
+ const a=s.agents.find(a=>a.id===id),task=a?.task;
+ if(!task)return;
+ if(travelInProgress(a))throw Error('Un déplacement commencé ne peut pas être annulé.');
+ const refund=task.queued?Math.max(0,Math.min(task.cost,task.bonusCredits||0)):0;
+ if(task.queued&&task.hqSupportId){
+  const support=headquartersSupports(s,a.faction).find(t=>t.id===task.hqSupportId);
+  if(support)support.used=false;
+ }
+ s.factions[a.faction].budget+=refund;
+ log(s,`${a.name} : opération annulée. L’agent est disponible.${refund?` Renfort non commencé remboursé : ${refund} crédits.`:''}`,'info',a.faction);
+ a.task=null;
+}
 export function ensurePrestigeLedger(s){if(!s.prestigeLedger)s.prestigeLedger=Object.values(s.factions).filter(f=>f.score>0).map(f=>({key:'legacy:'+f.id,faction:f.id,turn:null,points:f.score,reason:'Points acquis avant le suivi détaillé'}));return s.prestigeLedger;}
 function award(s,key,f,n,reason){if(s.credited[key])return;ensurePrestigeLedger(s).push({key,faction:f,turn:s.turn,points:n,reason});s.credited[key]=f;s.factions[f].score+=n;const gain=Math.min(2,100-s.factions[f].confidence);s.factions[f].confidence+=gain;log(s,`${COUNTRY[f].name} · +${n} prestige · +${gain} confiance : ${reason.split(' : ')[0]}.`,'score');}
 function shiftCooperation(s,f,c,delta,reason){const faction=s.factions[f],before=faction.cooperation[c],after=clamp(before+delta,0,4);faction.cooperation[c]=after;if(after!==before)log(s,`Coopération des autorités en ${COUNTRY[c].name} : ${COOPERATION[before].name} → ${COOPERATION[after].name} (${reason}).`,delta>0?'success':'warning',f);}
-function locate(s,a,t,duration=4){const relay=s.factions[a.faction].tech.find(x=>x.type==='relay'&&x.until>=s.turn);if(relay){duration+=2;relay.used=true;}const k=dossier(s,a.faction,t.id);k.droneArrestBonus=false;k.country=t.country;if(!k.identified)k.identityBy=a.faction;k.identified=true;k.locationUntil=s.turn+duration;if(relay)(relay.targets??={})[t.id]={country:t.country,until:k.locationUntil-2,extendedUntil:k.locationUntil};k.locBy=a.faction;log(s,`${a.name} a localisé ${t.name} à ${COUNTRY[t.country].city}. Position valable jusqu’au tour ${k.locationUntil}.`,'clue',a.faction);}
+const defaultLocationDuration=4;
+function locate(s,a,t,duration=defaultLocationDuration){const relay=s.factions[a.faction].tech.find(x=>x.type==='relay'&&x.until>=s.turn);if(relay){duration+=2;relay.used=true;}const k=dossier(s,a.faction,t.id);k.droneArrestBonus=false;k.country=t.country;if(!k.identified)k.identityBy=a.faction;k.identified=true;k.locationUntil=s.turn+duration;if(relay)(relay.targets??={})[t.id]={country:t.country,until:k.locationUntil-2,extendedUntil:k.locationUntil};k.locBy=a.faction;log(s,`${a.name} a localisé ${t.name} à ${COUNTRY[t.country].city}. Position valable jusqu’au tour ${k.locationUntil}.`,'clue',a.faction);}
 function extendCountryHack(s,a,country,turns,cost=0){const f=s.factions[a.faction],previous=f.cyberSupport[country],extended=previous&&previous.until>=s.turn;const support=f.cyberSupport[country]={from:extended?previous.from:s.turn+1,until:Math.max(s.turn,previous?.until||0)+turns,cost:cost+(extended?cyberSupportRefund(previous):0)};log(s,`${a.name} : Hack d’un pays — ${COUNTRY[country].name}, +${turns} tour(s), jusqu’à T${support.until} inclus. Bonus non cumulable : +10 points.`,'success',a.faction);}
 function collect(s,a,t){const f=s.factions[a.faction];const p=s.proofs.find(p=>p.suspect===t.id&&!f.evidence.some(e=>e.id===p.id));if(!p){log(s,`${a.name} : aucune nouvelle pièce à recueillir sur ${t.name}.`,'info',a.faction);return;}p.foundBy??=a.faction;f.evidence.push({id:p.id,verified:false,contested:false,collectedBy:a.faction,verifiedBy:null});const k=dossier(s,a.faction,t.id);if(!k.identified)k.identityBy=a.faction;k.identified=true;log(s,`${a.name} : « ${proofTitle(p)} » recueillie sur ${t.name}. Pièce brute ; vérification au QG requise.`,'clue',a.faction);}
 export const missionFatigue=(a,type)=>Math.ceil(ACTIONS[type].fatigue*(a.talents.includes('endurance')?.75:1));
@@ -287,7 +384,7 @@ function resolve(s,a,task){
    else log(s,`${a.name} : « ${proofTitle(p)} » contredit les sources indépendantes. Falsification par IA écartée ; recueillir une autre pièce avant toute nouvelle préparation ou arrestation. Les missions déjà engagées continuent.`,'warning',a.faction);
    deduce(s,a.faction,a.name);
   }
- }else if(type==='authorize')f.authorized[a.country]=true;
+ }else if(type==='authorize')f.authorized[task.hqSupportId?task.target:a.country]=true;
  else if(type==='prepare'){dossier(s,a.faction,t.id).prepared=true;dossier(s,a.faction,t.id).prepBy=a.faction;if(a.talents.includes('tactique')){dossier(s,a.faction,t.id).tacticalArrestBonus=true;log(s,'Planification tactique : +5 points réservables pour la prochaine arrestation de votre équipe sur '+t.name+'.','success',a.faction);}}
  else if(type==='arrest'){
   t.arrested=true;t.arrestedBy=a.faction;if(isCooperative(s))t.arrestedTurn=s.turn;observeFracture(s,t.cell,3);const k=dossier(s,a.faction,t.id);award(s,'loc:'+t.id,k.locBy||a.faction,2,'localisation décisive : '+t.name);award(s,'prep:'+t.id,k.prepBy||a.faction,2,'préparation de l’arrestation : '+t.name);award(s,'arrest:'+t.id,a.faction,2,'interpellation : '+t.name);
@@ -301,7 +398,7 @@ function resolve(s,a,task){
  else if(type==='rest'){a.fatigue=Math.max(0,a.fatigue-50);a.exposure=Math.max(0,a.exposure-20);}
  else if(type==='heal'){a.status='ready';a.fatigue=Math.max(0,a.fatigue-40);a.aidUsed=false;}
  else if(type==='protect'){setDefense(s,f,a.country,s.turn+3);observeProtection(s,a.country,s.turn+3);}
- else if(type==='counter'){discover(s,a.faction,a.country,`${a.name} — Contre-espionnage.`,false,2);let detected=0;for(const foreign of s.agents.filter(b=>b.faction!==a.faction&&b.exposure>=20&&!travelInProgress(b)&&!['dead','retired','captured'].includes(b.status))){detected++;f.publicAgents[foreign.id]={name:foreign.name,faction:foreign.faction,country:foreign.country,turn:s.turn,until:s.turn+1,source:'counter',templateId:foreign.templateId||foreign.id,portrait:foreign.portrait??null};log(s,`${a.name} a repéré ${foreign.name} · équipe ${COUNTRY[foreign.faction].name} · dernière position : ${COUNTRY[foreign.country].name} · T${s.turn}, renseignement valable jusqu’à la fin de T${s.turn+1}. mission inconnue.`,'clue',a.faction);log(s,`${foreign.name} a été repéré par le contre-espionnage de ${COUNTRY[a.faction].name} en ${COUNTRY[foreign.country].name}, au tour ${s.turn}.`,'warning',foreign.faction);}if(!detected)log(s,`${a.name} : balayage mondial terminé, aucun agent adverse repérable.`,'info',a.faction);}
+ else if(type==='counter'){discover(s,a.faction,a.country,`${a.name} — Contre-espionnage.`,false,2);let detected=0;for(const foreign of s.agents.filter(b=>b.faction!==a.faction&&b.exposure>=COUNTER_EXPOSURE_THRESHOLD&&!travelInProgress(b)&&!['dead','retired','captured'].includes(b.status))){detected++;f.publicAgents[foreign.id]={name:foreign.name,faction:foreign.faction,country:foreign.country,turn:s.turn,until:s.turn+1,source:'counter',templateId:foreign.templateId||foreign.id,portrait:foreign.portrait??null};log(s,`${a.name} a repéré ${foreign.name} · équipe ${COUNTRY[foreign.faction].name} · dernière position : ${COUNTRY[foreign.country].name} · T${s.turn}, renseignement valable jusqu’à la fin de T${s.turn+1}. mission inconnue.`,'clue',a.faction);log(s,`${foreign.name} a été repéré par le contre-espionnage de ${COUNTRY[a.faction].name} en ${COUNTRY[foreign.country].name}, au tour ${s.turn}.`,'warning',foreign.faction);}if(!detected)log(s,`${a.name} : balayage mondial terminé, aucun agent adverse repérable.`,'info',a.faction);}
 
  else if(type==='equip'){a.weapon=true;a.exposure=clamp(a.exposure+missionExposure(a,type,true),0,100);}
  else if(type==='cyberSupport')extendCountryHack(s,a,task.target,3,task.chanceInputs?0:task.cost);
@@ -341,18 +438,43 @@ function ensureTechnology(s){
  }
 }
 function setDefense(s,f,country,until){ensureTechnology(s);f.defenseBase[country]=Math.max(f.defenseBase[country]||0,until);syncDefense(s,f);}
-export function activateTech(s,type,country=s.player){
+export function techTargets(s,type,f=s.player){
+ if(type==='filature')return knownTargets(s,f)
+  .filter(t=>!t.arrested&&t.locationUntil>=s.turn&&t.flightUntil>=s.turn)
+  .map(t=>({id:t.id,label:t.name,until:t.flightUntil}));
+ if(type==='balayage'||type==='liaison')return operationIds(s)
+  .filter(c=>type!=='liaison'||!s.factions[f].authorized[c])
+  .map(c=>({id:c,label:COUNTRY[c].name}));
+ return [];
+}
+export function activateTech(s,type,country=s.player,slot,target){
  if(!countryOnMap(s,country))throw Error('Ce pays ne fait pas partie de cette campagne.');
  if(isTutorial(s)&&(!tutorialTechAllowed(s,type)||tutorialObjective(s).done||tutorialObjective(s).failed))throw Error('Les modules sont hors de cet exercice.');
  const f=s.factions[s.player],d=Object.hasOwn(TECH,type)&&TECH[type];
  if(!d||!Object.hasOwn(COUNTRY,country)||s.ended)throw Error('Soutien indisponible.');
- if(type!=='guard'&&f.tech.some(t=>t.type===type&&t.until>=s.turn))throw Error('Ce module est déjà actif.');
- if(getTechSlots(s,s.player)>=2)throw Error('Deux modules déjà occupés.');if(f.budget<d.cost)throw Error('Budget insuffisant.');
+ const headquarters=isHeadquartersSupport(type);
+ if(slot!==undefined&&!(headquarters?slot==='hq':isSatelliteSlot(slot)))throw Error('Emplacement de module invalide.');
+ const error=techCapacityError(s,type);
+ if(error)throw Error(error);
+ if(f.budget<d.cost)throw Error('Budget insuffisant.');
+ const selection=d.target&&techTargets(s,type).find(t=>t.id===(target??country));
+ if(d.target&&!selection)throw Error(type==='filature'?'Choisissez un suspect localisé dont le départ est annoncé.':'Choisissez un pays secondaire admissible.');
+ if(!headquarters){
+  const slots=moduleSlots(s);
+  if(slot!==undefined&&slots[slot])throw Error('Cet emplacement est déjà occupé.');
+  slot??=slots.indexOf(null);
+ }
  ensureTechnology(s);f.budget-=d.cost;
- const t={id:`${f.id}-tech-${++f.techSerial}`,type,country,cost:d.cost,activatedTurn:s.turn,until:s.turn+d.duration-1,used:false,refundRules:1,pendingLead:type==='ai',pendingObservation:type==='guard'};
+ const t={id:`${f.id}-tech-${++f.techSerial}`,type,country:headquarters?s.player:country,cost:d.cost,activatedTurn:s.turn,until:selection?.until??s.turn+d.duration-1,used:false,refundRules:1,pendingLead:type==='ai',pendingObservation:type==='guard'};
+ if(!headquarters)t.slot=slot;
+ if(selection)t.target=selection.id;
 
  if(type==='relay')for(const [id,k] of Object.entries(f.known)){if(k.locationUntil>=s.turn&&!s.suspects.find(x=>x.id===id)?.arrested){(t.targets??={})[id]={country:k.country,until:k.locationUntil,extendedUntil:k.locationUntil+2};k.locationUntil+=2;t.used=true;}}
  f.tech.push(t);syncDefense(s,f);recordSupport(s,s.player,'operations',type,{cost:d.cost,currency:'credits',id:t.id});
+ if(selection){
+  log(s,`${d.name} · activation · ${selection.label}. Annulation ce tour : coût remboursé.`,'info',s.player);
+  return t;
+ }
  log(s,`${d.name} activée${type==='guard'?' en '+COUNTRY[country].name:''}. Annulation ce tour : coût remboursé et effets retirés.`,'info',s.player);
  return t;
 }
@@ -363,10 +485,16 @@ export function techRefund(s,t){
  return audit?(t.refundRules===1?2:3):t.type==='relay'?3:TECH[t.type].cost;
 }
 export function cyberSupportRefund(support){return support.cost??Math.max(0,Math.round((support.until-support.from+1)/3))*2;}
+function nationalityBonusLabel(a,country){
+ const origins=agentOriginIds(a);
+ const region=a.regionRules===1?operationRegion(country):null;
+ if(region)return origins.some(id=>region.countries.includes(id))?'Bonus régional +5':null;
+ return origins.includes(country)?'Nationalité locale +5':null;
+}
 function normalizePassportBonus(a,task){
  if(!task||task.nationalityRules===1)return;
  const country=['travel','sneak'].includes(task.type)?task.target:task.origin;
- if(!ACTIONS[task.type].safe&&a.nationalities?.includes(country)&&!ROSTER.find(r=>r.id===(a.templateId||a.id))?.nationalities.includes(country)){
+ if(!ACTIONS[task.type].safe&&a.nationalities?.includes(country)&&!nationalityBonusLabel(a,country)){
   if(task.chanceInputs){task.chanceInputs.raw-=5;task.chance=boostedChance(task.chanceInputs.raw,task.chanceInputs.boost);}
   else task.chance=Math.max(10,task.chance-5);
   task.nationalityRules=1;
@@ -400,6 +528,14 @@ export function cancelTech(s,id){
  const affected=logisticsCancellationAgents(s,t);
  const refund=techRefund(s,t);recordSupport(s,s.player,'operations',t.type,{cancel:true,refund});f.budget+=refund;f.tech=f.tech.filter(x=>x!==t);syncDefense(s,f);
  for(const a of affected)cancel(s,a.id);
+ for(const a of team(s).filter(a=>a.task?.hqSupportId===t.id)){
+  if(t.type==='liaison')cancel(s,a.id);
+  if(t.type==='medical'){
+   a.task.remaining=a.task.total=ACTIONS.heal.duration;
+   delete a.task.hqSupportId;
+   log(s,`${a.name} : les soins retrouvent leur durée de deux tours.`,'info',s.player);
+  }
+ }
  if(t.type==='logistics')for(const a of team(s))if(a.task?.type==='travel'&&!a.task.queued&&a.task.logisticsModuleId===t.id){const extra=Math.max(0,travelTurns(a.task.origin,a.task.target,s)-a.task.total);a.task.total+=extra;a.task.remaining+=extra;a.task.logisticsApplied=false;a.task.logisticsModuleId=null;}
  if(t.type==='relay')for(const [target,grant] of Object.entries(t.targets||{})){const k=f.known[target];if(k&&k.country===grant.country&&k.locationUntil===(grant.extendedUntil??grant.until+2))k.locationUntil=grant.until;}
  if(t.type==='ai'&&!f.tech.some(x=>x.type==='ai'&&x.until>=s.turn)){
@@ -419,7 +555,7 @@ export function recruit(s,id,replaceId=null){if(isTutorial(s)&&(!tutorialRecruit
 export const visiblePlots=s=>s.plots.filter(p=>!p.resolved&&!p.cancelled&&!(p.cell===3&&s.suspects.find(t=>t.id==='s6').arrested)&&threatAnnounced(s,p)&&!cellsDone(s).includes(p.cell));
 export function planFaction(s,f){
  const planner=aiLevel(s)==='bb2'?planBB2Faction:planBB1Faction;
- return planner(s,f,{attackDamage,cyberStatus,team,knownTargets,visiblePlots,evidenceQueue,evidenceFor,travelTurns:(from,to)=>travelTurns(from,to,s),getTechSlots,activateTech,governmentOptions,requestGovernmentFavor,medicalCarePending,options,assign,hasSafehouse,analysisAgent,cellsDone,coopCellGoal,funding,missionExposure,queueNpcRecruitment});
+ return planner(s,f,{attackDamage,cyberStatus,team,knownTargets,visiblePlots,evidenceQueue,evidenceFor,travelTurns:(from,to)=>travelTurns(from,to,s),moduleSlots,techCapacityError,activateTech,governmentOptions,requestGovernmentFavor,medicalCarePending,options,assign,hasSafehouse,analysisAgent,cellsDone,coopCellGoal,funding,missionExposure,queueNpcRecruitment});
 }
 function reportDismantledCells(s,previous){
  for(const cell of cellsDone(s)){
@@ -464,6 +600,32 @@ export function prepareCooperativeTurn(s){
  for(const f of Object.keys(s.factions))if(!(s.humanFactions||[s.player]).includes(f))planFaction(s,f);
  s.coopPlannedTurn=s.turn;
 }
+function followFlight(s,suspect){
+ for(const f of Object.values(s.factions)){
+  const tracker=f.tech.find(t=>t.type==='filature'&&t.target===suspect.id&&t.until>=s.turn);
+  if(tracker){
+   locate(s,{faction:f.id,name:TECH.filature.name},suspect,2);
+   tracker.until=s.turn;
+  }
+ }
+}
+
+function resolveOrbitalSupports(s){
+ const cells=regularCells(s);
+ for(const f of Object.values(s.factions))for(const t of f.tech){
+  if(t.type==='filature'&&s.suspects.find(x=>x.id===t.target)?.arrested){
+   t.until=s.turn;
+   log(s,'Filature orbitale terminée après l’arrestation du suspect.','info',f.id);
+  }
+  if(t.type==='balayage'&&t.until===s.turn){
+   const present=s.suspects.some(x=>x.country===t.target&&!x.arrested&&cells.includes(x.cell));
+   const result=present?'Présence d’une cellule détectée.':'Aucune présence de cellule détectée.';
+   log(s,`${TECH.balayage.name} · ${COUNTRY[t.target].name} · ${result}`,'clue',f.id);
+   s.logs[0].support='balayage';
+  }
+ }
+}
+
 export function advance(s){
  if(isTutorial(s)){const objective=tutorialObjective(s);if(objective.done||objective.failed)throw Error('Exercice terminé.');if(!tutorialCanWait(s)&&!s.agents.some(a=>a.task))throw Error('Affectez l’ordre indiqué avant de terminer le tour.');}
  if(s.ended)throw Error('Campagne terminée.');recordAgentCondition(s,s.turn-1,true);clearDisabledDecisions(s);
@@ -485,9 +647,9 @@ export function advance(s){
  s.attackReports=[];s.turnActivities=[];for(const a of s.agents.filter(a=>(s.humanFactions||[s.player]).includes(a.faction)&&!['dead','retired'].includes(a.status)))s.turnActivities.push({faction:a.faction,agentId:a.id,agent:a.name,turn:s.turn,country:a.country,type:a.task?.type||null,status:a.task?'EN COURS':a.status==='captured'?'EN DÉTENTION':'SANS ORDRE',notes:[a.task?`Mission en cours : ${Math.max(0,a.task.remaining-1)} tour(s) après cette résolution.`:a.status==='captured'?'Cet agent attend une extraction.':'Aucune opération affectée pour ce tour.']});
  interruptDepartedEvidenceOrders(s);
  for(const a of resolutionAgents){if(!a.task)continue;const task=a.task;if(territoryError(a,task.type,task.target,s)){if(task.queued)s.factions[a.faction].budget+=Math.min(task.cost,task.bonusCredits||0);a.task=null;log(s,`${a.name} : ordre annulé, superpuissance étrangère inaccessible.`,'info',a.faction);continue;}if(task.queued&&task.type==='travel'){a.weapon=false;log(s,`${a.name} voyage sous passeport : départ sans arme.`,'info',a.faction);}task.queued=false;const previousFatigue=a.fatigue;a.fatigue=clamp(a.fatigue+task.fatigue,0,100);task.fatigueSpent=(task.fatigueSpent||0)+a.fatigue-previousFatigue;task.remaining--;if(task.remaining<=0){a.task=null;resolveReported(s,a,task);}}
- for(const r of s.recruitments){r.remaining--;if(r.remaining<=0){const candidate=r.templateId?{...ROSTER.find(a=>a.id===r.templateId),templateId:r.templateId,id:r.id}:ROSTER.find(a=>a.id===r.id)||(()=>{const t=npcProfile(s,r.faction);return {...t,templateId:t.id,id:r.id};})();s.agents.push(baseAgent(candidate,r.faction));log(s,`${candidate.name} est opérationnel au QG.`,'success',r.faction);}}
- s.recruitments=s.recruitments.filter(r=>r.remaining>0);if(s.suspects.find(t=>t.id==='s6').arrested)for(const p of s.plots.filter(p=>p.cell===3&&!p.resolved)){p.cancelled=true;p.resolved=true;log(s,`Menace de l’Architecte annulée : ${p.kind} en ${COUNTRY[p.country].name}, prévue T${p.turn}.`,'success');}reportDismantledCells(s,completedCells);tickFracture(s,random,(...args)=>{log(...args);s.logs[0].fracture=true;});interruptDepartedEvidenceOrders(s);plotResolution(s);if(s.cellVariantRules===1)captivityTick(s,log);
- for(const f of Object.values(s.factions)){f.budget=Math.max(f.budget,Math.min(funding(f).cap,f.budget+funding(f).income));f.tech=f.tech.filter(t=>t.until>s.turn);}
+ for(const r of s.recruitments){r.remaining--;if(r.remaining<=0){const candidate=r.templateId?{...ROSTER.find(a=>a.id===r.templateId),templateId:r.templateId,id:r.id}:ROSTER.find(a=>a.id===r.id)||(()=>{const t=npcProfile(s,r.faction);return {...t,templateId:t.id,id:r.id};})();s.agents.push(baseAgent(candidate,r.faction,s.regionRules));log(s,`${candidate.name} est opérationnel au QG.`,'success',r.faction);}}
+ s.recruitments=s.recruitments.filter(r=>r.remaining>0);if(s.suspects.find(t=>t.id==='s6').arrested)for(const p of s.plots.filter(p=>p.cell===3&&!p.resolved)){p.cancelled=true;p.resolved=true;log(s,`Menace de l’Architecte annulée : ${p.kind} en ${COUNTRY[p.country].name}, prévue T${p.turn}.`,'success');}reportDismantledCells(s,completedCells);tickFracture(s,random,(...args)=>{log(...args);s.logs[0].fracture=true;},suspect=>followFlight(s,suspect));resolveOrbitalSupports(s);interruptDepartedEvidenceOrders(s);plotResolution(s);if(s.cellVariantRules===1)captivityTick(s,log);
+ for(const f of Object.values(s.factions)){f.budget+=funding(f).income;f.tech=f.tech.filter(t=>t.until>s.turn);}
  s.crisis=clamp(s.crisis+campaignRules(s).crisisPerTurn,0,100);log(s,`Tensions mondiales : crise +${campaignRules(s).crisisPerTurn}.`,'warning');
  if(!(isTutorial(s)&&s.tutorial.mission==='simulation')){if(s.suspects.find(t=>t.id==='s6').arrested&&cellsDone(s).length>=coopCellGoal(s))s.ended='victory';else if(s.crisis>=100||s.turn>=campaignRules(s).maxTurns)s.ended='defeat';}
  applyMedicalCare(s);
@@ -519,8 +681,9 @@ export function validateSave(s,{allowTutorial=false}={}){
  if(s.participantRules!==undefined&&s.participantRules!==1)bad();
  if(!s.factions||Object.keys(s.factions).length!==(isTutorial(s)?tutorialParticipants(s.tutorial.mission).length:s.participantRules===1?participantCount(s.gameMode):6)||powers.some(id=>!allPowers.includes(id))||!powers.includes(s.player))bad();
  if(s.gameMode!==undefined&&!Object.hasOwn(GAME_MODES,s.gameMode)||usesDraft(s.gameMode)&&s.participantRules!==1)bad();
+ if(s.regionRules!==undefined&&(s.regionRules!==1||!s.operationCountries))bad();
  if(s.operationCountries!==undefined){
-  if(s.participantRules!==1||isTutorial(s)||!validOperationMap(powers,s.operationCountries,s.gameMode))bad();
+  if(s.participantRules!==1||isTutorial(s)||!validOperationMap(powers,s.operationCountries,s.gameMode,s.regionRules))bad();
   const active=s.operationCountries;
   if([...s.suspects,...s.plots].some(x=>!active.includes(x.country))||(s.fracture?.flights||[]).some(f=>!active.includes(f.to))||s.agents.some(a=>a.country!==a.faction&&!active.includes(a.country)))bad();
  }
@@ -529,7 +692,7 @@ export function validateSave(s,{allowTutorial=false}={}){
  if(s.cooperationRules!==undefined&&s.cooperationRules!==1)bad();
  if(s.cooperationRules===undefined){for(const f of Object.values(s.factions)){if(!f?.cooperation||mapCountries(s).some(c=>!number(f.cooperation[c.id],0,100)))bad();}for(const f of Object.values(s.factions)){for(const c of mapCountries(s))f.cooperation[c.id]=legacyCooperation(f.cooperation[c.id]);f.cooperationRaised={};}s.cooperationRules=1;}
  for(const f of Object.values(s.factions)){f.cooperationRaised??={};if(typeof f.cooperationRaised!=='object'||Array.isArray(f.cooperationRaised)||Object.entries(f.cooperationRaised).some(([c,t])=>!COUNTRY[c]||!Number.isInteger(t)||!number(t,1,40)))bad();}
- for(const id of powers){const f=s.factions[id];if(!f||f.id!==id||!number(f.budget,0,1000000)||!number(f.score,0,1000)||!f.known||!Array.isArray(f.evidence)||!Array.isArray(f.tech)||!f.publicAgents)bad();for(const key of ['access','authorized','cooperation','defense'])if(!f[key]||Object.keys(f[key]).some(c=>!COUNTRY[c]))bad();for(const c of mapCountries(s))if(!Number.isInteger(f.cooperation[c.id])||!number(f.cooperation[c.id],0,4))bad();for(const [id,k] of Object.entries(f.known))if((k.tacticalArrestBonus!==undefined&&typeof k.tacticalArrestBonus!=='boolean')||(k.droneArrestBonus!==undefined&&typeof k.droneArrestBonus!=='boolean')||(k.intimidated!==undefined&&typeof k.intimidated!=='boolean')||!suspectIds.includes(id)||!COUNTRY[k.country]||!number(k.locationUntil,0,50)||(k.locBy&&!powers.includes(k.locBy))||(k.prepBy&&!powers.includes(k.prepBy)))bad();if(new Set(f.evidence.map(e=>e.id)).size!==f.evidence.length||f.evidence.some(e=>!proofIds.has(e.id)||typeof e.verified!=='boolean'||typeof e.contested!=='boolean'))bad();if(f.tech.some(t=>!TECH[t.type]||!COUNTRY[t.country]||!number(t.until,0,50)))bad();}
+ for(const id of powers){const f=s.factions[id];if(!f||f.id!==id||(!Number.isFinite(f.budget)||f.budget<0)||!number(f.score,0,1000)||!f.known||!Array.isArray(f.evidence)||!Array.isArray(f.tech)||!f.publicAgents)bad();for(const key of ['access','authorized','cooperation','defense'])if(!f[key]||Object.keys(f[key]).some(c=>!COUNTRY[c]))bad();for(const c of mapCountries(s))if(!Number.isInteger(f.cooperation[c.id])||!number(f.cooperation[c.id],0,4))bad();for(const [id,k] of Object.entries(f.known))if((k.tacticalArrestBonus!==undefined&&typeof k.tacticalArrestBonus!=='boolean')||(k.droneArrestBonus!==undefined&&typeof k.droneArrestBonus!=='boolean')||(k.intimidated!==undefined&&typeof k.intimidated!=='boolean')||!suspectIds.includes(id)||!COUNTRY[k.country]||!number(k.locationUntil,0,50)||(k.locBy&&!powers.includes(k.locBy))||(k.prepBy&&!powers.includes(k.prepBy)))bad();if(new Set(f.evidence.map(e=>e.id)).size!==f.evidence.length||f.evidence.some(e=>!proofIds.has(e.id)||typeof e.verified!=='boolean'||typeof e.contested!=='boolean'))bad();if(f.tech.some(t=>!TECH[t.type]||!COUNTRY[t.country]||!number(t.until,0,50)))bad();}
  if(!s.campaignStats){s.campaignStats={partial:true,factions:{}};for(const r of s.operationReports||[])recordOperation(s,{...r,faction:r.faction||s.player});}
  if(s.campaignStats.highlights!==undefined&&(!Array.isArray(s.campaignStats.highlights)||s.campaignStats.highlights.length>10000||s.campaignStats.highlights.some(e=>!e||!powers.includes(e.faction)||!ACTIONS[e.type]||!number(e.turn,1,40)||!number(e.chance,0,100)||typeof e.agent!=='string'||e.agent.length>200)))bad();
  if(!s.campaignStats.factions||typeof s.campaignStats.factions!=='object'||Object.entries(s.campaignStats.factions).some(([f,rows])=>!powers.includes(f)||!rows||Object.entries(rows).some(([k,v])=>!ACTIONS[k]||!v||['count','success','failed','stopped','cost','fatigue','exposure','chance','rolls'].some(key=>!number(v[key],-1000000,1000000)))))bad();
@@ -578,7 +741,9 @@ export function validateSave(s,{allowTutorial=false}={}){
  if(s.agents.some(a=>a.chief!==undefined&&typeof a.chief!=='boolean'))bad();
  if(s.agentRules!==undefined&&s.agentRules!==1)bad();
  for(const a of s.agents){
-  if(a.nationalities!==undefined&&(!Array.isArray(a.nationalities)||a.nationalities.length>COUNTRIES.length||new Set(a.nationalities).size!==a.nationalities.length||a.nationalities.some(c=>!COUNTRY[c])))bad();
+  if(a.nationalities!==undefined&&(!Array.isArray(a.nationalities)||a.nationalities.length>Object.keys(COUNTRY).length||new Set(a.nationalities).size!==a.nationalities.length||a.nationalities.some(c=>!COUNTRY[c])))bad();
+  if(a.regionRules!==undefined&&a.regionRules!==s.regionRules)bad();
+  if(s.regionRules===1)a.regionRules=1;
   if(s.agentRules!==1){
    let original=ROSTER.find(r=>r.id===a.id);
    if(!original&&/^([A-Z]{2})-[0-3]$/.test(a.id)){const [f,i]=a.id.split('-');original=ROSTER[(Number(i)*3+COUNTRIES.findIndex(c=>c.id===f))%12];}
@@ -599,7 +764,7 @@ export function validateSave(s,{allowTutorial=false}={}){
   if(a.task&&a.task.energyRules!==2){a.task.fatigue=missionFatigue(a,a.task.type);a.task.energyRules=2;}
   normalizePassportBonus(a,a.task);
   delete a.cover; // Retire le champ des anciennes sauvegardes.
-  a.nationalities=[...new Set([...(a.nationalities||[]),...((a.templateId||a.id)==='p21'?['DE','US']:[]),a.faction])];
+  a.nationalities=[...new Set([...(a.nationalities||[]),...(s.regionRules===1||((a.templateId||a.id)==='p21')?agentOriginIds(a):[]),a.faction])];
   if(a.talents.includes('secours'))a.talents=a.talents.map(t=>t==='secours'?'planB':t);
   if(a.planBExpires!==undefined&&(!a.talents.includes('planB')||!Number.isInteger(a.planBExpires)||!number(a.planBExpires,3,s.turn+2)))bad();
   if(a.task?.planBonus!==undefined&&(![5,PLAN_B_BONUS].includes(a.task.planBonus)||!a.talents.includes('planB')||!Number.isInteger(a.planBExpires)||!a.task.chanceInputs))bad();
@@ -618,12 +783,37 @@ export function validateSave(s,{allowTutorial=false}={}){
   if(f.tech.some(t=>(t.cost!==undefined&&(!Number.isInteger(t.cost)||![TECH[t.type].cost,...(t.type==='ai'?[3,4]:t.type==='relay'?[3]:[])].includes(t.cost)))||(t.id!==undefined&&(typeof t.id!=='string'||!/^([A-Z]{2})-tech-[1-9][0-9]*$/.test(t.id)||!t.id.startsWith(f.id+'-tech-')))||['pendingLead','pendingObservation','used'].some(k=>t[k]!==undefined&&typeof t[k]!=='boolean')))bad();
   if(new Set(f.tech.filter(t=>t.id).map(t=>t.id)).size!==f.tech.filter(t=>t.id).length)bad();
   if(f.tech.some(t=>t.id&&Number(t.id.split('-').at(-1))>(f.techSerial||0)))bad();
+  for(const t of f.tech){
+   if(TECH[t.type].target==='country'&&!operationIds(s).includes(t.target))bad();
+   if(t.type==='filature'&&(!suspectIds.includes(t.target)||!f.known[t.target]))bad();
+  }
+  const slots=f.tech.filter(t=>t.until>=s.turn&&t.slot!==undefined&&!isHeadquartersSupport(t.type)).map(t=>t.slot);
+  if(f.tech.some(t=>t.slot!==undefined&&!isSatelliteSlot(t.slot))||new Set(slots).size!==slots.length)bad();
  }
- for(const a of s.agents)for(const key of ['aiBonus','cyberBonus'])if(a.task?.[key]!==undefined&&(!Number.isFinite(a.task[key])||a.task[key]<0||a.task[key]>10))bad();
+ const boundSupports=new Set();
+ for(const a of s.agents){
+  const task=a.task;
+  if(task?.slot!==undefined&&!isSatelliteSlot(task.slot)&&!(task.slot==='hq'&&task.type==='protect'))bad();
+  if(task?.hqSupportId!==undefined){
+   const expected=task.type==='heal'?'medical':task.type==='authorize'?'liaison':null;
+   const support=headquartersSupports(s,a.faction).find(t=>t.id===task.hqSupportId&&t.type===expected);
+   if(!support?.used||boundSupports.has(support.id)||!task.queued||task.total!==1||task.remaining!==1||a.country!==a.faction||expected==='liaison'&&task.target!==support.target)bad();
+   boundSupports.add(support.id);
+  }
+  for(const key of ['aiBonus','cyberBonus'])if(a.task?.[key]!==undefined&&(!Number.isFinite(a.task[key])||a.task[key]<0||a.task[key]>10))bad();
+ }
  for(const l of s.logs)l.text=namedCells(l.text);
  for(const r of [...(s.turnActivities||[]),...(s.operationReports||[])]){if(Array.isArray(r.notes))r.notes=r.notes.map(namedCells);if(r.next)r.next=namedCells(r.next);}
  for(const e of s.prestigeLedger||[])e.reason=namedCells(e.reason);
  ensureTechnology(s);
+ for(const f of Object.values(s.factions)){
+  for(const t of f.tech)if(isHeadquartersSupport(t.type))delete t.slot;
+  moduleSlots(s,f.id).forEach((occupant,slot)=>{
+   if(!occupant)return;
+   const assigned=occupant.a?.task||occupant.t;
+   assigned.slot=slot;
+  });
+ }
  normalizePrestige(s);
  bindCooperativeIntel(s);return s;
 }
@@ -653,24 +843,32 @@ export function operationForecast(s,id,type,target){const a=s.agents.find(a=>a.i
  const incidentExposure=missionExposure(a,type,false);
  const risk=isTutorial(s)&&tutorialGuaranteed(s,a.faction)?'Exercice scénarisé : réussite garantie. La position doit rester valide et la cible présente à la résolution.':ACTIONS[type].safe?'Aucun jet d’échec.':dangerous?`En cas d’échec : aucune progression, exposition +${incidentExposure}. ${incidentDescription(type,o.clandestine)}${type==='sneak'?' Capture à destination ; sinon, l’agent reste au départ.':''}`:`En cas d’échec : aucune progression et exposition +${incidentExposure}.`;
  const warnings=[];if(o.tacticalBonus)warnings.push('Planification tactique : +5 réservé à cet ordre à sa confirmation, consommé seulement lors du jet. Annulation ou interruption avant le jet : bonus conservé.');
- if(type==='surveil'){const relation=cooperationInfo(s,a.faction,a.country),relay=s.factions[a.faction].tech.some(x=>x.type==='relay'&&x.until>=end),duration=relation.location+(relay?2:0);warnings.push(`Position valide ${duration} tours après résolution, jusqu’à fin T${end+duration} : ${relation.name} (${relation.location})${relay?' + relais satellite (2)':''}. Prévision si la coopération reste identique à la réussite ; une fuite invalide la position.`);}
+ let locationUntil=null;
+ if(type==='surveil'||type==='intimidate'||type==='drone'){
+  const relation=cooperationInfo(s,a.faction,a.country);
+  const relay=s.factions[a.faction].tech.some(x=>x.type==='relay'&&x.until>=end);
+  const duration=(type==='surveil'?relation.location:type==='intimidate'?1:defaultLocationDuration)+(relay?2:0);
+  locationUntil=end+duration;
+  if(type==='surveil')warnings.push(`Position valide ${duration} tours après résolution, jusqu’à fin T${locationUntil} : ${relation.name} (${relation.location})${relay?' + relais satellite (2)':''}. Prévision si la coopération reste identique à la réussite ; une fuite invalide la position.`);
+ }
  if(type==='arrest'&&o.clandestine)warnings.push('Tentative sans mandat : coopération des autorités −1 niveau, réussite ou échec.');
  if(t&&type==='arrest'&&t.locationUntil<end)warnings.push('La position expirera avant la résolution. Actualisez-la d’abord.');
  if(type==='analyze'){const e=s.factions[a.faction].evidence.find(e=>(!target||e.id===target)&&!e.verified&&!e.contested);if(e)warnings.push('Pièce examinée : '+proofTitle(s.proofs.find(p=>p.id===e.id))+'.');}
  if(t&&['arrest','prepare','collect','surveil','hack','intimidate'].includes(type))warnings.push('Mission interrompue sans jet si la cible est arrêtée par votre équipe ou un autre pays, ou quitte le pays avant la résolution.');
- return {end,risk,outcome:OUTCOMES[type],warnings,fatigue:o.fatigue*o.duration};
+ return {end,risk,outcome:OUTCOMES[type],warnings,fatigue:o.fatigue*o.duration,locationUntil};
 }
 function interruptDepartedEvidenceOrders(s){
  for(const a of s.agents){const task=a.task;if(!task||!['collect','hack'].includes(task.type))continue;const t=s.suspects.find(t=>t.id===task.target);if(!t||t.arrested||t.country===a.country)continue;task.fatigueSpent??=task.queued?0:task.fatigue*(task.total-task.remaining);a.task=null;resolveReported(s,a,task);}
 }
 function resolveReported(s,a,task){
  const examined=task.type==='analyze'?evidenceQueue(s,a.faction).find(e=>!task.target||e.id===task.target):null;
- const before={condition:a.status,fatigue:a.fatigue,exposure:a.exposure,crisis:s.crisis,score:s.factions[a.faction].score,log:s.logId,access:!!s.factions[a.faction].access[a.country],authorized:!!s.factions[a.faction].authorized[a.country],defense:s.factions[a.faction].defense[a.country]||0,coop:s.factions[a.faction].cooperation[a.country],weapon:a.weapon};
+ const mandateCountry=task.type==='authorize'&&task.hqSupportId?task.target:a.country;
+ const before={condition:a.status,fatigue:a.fatigue,exposure:a.exposure,crisis:s.crisis,score:s.factions[a.faction].score,log:s.logId,access:!!s.factions[a.faction].access[a.country],authorized:!!s.factions[a.faction].authorized[mandateCountry],defense:s.factions[a.faction].defense[a.country]||0,coop:s.factions[a.faction].cooperation[a.country],weapon:a.weapon};
  resolve(s,a,task);
  const reportPlayer=s.player;s.player=a.faction;
  const notes=visibleLogs(s).filter(l=>l.id>before.log).reverse().map(l=>l.text),failure=notes.some(n=>n.includes('échec.')),stopped=notes.some(n=>n.includes('mission close')||n.includes('intervention suspendue')),t=knownTargets(s).find(t=>t.id===task.target);
- const ff=s.factions[a.faction];if(!failure&&!stopped){if(!before.access&&ff.access[a.country])notes.push('Collecte de preuves et intrusion numérique disponibles dans ce pays.');if(!before.authorized&&ff.authorized[a.country])notes.push('Mandat obtenu : arrestation autorisée dans ce pays.');if((ff.defense[a.country]||0)>before.defense)notes.push('Protection active dans ce pays jusqu’à la fin du tour '+ff.defense[a.country]+' inclus : une attaque résolue ce tour-là est interceptée. Expire au début du tour '+(ff.defense[a.country]+1)+'. Un report ou un changement de pays de l’attaque exige de vérifier la couverture.');if(!before.weapon&&a.weapon)notes.push('Arme équipée : +10 aux chances d’arrestation.');if(task.type==='prepare')notes.push('Dossier préparé. Votre pays conserve le crédit de cette préparation.');}
- const report={...(['travel','sneak'].includes(task.type)?{travelDistance:task.travelDistance??travelTurns(task.origin,task.target,s),logisticsApplied:task.logisticsApplied??(task.type==='travel'&&task.total<travelTurns(task.origin,task.target,s))}:{}),coordinationChief:task.coordination>0&&!stopped?task.coordinationChief:null,targetName:t?.name||(s.captives||[]).find(c=>c.id===task.target)?.name||null,templateId:a.templateId||a.id,chance:task.chance,faction:a.faction,turn:s.turn,agentId:a.id,role:a.role,country:task.type==='cyberSupport'?task.target:a.country,origin:task.origin,agent:a.name,type:task.type,status:failure?'ÉCHEC':stopped?'INTERROMPUE':'RÉUSSITE',withoutObject:!!task.withoutObject,cost:task.withoutObject?Math.max(0,task.cost-(task.bonusCredits||0)):task.cost,duration:task.total,fatigue:(task.fatigueSpent??task.fatigue*task.total)+a.fatigue-before.fatigue,exposure:a.exposure-before.exposure,condition:a.status,newCapture:a.status==='captured'&&before.condition!=='captured',newInjury:a.status==='injured'&&before.condition!=='injured',crisis:s.crisis-before.crisis,prestige:Math.round(s.factions[a.faction].score-before.score),notes,next:a.status==='captured'?'Organiser une extraction.':a.status==='dead'?'Un poste est vacant : recruter un remplaçant.':a.status==='injured'?'Retour au QG et soins recommandés.':t?nextOperation(s,t).text:['travel','sneak'].includes(task.type)?a.country===a.faction?'Repos, analyse ou nouvelle affectation disponibles au QG.':'Ouvrir l’accès aux preuves dans ce pays.':failure?'Réduire la fatigue ou choisir un agent mieux adapté avant de réessayer.':'Consulter les dossiers et affecter la prochaine opération.'};
+ const ff=s.factions[a.faction];if(!failure&&!stopped){if(!before.access&&ff.access[a.country])notes.push('Collecte de preuves et intrusion numérique disponibles dans ce pays.');if(!before.authorized&&ff.authorized[mandateCountry])notes.push('Mandat obtenu : arrestation autorisée dans ce pays.');if((ff.defense[a.country]||0)>before.defense)notes.push('Protection active dans ce pays jusqu’à la fin du tour '+ff.defense[a.country]+' inclus : une attaque résolue ce tour-là est interceptée. Expire au début du tour '+(ff.defense[a.country]+1)+'. Un report ou un changement de pays de l’attaque exige de vérifier la couverture.');if(!before.weapon&&a.weapon)notes.push('Arme équipée : +10 aux chances d’arrestation.');if(task.type==='prepare')notes.push('Dossier préparé. Votre pays conserve le crédit de cette préparation.');}
+ const report={...(['travel','sneak'].includes(task.type)?{travelDistance:task.travelDistance??travelTurns(task.origin,task.target,s),logisticsApplied:task.logisticsApplied??(task.type==='travel'&&task.total<travelTurns(task.origin,task.target,s))}:{}),coordinationChief:task.coordination>0&&!stopped?task.coordinationChief:null,targetName:t?.name||(s.captives||[]).find(c=>c.id===task.target)?.name||null,templateId:a.templateId||a.id,chance:task.chance,faction:a.faction,turn:s.turn,agentId:a.id,role:a.role,country:task.type==='cyberSupport'?task.target:task.type==='authorize'?mandateCountry:a.country,origin:task.origin,agent:a.name,type:task.type,status:failure?'ÉCHEC':stopped?'INTERROMPUE':'RÉUSSITE',withoutObject:!!task.withoutObject,cost:task.withoutObject?Math.max(0,task.cost-(task.bonusCredits||0)):task.cost,duration:task.total,fatigue:(task.fatigueSpent??task.fatigue*task.total)+a.fatigue-before.fatigue,exposure:a.exposure-before.exposure,condition:a.status,newCapture:a.status==='captured'&&before.condition!=='captured',newInjury:a.status==='injured'&&before.condition!=='injured',crisis:s.crisis-before.crisis,prestige:Math.round(s.factions[a.faction].score-before.score),notes,next:a.status==='captured'?'Organiser une extraction.':a.status==='dead'?'Un poste est vacant : recruter un remplaçant.':a.status==='injured'?'Retour au QG et soins recommandés.':t?nextOperation(s,t).text:['travel','sneak'].includes(task.type)?a.country===a.faction?'Repos, analyse ou nouvelle affectation disponibles au QG.':'Ouvrir l’accès aux preuves dans ce pays.':failure?'Réduire la fatigue ou choisir un agent mieux adapté avant de réessayer.':'Consulter les dossiers et affecter la prochaine opération.'};
  if(examined?.contested&&!failure&&!stopped){const p=s.proofs.find(p=>p.id===examined.id),suspect=s.suspects.find(t=>t.id===p.suspect);report.proofRejection={proofName:proofTitle(p),suspectName:suspect.name,country:dossier(s,a.faction,suspect.id)?.country||null};}
  recordOperation(s,report);if(!(s.humanFactions||[reportPlayer]).includes(a.faction)){s.player=reportPlayer;return;}
  const index=(s.turnActivities||[]).findIndex(r=>r.agentId===a.id);if(index>=0)s.turnActivities[index]=report;

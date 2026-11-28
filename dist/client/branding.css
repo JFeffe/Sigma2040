@@ -36,7 +36,8 @@
  background:var(--brand-silver);background-clip:text;-webkit-text-fill-color:transparent;
  filter:drop-shadow(0 2px 3px #000a);
 }
-.settings-header h2,.save-screen h2 {--brand-heading-size:clamp(27px,3.8vw,38px)}
+.settings-header h2 {--brand-heading-size:calc(clamp(27px,3.8vw,38px) * var(--ui-text-scale,1))}
+.save-screen h2 {--brand-heading-size:clamp(27px,3.8vw,38px)}
 .training-menu>h1[tabindex="-1"]:focus,.setup-main h2[tabindex="-1"]:focus {outline:none}
 .setup-main .section-title>h2,.rules-page .wiki-section>h2 {
  font:italic 700 clamp(19px,2.3vw,25px)/1.12 var(--brand-display);

@@ -1,16 +1,16 @@
-import {localizeContent,translateText} from './localization.js?v=247';
-import {legacyStorageKey,readStorageItem} from './storage-keys.js?v=247';
-import {confirmInGame} from './dialog-behavior.js?v=247';
-import {resetRecruitFilters,toggleRecruitSelection} from './recruit-selection.js?v=247';
-import {GAME_MODES,reorderTeam} from './game-setup.js?v=247';
-import {draftScreen,draftCandidate} from './draft-ui.js?v=247';
-import {aiDifficultyControl} from './ai-difficulty.js?v=247';
-import {OBSERVER_COLORS} from './map-markers.js?v=247';
-import {setupScreen} from './screens.js?v=247';
-import {PROTOCOL,playingMembers,newRoom,joinRoom,disconnect,execute,roomView,restoreRoom} from './multiplayer-core.js?v=247';
-import {RelayPeer} from './relay.js?v=247';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER,DEFAULT_TEAM_IDS} from './data.js?v=247';
-import {brand,esc,button,flag,portrait,statlines,talents,nationalities,countryOption,countrySelect} from './ui.js?v=247';
+import {localizeContent,translateText} from './localization.js?v=248';
+import {legacyStorageKey,readStorageItem} from './storage-keys.js?v=248';
+import {confirmInGame} from './dialog-behavior.js?v=248';
+import {resetRecruitFilters,toggleRecruitSelection} from './recruit-selection.js?v=248';
+import {GAME_MODES,reorderTeam} from './game-setup.js?v=248';
+import {draftScreen,draftCandidate} from './draft-ui.js?v=248';
+import {aiDifficultyControl} from './ai-difficulty.js?v=248';
+import {OBSERVER_COLORS} from './map-markers.js?v=248';
+import {setupScreen} from './screens.js?v=248';
+import {PROTOCOL,playingMembers,newRoom,joinRoom,disconnect,execute,roomView,restoreRoom} from './multiplayer-core.js?v=248';
+import {RelayPeer} from './relay.js?v=248';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER,DEFAULT_TEAM_IDS} from './data.js?v=248';
+import {brand,esc,button,flag,portrait,statlines,talents,nationalities,countryOption,countrySelect} from './ui.js?v=248';
 const ACTIVE='shadow-mandate-active-multiplayer';
 const SAVE='shadow-mandate-2040-multiplayer-v1',BACKUP='shadow-mandate-2040-multiplayer-before-free-actions-v82';
 const PUBLIC_GAME_URL='https://sigma-2040.docile-hero-2836.chatgpt.site/';
@@ -102,7 +102,7 @@ export class Multiplayer{
   this.peer.on('recovered',()=>{if(epoch!==this.epoch)return;this.status='';if(this.host)this.publish();else this.hooks.render();if(document.querySelector('dialog[open] #mpLobby'))this.panel();});
   this.panel();
  }
- async create(name,country,gameMode='regular'){if(this.hasSave()&&!await confirmInGame('Créer ce salon remplacera la sauvegarde multijoueur hébergée sur cet appareil. Continuer ?'))return;return this.connect(newRoom(uid(),uid(),uid(),name,country,gameMode),null,name);}
+ async create(name,country,gameMode='regular'){if(this.hasSave()&&!await confirmInGame('Créer ce salon remplacera la sauvegarde multijoueur hébergée sur cet appareil. Continuer ?'))return;return this.connect(newRoom(uid(),uid(),uid(),name,country,gameMode,1),null,name);}
  resume(raw=null){const original=raw?JSON.stringify(raw):readStorageItem(localStorage,SAVE),parsed=JSON.parse(original),room=restoreRoom(parsed);if(parsed.protocol===1&&!readStorageItem(localStorage,BACKUP))localStorage.setItem(BACKUP,original);return this.connect(room,null,room.members.find(m=>m.host).name);}
  connectGuest(){if(!this.active||this.host||this.connection?.open||this.connecting)return;this.connecting=true;this.status='Connexion à l’hôte…';const conn=this.peer.connect('shadow-mandate-2040-'+this.details.id,{reliable:true,serialization:'binary'});this.connection=conn;const epoch=this.epoch;this.lastHost=Date.now();conn.on('open',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;conn.send({kind:'hello',protocol:PROTOCOL,invite:this.details.invite,token:this.token,name:this.name});});conn.on('data',data=>{if(epoch!==this.epoch||this.connection!==conn)return;this.lastHost=Date.now();if(data?.kind==='snapshot'){this.status='';this.receive(data.value);}else if(data?.kind==='ack'){this.finishPending(data);}else if(data?.kind==='error'){this.hooks.toast(data.message);this.status=data.message;this.refreshPanel();}else if(data?.kind==='pong'){}else if(data?.kind==='removed'){this.leave();this.hooks.toast('Votre pays a été confié à un PNJ par l’hôte.');}});conn.on('close',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Hôte déconnecté — la partie est en pause.';this.hooks.render();});conn.on('error',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Liaison avec l’hôte impossible. Réessayez depuis un autre réseau.';this.refreshPanel();});setTimeout(()=>{if(epoch===this.epoch&&this.connection===conn&&!conn.open){this.connecting=false;this.retryPaused=true;conn.close();this.status='La liaison avec l’hôte n’a pas abouti. Vérifiez qu’il est connecté ; certains réseaux peuvent bloquer la connexion.';this.refreshPanel();}},25000).unref?.();}
  attachHost(conn){let token=null,last=Date.now();const epoch=this.epoch;conn.on('data',data=>{
@@ -201,7 +201,7 @@ export class Multiplayer{
   </section>`;
   let html;
   if(s?.draft&&['draft','teams'].includes(s.phase))html=draftScreen(s.draft,me?.observer?null:me?.country,{multi:true,header:top,agents:selected,confirmed:me?.confirmed,editable:!!me&&!me.observer&&editable,candidate:this.draftCandidate});
-  else if((lobby||s?.phase==='teams')&&me&&!me.observer)html=setupScreen(me.country,selected,false,{header:top,chooseMap:countryStep,locked:!lobby,taken:s.members.filter(m=>m.country!==me.country).map(m=>m.country)},s.aiDifficulty,s.gameMode,s.operationCountries);
+  else if((lobby||s?.phase==='teams')&&me&&!me.observer)html=setupScreen(me.country,selected,false,{header:top,chooseMap:countryStep,locked:!lobby,taken:s.members.filter(m=>m.country!==me.country).map(m=>m.country)},s.aiDifficulty,s.gameMode,s.operationCountries,s.regionRules);
   else if(pregame)html=`<main class="mp-observer-lobby">${top}</main>`;
   if(html){if(this.hooks.lobby)this.hooks.lobby(html);else this.hooks.modal(html);return;}
   this.hooks.modal(`<div class="simple-modal mp-dialog">${top}${button('Quitter la session','mp-leave','small')}</div>`);
@@ -216,7 +216,6 @@ export class Multiplayer{
   panel.innerHTML=`<div class="mp-observer-heading"><strong>HÔTE OBSERVATEUR</strong><span>Consultation uniquement · Carte : tous les agents des joueurs</span></div><label>Joueur observé ${observerCountry}</label><div class="mp-observer-legend">${players.map(m=>`<button class="btn small" data-cmd="mp-observe" data-id="${m.country}" style="--observer-color:${OBSERVER_COLORS[m.country]}" aria-pressed="${s.game.player===m.country}">${flag(m.country)} <span translate="no">${esc(m.name)}</span></button>`).join('')}</div>`+panel.innerHTML;
  }
  localizeContent(panel);container.prepend(panel);
- if(this.observer)for(const el of document.querySelectorAll('[data-tech-drag]'))el.draggable=false;
  if(me.ready||this.observer){for(const el of document.querySelectorAll('[data-cmd]'))if(['government-favor','deploy','travel','agent-rest','recruit','confidence','confirm-order','cancel','confirm-cancel','cancel-tech','confirm-cancel-tech','cancel-cyber','confirm-cancel-cyber','tech-drone','confidence','tech','hire','share-confirm','request-accept','request-decline','event','mp-share-yes','mp-share-no'].includes(el.dataset.cmd))el.disabled=true;}
  const footer=document.querySelector('.command-deck > footer span');if(footer)footer.textContent=translateText(this.observer?'HÔTE OBSERVATEUR · CONSULTATION UNIQUEMENT':this.host?'HÔTE · SAUVEGARDE MULTI LOCALE':'INVITÉ · SAUVEGARDE CHEZ L’HÔTE');
  }

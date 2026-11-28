@@ -42,8 +42,9 @@ test('Twenty full bodies keep an identical background frame behind each centered
   assert.match(profile,/preserveAspectRatio="xMidYMax meet"/);
   assert.doesNotMatch(profile,/agent-body-background/);
   assert.equal([...profile.matchAll(/<image\b/g)].length,1);
-  assert.match(recruitCard(agent,[]),/agent-body-background/);
-  assert.match(recruitDetails(id),/agent-body-foreground/);
+  const card=recruitCard(agent,[]);
+  assert.ok(card.includes(fullBody(agent)));
+  assert.ok(recruitDetails(id).includes(fullBody(agent)));
  }
 });
 test('The supplied background and all eight original character images remain byte-identical',()=>{

@@ -55,4 +55,10 @@ test('Reveal skips unfinished and idle agents, preserves private results and rem
  assert.equal(revealDelay({type:'arrest',status:'INTERROMPUE'}),0);
  assert.match(missionRevealMarkup(rows[3],0,3,true),/outcome-success/);
  assert.match(missionRevealMarkup(rows[4],1,3,true),/outcome-failure/);
+ const contact={...rows[3],type:'contacts',chance:88,fatigue:8,notes:['Recherche : +1 point(s).']};
+ const waiting=missionRevealMarkup(contact,0,1,false),result=missionRevealMarkup(contact,0,1,true);
+ assert.match(waiting,/d20 rolling/);
+ assert.doesNotMatch(waiting,/mission-verdict-effect|Recherche \+1/);
+ assert.match(result,/class="mission-outcome"[\s\S]*Accès ouvert · Recherche \+1[\s\S]*Chances avant le jet <strong>88 %/);
+ assert.doesNotMatch(result,/class="d20/);
 });

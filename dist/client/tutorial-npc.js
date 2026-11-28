@@ -1,5 +1,5 @@
-import {COUNTRY,SUSPECTS} from './data.js?v=247';
-import {isNpcTutorial,tutorialParticipants} from './tutorial-mode.js?v=247';
+import {COUNTRY,SUSPECTS,isHeadquartersSupport} from './data.js?v=248';
+import {isNpcTutorial,tutorialParticipants} from './tutorial-mode.js?v=248';
 export const NPC_MISSIONS=Object.freeze([
  {id:'allies',number:'13',title:'Services alliés',place:'Berlin / Ankara · Avec le Royaume-Uni',duration:'12–18 min',agents:4,npcs:1,skills:'Joueur PNJ · Couverture collective · Prestige partagé',brief:'Le service britannique rejoint Filigrane. Il choisit ses propres opérations avec la véritable IA du jeu. Une attaque vise Berlin au T4, une autre Ankara au T8. Menez le dossier Vesper pendant que les deux services protègent les régions. Vos actions restent garanties pour cette première rencontre.',goals:['Observer les actions du service britannique','Enquêter et protéger en parallèle','Arrêter Vesper, quel que soit le service','Résoudre les deux menaces et comparer les points'],lesson:'Chaque service possède ses agents, ses preuves et ses ressources. Une arrestation par un PNJ compte pour l’objectif collectif. Une protection étrangère peut sauver la région ; les 4 points d’interception sont partagés entre les pays qui la couvrent à l’attaque. Comparez votre couverture et celle des autres dans Menaces, puis leurs points dans Diplomatie. Les décisions du PNJ ne sont pas scriptées.',next:'Passez à une opération plus longue, avec trois services et des chances réelles.'},
  {id:'network',number:'14',title:'Un monde en mouvement',place:'Opération de 20 tours maximum · 3 joueurs PNJ',duration:'25–40 min',agents:4,npcs:3,skills:'Risques réels · Priorités · Recrutement · Trois services',brief:'Les services britannique, américain et chinois opèrent en même temps que vous. Vous commencez une campagne raccourcie à 20 tours, avec plusieurs dossiers, des menaces successives et les chances normales. Adaptez les rôles aux résultats et aux déplacements ; consultez Instructions pour une aide de situation.',goals:['Lancer plusieurs opérations en parallèle','Adapter le plan aux autres services et aux échecs','Gérer énergie, confiance, modules et remplacements','Atteindre le bilan collectif'],lesson:'Une action affectée n’est plus une réussite garantie. Comparez l’agent, sa fatigue, les talents, le mandat et le renfort. Réagissez aux échecs et aux arrestations étrangères au lieu de poursuivre un dossier terminé. La formation est validée en atteignant le bilan, même en cas de défaite : le résultat de campagne reste affiché honnêtement.',next:'Dernière étape : prendre le commandement d’une campagne complète.'},
@@ -46,14 +46,15 @@ export function npcTutorialObjective(s){
  const analyst=team.filter(a=>a.country==='FR'&&!a.task&&a.status!=='captured').sort((a,b)=>Number(b.id==='p15')-Number(a.id==='p15')||b.stats[0]-a.stats[0])[0];
  if(analyst){if(analyst.fatigue>=75||analyst.status==='injured')recover(analyst);else if(raw)add(analyst,'analyze',raw.id);else {const field=targets.find(t=>team.some(a=>a.country===t.country));const country=field?.country||targets.find(t=>!COUNTRY[t.country].power)?.country;if(country)add(analyst,'cyberSupport',country);else recover(analyst);}}
  const threats=s.plots.filter(p=>!p.resolved&&!p.cancelled&&(p.announced||p.turn-s.turn<=5)&&!s.suspects.filter(t=>t.cell===p.cell).every(t=>t.arrested)).sort((a,b)=>a.turn-b.turn);
- const slots=()=>f.tech.filter(t=>t.until>=s.turn).length+team.filter(a=>['protect','drone'].includes(a.task?.type)).length+orders.filter(o=>['protect','drone'].includes(o.type)).length;
+ const satellitesUsed=f.tech.filter(t=>t.until>=s.turn&&!isHeadquartersSupport(t.type)).length
+  +team.filter(a=>a.task?.slot===0||a.task?.slot===1).length;
  for(const a of team){
   if(a.task||a.status==='captured'||orders.some(o=>o.agentId===a.id))continue;
   if(a.fatigue>=65||a.status==='injured'){recover(a);continue;}
   const captive=team.find(b=>b.status==='captured'&&b.country===a.country&&!pending('rescue',b.id));
   if(captive&&a.country!=='FR'){add(a,'rescue',captive.id);continue;}
   const threat=threats.find(p=>p.country===a.country&&p.turn>=s.turn+1&&p.turn<=s.turn+4&&(f.defense[p.country]||0)<p.turn&&!pending('protect',null,p.country));
-  if(threat&&slots()<2){add(a,'protect');continue;}
+  if(threat&&satellitesUsed+orders.filter(o=>o.type==='protect').length<2){add(a,'protect');continue;}
   const local=targets.filter(t=>t.country===a.country);
   let assigned=false;
   for(const t of local){

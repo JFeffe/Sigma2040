@@ -6,11 +6,14 @@ import * as E from '../dist/client/engine.js';
 import {DEFAULT_TEAM_IDS,COUNTRY} from '../dist/client/data.js';
 import {agentTravelDestinations,agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment} from '../dist/client/deployment.js';
 const fresh=()=>E.createConfiguredGame('FR',DEFAULT_TEAM_IDS,227);
-test('Deployment mode switch preserves eligible checks, recalculates forecasts and stages nothing',()=>{
+test('Country deployment keeps the destination fixed and recalculates eligible agents for each travel mode',()=>{
  const s=fresh(),[a,b]=E.team(s);b.status='captured';const before=JSON.stringify(s);
  for(const type of ['travel','sneak']){
   const html=deploymentPickerMarkup(s,type,'JP',[a.id,b.id]);const plan=E.options(s,a.id,type,'JP');
-  assert.match(html,new RegExp(`value="${type}" selected`));assert.match(html,new RegExp(`${plan.duration} tour\\(s\\) · ${plan.fatigue} énergie.*${plan.chance} %`));
+  assert.match(html,/deployment-destination-value[\s\S]*<strong>Japon<\/strong>/);
+  assert.doesNotMatch(html,/id="deploymentDestination"|data-deployment-editable/);
+  assert.match(html,new RegExp(`value="${type}" selected`));assert.match(html,new RegExp(`${plan.duration} ${plan.duration===1?'tour':'tours'} · ${plan.chance} %`));
+  assert.ok(html.includes(`<b class="reading-red">−${plan.fatigue*plan.duration}</b>`));
   const inputs=[...html.matchAll(/<input[^>]+>/g)].map(m=>m[0]);assert.match(inputs.find(i=>i.includes(`value="${a.id}"`)),/checked/);assert.doesNotMatch(inputs.find(i=>i.includes(`value="${b.id}"`)),/checked/);
   assert.match(html,/<option value="sneak"[^>]*>Passage clandestin<\/option>/);
   assert.match(html,/1 agent sélectionné/);assert.match(html,/Déployer 1 agent/);assert.equal(JSON.stringify(s),before);
@@ -22,6 +25,7 @@ test('Changing the dropdown rerenders the same destination with the selected age
  const picker={dataset:{deploymentTarget:'JP'},querySelectorAll:()=>ids.map(value=>({value}))};
  runInNewContext('(function(){'+handler+'})()', {state:s,event:{target:{id:'deploymentMode',value:'sneak',closest:()=>picker}},deploymentPickerMarkup,showModal:v=>html=v,modal:{querySelector:()=>({focus(){focused=true;}})}});
  assert.match(html,/data-deployment-type="sneak"/);assert.match(html,/2 agents sélectionnés/);assert.ok(focused);assert.ok(E.team(s).every(a=>!a.task));
+ assert.match(html,/data-deployment-target="JP"/);assert.doesNotMatch(html,/id="deploymentDestination"/);
 });
 test('Both modes reach actual solo and multiplayer confirmation unchanged',async()=>{
  const source=readFileSync(new URL('../dist/client/app.js',import.meta.url),'utf8');const fn=source.slice(source.indexOf('async function confirmDeployment('),source.indexOf('let lastAgentClick='));
@@ -41,11 +45,11 @@ test('Agent travel opens the common deployment picker with the agent already che
  assert.ok(destinations.every(x=>x.country.id!=='JP'&&(!x.country.power||x.country.id==='FR')));
  const choice=destinations.find(row=>!row.travel.error||!row.sneak.error);
  const html=agentTravelPickerMarkup(s,a.id);
- assert.equal(html,deploymentPickerMarkup(s,choice.travel.error?'sneak':'travel',choice.country.id,[a.id]));
+ assert.equal(html,deploymentPickerMarkup(s,choice.travel.error?'sneak':'travel',choice.country.id,[a.id],{canChooseDestination:true}));
  assert.match(html,/Choisir un agent.*id="deploymentDestination".*Avec passeport.*Passage clandestin/s);
  const fromCountry=deploymentPickerMarkup(s,choice.travel.error?'sneak':'travel',choice.country.id);
- const fields=markup=>markup.match(/<div class="deployment-fields">.*?<\/div>/s)[0];
- assert.equal(fields(html),fields(fromCountry));
+ assert.match(html,/data-deployment-editable/);
+ assert.doesNotMatch(fromCountry,/id="deploymentDestination"|data-deployment-editable/);
  assert.match(html,new RegExp(`name="deployAgent" value="${a.id}" [^>]*checked`));
  assert.match(html,new RegExp(`name="deployAgent" value="${b.id}"`));
  E.assign(s,a.id,'hide');
@@ -56,10 +60,15 @@ test('Changing the destination from agent travel keeps eligible agents selected'
  const source=readFileSync(new URL('../dist/client/app.js',import.meta.url),'utf8');
  const handler=source.slice(source.indexOf(" if(event.target.id==='deploymentMode'||"),source.indexOf(" if(event.target.name==='deployAgent')"));
  const s=fresh(),[a,b]=E.team(s);b.country='JP';
- const picker={dataset:{deploymentType:'sneak'},querySelectorAll:()=>[a,b].map(({id})=>({value:id}))};
+ const picker={dataset:{deploymentType:'sneak',deploymentTarget:'DE'},querySelectorAll:()=>[a,b].map(({id})=>({value:id}))};
  let html='';
- runInNewContext('(function(){'+handler+'})()', {state:s,event:{target:{id:'deploymentDestination',value:'JP',closest:()=>picker}},deploymentPickerMarkup,showModal:v=>html=v,modal:{querySelector:()=>null}});
+ const context={state:s,event:{target:{id:'deploymentDestination',value:'JP',closest:()=>picker}},deploymentPickerMarkup,showModal:v=>html=v,modal:{querySelector:()=>null}};
+ runInNewContext('(function(){'+handler+'})()',context);
+ assert.equal(html,'','A country deployment cannot change its destination');
+ picker.dataset.deploymentEditable='';
+ runInNewContext('(function(){'+handler+'})()',context);
  assert.match(html,/data-deployment-type="sneak" data-deployment-target="JP"/);
+ assert.match(html,/data-deployment-editable/);
  assert.match(html,/value="JP" selected/);
  assert.match(html,new RegExp(`name="deployAgent" value="${a.id}" [^>]*checked`));
  assert.match(html,new RegExp(`name="deployAgent" value="${b.id}" disabled[^>]*(?<!checked)>`));

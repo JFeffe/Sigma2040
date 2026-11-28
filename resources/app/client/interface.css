@@ -27,6 +27,13 @@ body{background:radial-gradient(ellipse at 45% 0,#34324e55,transparent 55%),#101
 :is(.deployment-picker,.action-assignment)>p{font-size:12px;line-height:1.35;margin:5px 0}
 .deployment-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:6px 9px}
 .deployment-fields>.deployment-mode{display:grid;gap:3px;min-width:0;margin:0;font-size:12px;color:var(--atlas-muted)}
+.deployment-destination-value{
+ display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;min-height:33px;padding:5px 7px;
+ border:1px solid var(--atlas-edge);border-radius:5px;background:var(--atlas-inset);color:var(--atlas-muted);
+}
+.deployment-destination-value>strong{color:var(--atlas-ink)}
+.deployment-destination-value>.country-code{width:24px;height:17px;min-width:0;flex:none}
+.deployment-destination-value>.icon{width:14px;height:14px;flex:none;margin-inline-start:auto}
 .deployment-fields .deployment-mode select{
  width:100%;min-width:0;min-height:33px;margin:0;padding:5px 7px;
  border:1px solid var(--atlas-edge);border-radius:5px;background:var(--atlas-inset);color:var(--atlas-ink);font:inherit;
@@ -51,8 +58,7 @@ body{background:radial-gradient(ellipse at 45% 0,#34324e55,transparent 55%),#101
 
 .operation-map-brief{margin:12px 0;padding:9px 12px;min-inline-size:0}
 .operation-map-brief ul{
- display:flex;flex-wrap:nowrap;gap:clamp(8px,1.05vw,14px);list-style:none;margin:0;padding:0;
- overflow-x:auto;scrollbar-width:thin;overscroll-behavior-inline:contain;
+ display:flex;flex-wrap:wrap;gap:5px clamp(8px,1.05vw,14px);list-style:none;margin:0;padding:0;
 }
 .operation-map-brief li{display:flex;flex:none;align-items:center;gap:5px;font-size:clamp(12px,1.2vw,15px);white-space:nowrap}
 .operation-map-brief .country-code{width:28px;height:20px;min-width:0;flex:none}

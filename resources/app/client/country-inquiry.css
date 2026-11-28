@@ -21,6 +21,7 @@
 
 .inquiry-agent-row>.inquiry-agent.btn{grid-template-columns:minmax(0,1fr) 112px;gap:8px}.inquiry-agent-numbers{text-align:center}.inquiry-agent small{font-size:14px}.inquiry-costs{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:10px;margin:10px 0 0;padding:10px 0;border-top:1px solid #ffffff20;font-size:14px;line-height:1.5;color:#d3cddb}.inquiry-costs>div{min-width:0}.inquiry-costs strong{display:flex;align-items:center;gap:5px;font-size:14px;margin-bottom:4px;color:#eee8df}.inquiry-costs .icon{width:17px;height:17px}.inquiry-costs .inquiry-outcomes{display:flex;flex-wrap:wrap;gap:4px 10px}.inquiry-costs .on-success{color:#a7ddbd}.inquiry-costs .on-failure{color:#efb4c0}.inquiry-costs-empty{font-size:14px;margin:10px 0;color:#c9c2cf}
 @media(max-width:420px){.inquiry-action-context{grid-template-columns:minmax(0,1fr) auto;gap:8px}.inquiry-effects.btn{max-width:154px;flex-wrap:wrap;justify-content:center;padding:8px;font-size:14px}.inquiry-effects.btn>.icon:first-child{display:none}.inquiry-agents-heading{grid-template-columns:minmax(0,1fr) 104px}.inquiry-agent-row>.inquiry-agent.btn{grid-template-columns:minmax(0,1fr) 104px;padding-inline:7px}.inquiry-costs{gap:8px}}
+.inquiry-costs:has(.agent-reading){grid-template-columns:minmax(0,.7fr) minmax(0,1fr) minmax(0,1.5fr)}
 
 .inquiry-step.btn.partial,.command-deck .investigation-steps>li.partial{background:#403721;border-color:#886b3c;color:#f3d695}
 .inquiry-step.btn.partial[aria-pressed=true]{border-color:#d0a758;box-shadow:inset 0 -2px #d0a758}

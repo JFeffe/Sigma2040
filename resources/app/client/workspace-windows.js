@@ -1,9 +1,17 @@
-import {countryOnMap} from './operation-map.js?v=247';
-import {createFloatingWindows} from './floating-windows.js?v=247';
-import {createCountryInquiryController} from './country-inquiry.js?v=247';
-import {countryOperationsMarkup,countryOperationModel,floatingAgentMarkup} from './country-operations.js?v=247';
-import {COUNTRY,ACTIONS} from './data.js?v=247';
-import {visibleTeam} from './cooperative.js?v=247';
+import {countryOnMap} from './operation-map.js?v=248';
+import {createFloatingWindows} from './floating-windows.js?v=248';
+import {createCountryInquiryController} from './country-inquiry.js?v=248';
+import {countryOperationsMarkup,countryOperationModel,floatingAgentMarkup} from './country-operations.js?v=248';
+import {COUNTRY,ACTIONS} from './data.js?v=248';
+import {visibleTeam} from './cooperative.js?v=248';
+
+// Match the case file footprint in the command view, with room for its three columns.
+export function caseWindowRect(vw,vh){
+ const width=Math.min(vw-16,Math.max(900,Math.round(vw*.705)));
+ const compact=vw<760;
+ return {x:Math.max(8,Math.round((vw-width)*.467)),y:compact?8:Math.round(vh*.061),
+  width,height:compact?vh-16:Math.round(vh*.845)};
+}
 
 export function createGameWorkspace(api){
  const windows=createFloatingWindows();let context=null;
@@ -33,7 +41,9 @@ export function createGameWorkspace(api){
    if(agentId)await existing.controller.handleInquiryCommand('inquiry-agent',agentId);
    return;
   }
-  const s=api.state(),title=threat?'Menace':'Dossier · '+(s.suspects.find(t=>t.id===id)?.name||id),r=windows.open(key,title,{width:520,previousWidth:630,className:'country-inquiry-modal'});
+  const s=api.state(),title=threat?'Menace':'Dossier · '+(s.suspects.find(t=>t.id===id)?.name||id);
+  const geometry=threat?{width:520,previousWidth:630}:{defaultRect:caseWindowRect};
+  const r=windows.open(key,title,{...geometry,className:'country-inquiry-modal'});
   r.controller=createCountryInquiryController({...api,modal:r.el,setContent:r.setHTML});r.controller.openCountryInquiry(id,threat,agentId);
   if(!r.el.querySelector('.country-inquiry'))r.close();
  }
@@ -48,7 +58,7 @@ export function createGameWorkspace(api){
   if(r.pending)return true;
   if(cmd==='workspace-action'){
    r.selection={group:r.selection.group,type:id,agent:r.selection.agent,boost:false};refresh();
-   r.el.querySelector('.operation-card>.inquiry-single-action')?.focus({preventScroll:true});
+   r.el.querySelector('.country-operation-types [aria-selected="true"]')?.focus({preventScroll:true});
   }
   if(cmd==='workspace-proof'){
    r.selection.target=id;r.selection.message='';refresh();
@@ -59,7 +69,7 @@ export function createGameWorkspace(api){
    r.el.querySelector('.country-operation-choice[aria-pressed="true"]')?.focus({preventScroll:true});
   }
   if(cmd==='workspace-boost'){
-   r.selection.boost=!r.selection.boost;refresh();
+   r.selection.boost=!r.selection.boost;r.selection.message='';refresh();
    r.el.querySelector('[data-cmd="workspace-boost"]')?.focus({preventScroll:true});
   }
   if(cmd==='workspace-confirm'){

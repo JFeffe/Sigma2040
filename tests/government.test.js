@@ -4,9 +4,8 @@ import * as E from '../dist/client/engine.js';
 import {nationalPanel} from '../dist/client/command-ui.js';
 const fresh=()=>{const s=E.createGame('FR',['p0','p12','p13','p14'],42);s.factions.FR.confidence=50;return s;};
 const unchanged=(s,fn,pattern)=>{const before=JSON.stringify(s);assert.throws(fn,pattern);assert.equal(JSON.stringify(s),before);};
-test('Funding caps actual gain, protects old reserves and rejects ineffective or unaffordable favors atomically',()=>{
- for(const budget of [16,17]){const s=fresh();s.factions.FR.budget=budget;E.requestGovernmentFavor(s,'funding');assert.equal(s.factions.FR.budget,18);assert.equal(s.factions.FR.confidence,35);assert.equal(s.factions.FR.lastFavor.gain,18-budget);}
- for(const budget of [18,25]){const s=fresh();s.factions.FR.budget=budget;unchanged(s,()=>E.requestGovernmentFavor(s,'funding'),/pleine/);}
+test('Funding grants five credits at any reserve and rejects unaffordable favors atomically',()=>{
+ for(const budget of [16,17,18,25]){const s=fresh();s.factions.FR.budget=budget;E.requestGovernmentFavor(s,'funding');assert.equal(s.factions.FR.budget,budget+5);assert.equal(s.factions.FR.confidence,35);assert.equal(s.factions.FR.lastFavor.gain,5);}
  const s=fresh();s.factions.FR.confidence=9;s.factions.FR.cooperation.TR=0;for(const type of ['funding','medical','diplomacy'])unchanged(s,()=>E.requestGovernmentFavor(s,type,'TR'),/confiance/);
  s.factions.FR.confidence=50;s.ended='defeat';unchanged(s,()=>E.requestGovernmentFavor(s,'funding'),/terminée/);
 });

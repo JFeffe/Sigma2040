@@ -12,6 +12,10 @@ test('English exposes accurate order names and descriptions, preserving agents a
     assert.equal(translateText('Se reposer au QG'), 'Rest at HQ');
     assert.equal(translateText('Molette : zoom'), 'Scroll to zoom');
     assert.equal(translateText('Pays cible'), 'Target country');
+    assert.equal(translateText('Quartier général'), 'Headquarters');
+    assert.equal(translateText('Libre'), 'Free');
+    assert.equal(translateText('· Chances déjà au plafond.'), '· Success chance is already at its maximum.');
+    assert.equal(translateText('Trouver une arme.'), 'Acquire a weapon.');
     assert.equal(translateText('Comprendre le soutien gouvernemental'), 'Government support rules');
     assert.equal(translateText('Résultat 2 sur 3'), 'Result 2 of 3');
     assert.equal(translateText('Tensions mondiales : crise +3.'), 'Global tensions increased the crisis level by 3.');
@@ -84,12 +88,13 @@ test('Windows confirmations use the selected game language and await the player�
   }
 });
 
-test('the PC menu exposes recovery status and links to saves via Options', async () => {
-  const { mainMenu } = await client('main-menu');
+test('the PC menu exposes recovery status and a saves tab in Options', async () => {
+  const { mainMenu, optionsNavigation } = await client('main-menu');
+  const { settingsMarkup } = await client('experience');
   const html = mainMenu(null, { desktop: true, saveStatus: 'Campagne à récupérer' });
   assert.match(html, /Campagne à récupérer/);
   assert.match(html, /data-cmd="options"/);
-  assert.match(mainMenu(null, { desktop: true, options: true }), /data-cmd="save-menu"/);
+  assert.match(settingsMarkup({navigation:optionsNavigation()}), /data-id="saves" role="tab"/);
   assert.match(html, /data-cmd="quit-game"/);
   assert.doesNotMatch(html, /data-cmd="(?:mp-entry|save-menu)"/);
 });
@@ -101,7 +106,7 @@ test('the release badge formats correctly and the history retains the previous b
   try {
     assert.equal(PATCH_NOTES[0].version, BUILD_VERSION);
     assert.ok(PATCH_NOTES.some(release => release.version === '240'));
-    assert.match(menuChromeMarkup(true), new RegExp('class="menu-build">BUILD ' + BUILD_VERSION + '<'));
+    assert.match(menuChromeMarkup(true), new RegExp('class="menu-build" data-cmd="patch-notes">BUILD ' + BUILD_VERSION + '<'));
     assert.equal([...menuChromeMarkup(false).matchAll(/data-cmd="menu-back"/g)].length, 1);
     assert.equal(translateText('Retour'), 'Back');
     const page = patchNotesPage();

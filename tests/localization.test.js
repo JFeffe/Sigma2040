@@ -25,6 +25,22 @@ test('the language selector defaults to French and remembers English',async()=>{
  assert.equal(translateText('Paramètres'),'Paramètres');
 });
 
+test('the play link opens in English without changing a saved French preference',async()=>{
+ const previous=globalThis.location;
+ try{
+  globalThis.location=new URL('https://example.test/?lang=en#lobby=example');
+  const linked=await import('../dist/client/localization.js?linked-language-test');
+  assert.equal(linked.gameLanguage(),'en');
+  assert.match(linked.languageSettingsMarkup(),/value="en" selected>English/);
+  globalThis.location=new URL('https://example.test/');
+  const direct=await import('../dist/client/localization.js?direct-language-test');
+  assert.equal(direct.gameLanguage(),'fr');
+ }finally{
+  if(previous===undefined)delete globalThis.location;
+  else globalThis.location=previous;
+ }
+});
+
 test('English localizes campaign text and wiki searches while preserving character names',()=>{
  setGameLanguage('en');
  try{
@@ -36,6 +52,14 @@ test('English localizes campaign text and wiki searches while preserving charact
   assert.equal(translateText('niveau'),'level');
   assert.equal(translateText('Il faut 25 confiance.'),'Requires 25 confidence.');
   assert.equal(translateText('Effets du module'),'Module details');
+  assert.equal(translateText('Quartier général'),'Headquarters');
+  assert.equal(translateText('Libre'),'Free');
+  assert.equal(translateText('· Chances déjà au plafond.'),'· Success chance is already at its maximum.');
+  assert.equal(translateText('Trouver une arme.'),'Acquire a weapon.');
+  assert.equal(translateText('Aucun malus'),'No penalty');
+  assert.equal(translateText('51–100 · Aucun malus'),'51–100 · No penalty');
+  assert.equal(translateText('Une opération de contre-espionnage réussie par une superpuissance adverse peut révéler la dernière position de l’agent pendant deux tours.'),'Successful counterintelligence by an opposing superpower can reveal the agent’s last known location for two turns.');
+  assert.equal(translateText('Les malus de fatigue s’appliquent aux actions avec jet de réussite.'),'Fatigue penalties apply to actions with a success roll.');
   assert.equal(translateText('Tensions mondiales : crise +3.'),'Global tensions increased the crisis level by 3.');
   assert.equal(translateText('Enlèvement d’un agent de liaison · fin du tour 13'),'Abduction · end of turn 13');
   assert.equal(translateText('+25 crise si non protégée · Menace non couverte'),'+25 crisis if unprotected · Threat not covered');

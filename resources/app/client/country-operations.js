@@ -1,14 +1,14 @@
-import {agentProfileCard} from './personnel-ui.js?v=247';
-import * as E from './engine.js?v=247';
-import {COUNTRY,ACTIONS} from './data.js?v=247';
-import {actionResources} from './presentation.js?v=247';
-import {button,esc,icon,portrait,countryOption,countrySelect} from './ui.js?v=247';
-import {countryTargetButtons} from './country-inquiry.js?v=247';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup,missionBoostLabel} from './operations-ui.js?v=247';
-import {countryArtHeader} from './country-signals.js?v=247';
-import {proofTitle} from './intelligence.js?v=247';
-import {countryOnMap,operationCountries} from './operation-map.js?v=247';
-import {agentTravelDestinations,deploymentOptions} from './deployment.js?v=247';
+import {agentProfileCard} from './personnel-ui.js?v=248';
+import * as E from './engine.js?v=248';
+import {COUNTRY,ACTIONS} from './data.js?v=248';
+import {actionResources} from './presentation.js?v=248';
+import {button,esc,icon,portrait,countryOption,countrySelect} from './ui.js?v=248';
+import {countryTargetButtons} from './country-inquiry.js?v=248';
+import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup} from './operations-ui.js?v=248';
+import {countryArtHeader} from './country-signals.js?v=248';
+import {proofTitle} from './intelligence.js?v=248';
+import {countryOnMap,operationCountries} from './operation-map.js?v=248';
+import {agentTravelDestinations,deploymentOptions} from './deployment.js?v=248';
 
 const headquartersActions=['rest','cyberSupport','counter','analyze','heal'];
 const fieldActions=['cyberSupport','equip','findSafehouse','fieldRest','hide'];
@@ -16,7 +16,7 @@ const accessActions=['contacts','influence','drone','authorize'];
 
 export function countryOperationTypes(s,country,group){
  if(!countryOnMap(s,country))return [];
- if(country===s.player)return group==='access'?[]:headquartersActions;
+ if(country===s.player)return group==='access'?[]:E.liaisonCountry(s)?[...headquartersActions,'authorize']:headquartersActions;
  if(COUNTRY[country].power)return [];
  return group==='access'?accessActions:fieldActions;
 }
@@ -30,6 +30,10 @@ export function countryOperationTargets(s,country,type){
  }
  if(type==='cyberSupport'){
   return operationCountries(s).filter(c=>country===s.player||c.id===country).map(c=>[c.id,c.name]);
+ }
+ if(type==='authorize'&&country===s.player){
+  const destination=E.liaisonCountry(s);
+  return destination?[[destination,COUNTRY[destination].name]]:[];
  }
  return [];
 }
@@ -66,12 +70,12 @@ function actionName(s,country,type,agentId){
  return type==='deploy'?(agentId?'Voyager':'Déployer un agent'):type==='cyberSupport'?(country===s.player?'Hacker un pays':'Hack du pays'):ACTIONS[type].name;
 }
 
-function countryActionButtons(s,country,types,availability,selection=null,agentId=null){
+function countryActionButtons(s,country,types,availability,agentId=null){
  return types.map(type=>{
   const deploy=type==='deploy',action=ACTIONS[type],reason=availability.get(type);
-  const cmd=deploy?(agentId?'workspace-travel':'workspace-deploy'):selection?'workspace-action':'workspace-country';
+  const cmd=deploy?(agentId?'workspace-travel':'workspace-deploy'):'workspace-country';
   const actor=agentId?` data-agent="${esc(agentId)}"`:'';
-  const attrs=selection&&!deploy?`data-id="${type}" aria-pressed="${selection.type===type}"`:`data-id="${deploy&&agentId?esc(agentId):country}"${deploy?'':` data-type="${type}"${actor}`}`;
+  const attrs=`data-id="${deploy&&agentId?esc(agentId):country}"${deploy?'':` data-type="${type}"${actor}`}`;
   const help=agentId?'Choisir la destination et le mode de déplacement.':'Choisir les agents à déployer.';
   return button(icon(deploy?'plane':action.icon)+esc(actionName(s,country,type,agentId)),cmd,'small country-operation-button',`${attrs} title="${esc(reason||action?.desc||help)}" ${reason?'disabled':''}`);
  }).join('');
@@ -84,7 +88,7 @@ export function countrySidebarActions(s,country,locked='',agent=null){
  const context=agent&&E.travelInProgress(agent)?'':countryTargetButtons(s,country,{empty:access,emptyLast:!!agent,agentId:agent?.faction===s.player?agentId:null});
  if(!actions.length)return agent?context:'';
  const types=['deploy',...actions],availability=actionAvailability(s,country,types,locked,agentId);
- return context+`<div class="country-sidebar-actions" aria-label="Actions du pays">${countryActionButtons(s,country,types,availability,null,agentId)}</div>`;
+ return context+`<div class="country-sidebar-actions" aria-label="Actions du pays">${countryActionButtons(s,country,types,availability,agentId)}</div>`;
 }
 
 export function countryOperationModel(s,country,{type,agent,target,boost=false,group}={}){
@@ -106,6 +110,30 @@ export function countryOperationModel(s,country,{type,agent,target,boost=false,g
 function proofChoices(targets,target,locked){
  return `<fieldset class="country-proof-choices"><legend>Pièce à vérifier</legend>${targets.map(([id,name,suspect])=>button(`<strong>${esc(suspect)}</strong><small>${esc(name)}</small>`,'workspace-proof','small country-proof-choice',`data-id="${esc(id)}" aria-pressed="${id===target}" ${locked?'disabled':''}`)).join('')}</fieldset>`;
 }
+
+function countryActionTabs(s,country,types,availability,active,panel){
+ const tabs=types.map(type=>{
+  const selected=type===active,reason=availability.get(type);
+  return button(icon(ACTIONS[type].icon)+esc(actionName(s,country,type)),'workspace-action','country-action-tab',
+   `data-id="${type}" id="${panel}-${type}" role="tab" aria-controls="${panel}" aria-selected="${selected}" tabindex="${selected?0:-1}"${reason?` title="${esc(reason)}"`:''}`);
+ }).join('');
+ return `<div class="country-operation-types" role="tablist" aria-label="Actions du pays">${tabs}</div>`;
+}
+
+function countryBoost(s,selected,active,locked,id){
+ const cost=E.ECONOMY.boostCost,budget=s.factions[s.player].budget;
+ const gain=selected?.normal.boostGain||0;
+ const reason=locked||(!selected?'Choisissez un agent disponible.':selected.normal.error||
+  (!gain?'Chances déjà au plafond.':budget<cost?'Crédits insuffisants.':selected.reinforced.error));
+ const label=`<span class="mission-boost-copy"><strong>${active?'Renfort sélectionné':'Renfort'}</strong>
+  ${gain?`<small>${selected.normal.chance} % → ${selected.reinforced.chance} %</small>`:''}</span>
+  <span class="country-boost-figures">${gain?`<b>+${gain} points</b>`:''}<b class="country-boost-price">${cost} crédits</b></span>`;
+ return `<div class="mission-boost-control country-boost${reason?' is-unavailable':''}">
+  ${button(icon('boost')+label,'workspace-boost','mission-boost-toggle',`aria-pressed="${active}" ${reason?`disabled aria-describedby="${id}-boost"`:''}`)}
+  ${reason?`<small class="mission-boost-reason" id="${id}-boost"><b>Renfort indisponible</b> · ${esc(reason)}${selected&&budget<cost?` <span>Solde : ${budget} crédits</span>`:''}</small>`:''}
+ </div>`;
+}
+
 export function countryOperationsMarkup(s,country,selection={},locked=''){
  let m=countryOperationModel(s,country,selection);
  if(selection.boost&&(!m.selected||m.selected.normal.boostGain===0||m.selected.reinforced.error)){selection.boost=false;m=countryOperationModel(s,country,selection);}
@@ -114,31 +142,32 @@ export function countryOperationsMarkup(s,country,selection={},locked=''){
  const availability=actionAvailability(s,country,menuTypes,locked);
  const d=ACTIONS[type];
  const blocked=locked||selected?.reason||availability.get(type)||(!selected?'Aucun agent disponible pour cette action.':'');
- const boostReason=locked||(!selected?'Choisissez un agent disponible.':selected.normal.boostGain===0?'Chances déjà au plafond.':selected.reinforced.error)||'';
- const boost=d&&selected&&!d.safe&&selected.normal.chance<100?`<div class="mission-boost-control">
-  ${button(icon('boost')+missionBoostLabel(selected.normal,selected.reinforced,s.factions[s.player].budget),'workspace-boost','mission-boost-toggle',`aria-pressed="${!!selection.boost}" ${locked||!selection.boost&&boostReason?'disabled':''}`)}
-  ${boostReason&&boostReason!==blocked?`<small class="mission-boost-reason">${esc(boostReason)}</small>`:''}
- </div>`:'';
- const showDestination=type==='cyberSupport'&&country===s.player;
- const targetPicker=type==='analyze'&&targets.length?proofChoices(targets,target,locked):showDestination?`<label>Pays à hacker${countrySelect(
-  targets.map(([id,name])=>countryOption(id,name,{selected:id===target})).join(''),`data-country-target ${locked?'disabled':''}`
+ const panel=`country-actions-${country}-${selection.group==='access'?'access':'field'}`;
+ const boost=d&&!d.safe?countryBoost(s,selected,!!selection.boost,locked,panel):'';
+ const deploy=menuTypes.includes('deploy')?countryActionButtons(s,country,['deploy'],availability):'';
+ const showDestination=['cyberSupport','authorize'].includes(type)&&country===s.player;
+ const targetPicker=type==='analyze'&&targets.length?proofChoices(targets,target,locked):showDestination?`<label>${type==='authorize'?'Pays du mandat':'Pays à hacker'}${countrySelect(
+  targets.map(([id,name])=>countryOption(id,`${name} · ${COUNTRY[id].city}`,{selected:id===target})).join(''),`data-country-target ${locked?'disabled':''}`
  )}</label>`:'';
  const agentsLabel=operationLocation(s,country,type)===s.player?'Agents disponibles au QG':'Agents disponibles sur place';
  const details=d?actionResources(type,selected?.a)+operationIncidentMarkup(s,type,selected):'';
  return `<section class="workspace-body country-operations">
  <header class="country-operations-heading dossier-sheet">${countryArtHeader(s,country,{compact:true})}</header>
- ${d?`<section class="country-operation-detail operation-card">
-  <h3 class="inquiry-single-action" tabindex="-1">${esc(actionName(s,country,type))}</h3>
-  <div class="country-operation-types" role="group" aria-label="Autres actions">${countryActionButtons(s,country,menuTypes.filter(key=>key!==type),availability,selection)}</div>
+ ${d?`<div class="country-operation-navigation">
+  ${countryActionTabs(s,country,types,availability,type,panel)}
+  ${deploy?`<div class="country-deployment">${deploy}</div>`:''}
+ </div>
+ <section class="country-operation-detail operation-card" id="${panel}" role="tabpanel" aria-labelledby="${panel}-${type}" tabindex="0">
   ${operationSuccessMarkup(type)}${targetPicker}
-  ${rows.length>1?`<div class="mission-compare-heading"><strong>Comparer les agents</strong><small>${agentsLabel}</small></div>`:''}
+  ${rows.length?`<div class="mission-compare-heading"><strong>${rows.length>1?'Comparer les agents':'Agent'}</strong><small>${agentsLabel}</small></div>`:''}
   <div class="country-operation-agents" role="group" aria-label="${agentsLabel}">${rows.length?rows.map(r=>`<div class="country-operation-agent">
    ${button(portrait(r.a),'agent','agent-photo',`data-id="${r.a.id}" aria-label="Consulter ${esc(r.a.name)}"`)}
    ${button(`<span><strong>${esc(r.a.name)}</strong>${r.reason?`<small>${esc(r.reason)}</small>`:''}</span><span class="mission-candidate-readings"><b aria-label="Chances de réussite : ${r.o.chance} %">${r.o.chance} %</b>${rows.length>1?missionTimingMarkup(r.a,type,r.o):'<small>de réussite</small>'}</span>`,'workspace-agent','country-operation-choice',`data-id="${r.a.id}" aria-pressed="${selected?.a.id===r.a.id}" ${r.reason||locked?'disabled':''}`)}
   </div>`).join(''):`<p class="muted">${operationLocation(s,country,type)===s.player?'Aucun agent disponible au QG.':'Aucun agent disponible sur place.'}</p>`}</div>
-  ${operationReadingsMarkup(s,type,selected)}
-  <footer class="country-order-footer"><p class="workspace-message" role="status">${esc(selection.message||blocked)}</p>${boost}
-   <div class="mission-confirm-control">${button(icon('check')+' '+(selected?'Confirmer avec '+esc(selected.a.name):'Confirmer'),'workspace-confirm','primary wide',blocked?'disabled':'')}</div>
+  ${operationReadingsMarkup(s,type,selected,{showCredits:true})}
+  ${boost}
+  <footer class="country-order-footer"><p class="workspace-message" id="${panel}-status" role="status">${esc(selection.message||blocked)}</p>
+   <div class="mission-confirm-control">${button(icon('check')+' '+(selected?'Confirmer avec '+esc(selected.a.name):'Confirmer'),'workspace-confirm','primary wide',blocked?`disabled aria-describedby="${panel}-status"`:'')}</div>
   </footer>
  </section>`:''}
  ${details?`<details class="mission-briefing case-details"><summary>Détails</summary><div class="mission-briefing-content">${details}</div></details>`:''}
@@ -148,8 +177,11 @@ export function floatingAgentMarkup(s,id,{locked=''}={}){
  const a=s.agents.find(a=>a.id===id);if(!a)return '<section class="workspace-body">Agent indisponible.</section>';
  const task=a.task,target=COUNTRY[task?.target]?.name||s.suspects.find(t=>t.id===task?.target)?.name||COUNTRY[a.country].name,own=a.faction===s.player;
  const localActions=countrySidebarActions(s,a.country,own?locked:'Partenaire : consultation uniquement.',a);
+ const canProtectHere=own&&!COUNTRY[a.country].power;
+ const protectionReason=canProtectHere&&(locked||E.options(s,a.id,'protect').error);
+ const protection=canProtectHere?button(icon('shield')+' '+ACTIONS.protect.name,'suggest-action','small',`data-id="${esc(id)}" data-type="protect" title="${esc(protectionReason||ACTIONS.protect.desc)}" ${protectionReason?'disabled':''}`):'';
  return `<article class="workspace-body floating-agent ${own?'':'coop-ally'}">
  ${agentProfileCard(s,a)}
  ${task||a.status==='captured'?`<section class="floating-agent-mission"><h3>${task?esc(ACTIONS[task.type].name):'Extraction nécessaire'}</h3>${task?`<p>${esc(target)} · ${task.remaining} tour(s) · ${task.chance} % de réussite</p>${own?button('Annuler la mission','cancel','small',`data-id="${id}" ${E.travelInProgress(a)||s.ended?'disabled':''}`):''}`:''}</section>`:''}
- ${localActions}</article>`;
+ ${protection}${localActions}</article>`;
 }

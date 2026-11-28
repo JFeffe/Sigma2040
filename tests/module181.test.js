@@ -37,17 +37,17 @@ test('Mira migrates by template ID for every multiplayer team and its private vi
  for(const m of restored.members){const a=E.team(restored.game,m.country).find(a=>a.templateId==='p16');assert.deepEqual(a.stats,[6,8,6]);assert.deepEqual(playerView(restored,m.country).agents.find(b=>b.id===a.id).stats,[6,8,6]);}
 });
 
-test('Module page has one global capacity status that updates after activation, cancellation and expiry',()=>{
+test('Module page reports satellite and HQ capacity after activation, cancellation and expiry',()=>{
  const s=E.createConfiguredGame('FR',DEFAULT_TEAM_IDS,42),a=E.team(s)[0];
  const render=()=>makeScreens(s,s.player,null,[],{}).operations();
- let html=render();assert.match(html,/<h1 id="moduleTitle">[^]*?<span>Modules d’opération<\/span><\/h1>/);assert.equal((html.match(/<h1\b/g)||[]).length,1);assert.match(html,/console-capacity is-available/);assert.match(html,/2 places disponibles/);
- E.activateTech(s,'ai');html=render();assert.match(html,/1 place disponible/);assert.match(html,/Ce module est déjà actif/);
- E.assign(s,a.id,'protect',s.player);html=render();assert.match(html,/console-capacity is-full/);
- assert.equal((html.match(/Les deux places sont occupées/g)||[]).length,1);assert.doesNotMatch(html,/console-full|console-warning/);
- assert.equal((html.match(/aria-describedby="moduleCapacity"/g)||[]).length,3);
+ let html=render();assert.match(html,/<h1 id="moduleTitle">[^]*?<span>Modules d’opération<\/span><\/h1>/);assert.equal((html.match(/<h1\b/g)||[]).length,1);assert.match(html,/2 \/ 2 satellites libres/);assert.match(html,/Poste disponible/);
+ E.activateTech(s,'ai');html=render();assert.match(html,/2 \/ 2 satellites libres/);assert.match(html,/Poste occupé/);assert.match(html,/Ce module est déjà actif/);
+ a.country=s.operationCountries[0];E.assign(s,a.id,'drone');E.activateTech(s,'relay');html=render();
+ assert.match(html,/0 \/ 2 satellites libres/);assert.match(html,/Poste occupé/);
+ assert.equal((html.match(/id="module-(?:ai|relay|logistics)-status"/g)||[]).length,3);
  assert.match(html,/data-cmd="cancel"/);assert.match(html,/data-cmd="cancel-tech"/);
- E.cancel(s,a.id);html=render();assert.match(html,/console-capacity is-available/);assert.match(html,/1 place disponible/);
- s.turn=4;s.factions.FR.budget=0;html=render();assert.match(html,/2 places disponibles/);assert.match(html,/Crédits insuffisants/);assert.doesNotMatch(html,/Les deux places sont occupées/);
+ E.cancel(s,a.id);html=render();assert.match(html,/1 \/ 2 satellites libres/);
+ s.turn=4;s.factions.FR.budget=0;html=render();assert.match(html,/2 \/ 2 satellites libres/);assert.match(html,/Poste disponible/);assert.match(html,/Crédits insuffisants/);
  s.ended='defeat';assert.match(render(),/Campagne terminée/);
 });
 

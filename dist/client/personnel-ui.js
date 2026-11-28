@@ -1,17 +1,17 @@
-import {isCooperative,visibleTeam} from './cooperative.js?v=247';
-import * as E from './engine.js?v=247';
-import {ACTIONS,COUNTRY,ROSTER,STAT_NAMES,TALENTS} from './data.js?v=247';
-import {agentLocation} from './agent-location.js?v=247';
-import {exposureLevel} from './exposure.js?v=247';
-import {fullBody} from './visuals.js?v=247';
-import {availability} from './presentation.js?v=247';
-import {statActions} from './recruit-selection.js?v=247';
-import {proofTitle} from './intelligence.js?v=247';
-import {campaignHeading,esc,icon,button,portrait,nationalityFlags,talentIcon,sortedTalents} from './ui.js?v=247';
+import {isCooperative,visibleTeam} from './cooperative.js?v=248';
+import * as E from './engine.js?v=248';
+import {ACTIONS,COUNTRY,ROSTER,STAT_NAMES} from './data.js?v=248';
+import {agentLocation} from './agent-location.js?v=248';
+import {agentReadings} from './agent-readings.js?v=248';
+import {fullBody} from './visuals.js?v=248';
+import {availability} from './presentation.js?v=248';
+import {statActions} from './recruit-selection.js?v=248';
+import {proofTitle} from './intelligence.js?v=248';
+import {campaignHeading,esc,icon,button,portrait,nationalityFlags,talentBadge,sortedTalents,weaponStatus,regionalBonusLabels} from './ui.js?v=248';
 
 const statIcons=['scan','target','shield'];
 
-function capabilities(a,className){
+export function agentCapabilities(a,className='floating-agent-stats'){
  return `<span class="${className}" role="group" aria-label="Capacités de ${esc(a.name)}">
   ${a.stats.map((value,index)=>`<span class="personnel-stat stat-${index}" data-rich-tooltip aria-label="${STAT_NAMES[index]} : ${value} sur 10">
    ${icon(statIcons[index])}<strong>${value}</strong>
@@ -20,29 +20,9 @@ function capabilities(a,className){
  </span>`;
 }
 
-function readings(a,exposureTone){
- const energy=100-a.fatigue,energyTone=energy>=51?'green':energy>=26?'yellow':'red';
- const fatiguePenalty=a.fatigue>=75?20:a.fatigue>=50?10:0,sensitive=E.exposurePenalty(a),inquiry=E.exposurePenalty(a,'collect');
- return `<div class="floating-agent-readings" aria-label="État de l’agent">
-  <span data-rich-tooltip aria-label="Énergie : ${energy} sur 100">
-   <span class="agent-reading-label">${icon('bolt')} Énergie</span><strong class="reading-${energyTone}">${energy}/100</strong>
-   <template><strong>Énergie · ${energy}/100</strong><p>${fatiguePenalty?`Fatigue : −${fatiguePenalty} points de réussite sur les actions avec jet.`:'Aucun malus de fatigue.'}</p><p>51–100 : aucun malus · 26–50 : −10 points · 0–25 : −20 points.</p></template>
-  </span>
-  <span data-rich-tooltip aria-label="Exposition : ${a.exposure} sur 100">
-   <span class="agent-reading-label">${icon('eye')} Exposition</span><strong class="reading-${exposureTone}">${a.exposure}/100</strong>
-   <template><strong>Exposition · ${E.exposureLabel(a)}</strong><p>${sensitive?`Actions sensibles : −${sensitive} points de réussite.`:'Aucun malus sur les actions sensibles.'}</p><p>${inquiry?`Collecte, localisation, préparation et intrusion : −${inquiry} points.`:'Aucun malus sur les actions d’enquête.'}</p></template>
-  </span>
- </div>`;
-}
-
 export function agentProfileCard(s,a){
  const status=availability(a),allied=a.faction!==s.player;
- const exposure=exposureLevel(a),exposureTone=['green','blue','yellow','orange','red'][exposure];
- const discretionBars=Array.from({length:5},(_,i)=>`<rect x="${i*4}" y="${10-i*2}" width="2" height="${4+i*2}" rx=".5" opacity="${i<=exposure?1:.25}"/>`).join('');
- const talents=sortedTalents(a).map(t=>`<span tabindex="0" data-rich-tooltip>
-  ${talentIcon(t)}${esc(TALENTS[t][0])}
-  <template><strong>${esc(TALENTS[t][0])}</strong><p>${esc(TALENTS[t][1])}</p></template>
- </span>`).join('');
+ const talents=sortedTalents(a).map(talentBadge).join('');
  return `<div class="agent-profile-card">
   <figure class="personnel-portrait-stage"><div class="agent-profile-portrait">${fullBody(a,{profile:true})}</div></figure>
   <div class="floating-agent-facts agent-profile-facts">
@@ -55,12 +35,9 @@ export function agentProfileCard(s,a){
     <span class="availability ${status.kind}">${esc(status.label)}</span>
     ${allied?'<span class="floating-agent-partner" title="Partenaire : consultation uniquement"><span aria-hidden="true">Partenaire</span><span class="sr-only">Partenaire : consultation uniquement</span></span>':''}
    </div>
-   ${readings(a,exposureTone)}
-   ${capabilities(a,'floating-agent-stats')}
-   <div class="floating-agent-gear">
-    <span title="${a.weapon?'Arme équipée':'Sans arme'}">${icon('pistol')}<span class="sr-only">Arme</span>${a.weapon?'Avec':'Sans'}</span>
-    <span title="Niveau de discrétion"><span class="sr-only">Discrétion</span><svg class="icon discretion-meter reading-${exposureTone}" viewBox="0 0 18 14" aria-hidden="true">${discretionBars}</svg>${esc(E.exposureLabel(a))}</span>
-   </div>
+   ${agentReadings(a)}
+   ${agentCapabilities(a)}
+   <div class="floating-agent-gear">${weaponStatus(a.weapon,{focusable:true})}${regionalBonusLabels(a,s.operationCountries)}</div>
    <div class="talents" role="group" aria-label="Talents">${talents}</div>
   </div>
  </div>`;
@@ -78,7 +55,7 @@ function rosterMember(s,a,selected){
    <span class="personnel-member-role">${esc(a.role)}${allied?' · '+esc(COUNTRY[a.faction].name):''}</span>
    <span class="personnel-member-state ${status.kind}" title="${esc(position+' · '+assignment)}">${icon(status.icon)}${esc(status.label)}${task?` · ${task.remaining} t`:''}</span>
   </span>
-  ${capabilities(a,'personnel-member-stats')}
+  ${agentCapabilities(a,'personnel-member-stats')}
  </button>`;
 }
 

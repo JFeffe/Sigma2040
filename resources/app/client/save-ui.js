@@ -1,8 +1,8 @@
-import { COUNTRY } from './data.js?v=247';
-import { GAME_MODES } from './game-setup.js?v=247';
-import { formatText, gameLanguage } from './localization.js?v=247';
-import { canDeleteCampaignSlot, firstFreeCampaignSlot } from './campaign-slots.js?v=247';
-import { button, esc, flag } from './ui.js?v=247';
+import { COUNTRY } from './data.js?v=248';
+import { GAME_MODES } from './game-setup.js?v=248';
+import { formatText, gameLanguage } from './localization.js?v=248';
+import { canDeleteCampaignSlot, firstFreeCampaignSlot } from './campaign-slots.js?v=248';
+import { button, esc, flag } from './ui.js?v=248';
 
 const statusText = {
   missing: 'Emplacement libre',
@@ -39,7 +39,7 @@ function slotCard(index, record, actions, { active = false, recovery = '' } = {}
   </article>`;
 }
 
-export function saveScreen(slots, { activeSlot, writeError = false } = {}) {
+export function saveScreen(slots, { activeSlot, writeError = false, embedded = false } = {}) {
   const cards = slots.map(({ current, previous }, slot) => {
     const actions = current.status === 'ready'
       ? slotCommand(current.ended ? 'Consulter' : 'Reprendre', 'save-resume', slot, 'small primary')
@@ -55,8 +55,8 @@ export function saveScreen(slots, { activeSlot, writeError = false } = {}) {
       ? slotCommand('Supprimer', 'save-delete', slot, 'small save-delete') : '';
     return slotCard(slot, current, actions + remove, { active: slot === activeSlot && current.status === 'ready', recovery });
   }).join('');
-  return `<section class="save-screen">
-    <h2 id="saveDialogTitle" tabindex="-1">Sauvegardes</h2>
+  return `<section class="save-screen" ${embedded?'id="settingsSaveSlots" tabindex="-1"':''}>
+    ${embedded?'':'<h2 id="saveDialogTitle" tabindex="-1">Sauvegardes</h2>'}
     <p class="save-intro">Chaque fin de tour met à jour l’emplacement de la campagne ouverte.</p>
     ${writeError ? '<p class="notice warning" role="status">L’enregistrement de la campagne a échoué.</p>' : ''}
     <div class="save-slots">${cards}</div>

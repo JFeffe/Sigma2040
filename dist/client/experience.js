@@ -1,29 +1,57 @@
-import {languageSettingsMarkup,translateText} from './localization.js?v=247';
-import {readStorageItem} from './storage-keys.js?v=247';
-import {applyGraphics,graphicsMarkup} from './graphics.js?v=247';
-import {musicMarkup} from './music.js?v=247';
-import {playSound} from './sound-cues.js?v=247';
-import {threatStatus} from './threat-status.js?v=247';
-import * as E from './engine.js?v=247';
-import {COUNTRIES,COUNTRY,TECH} from './data.js?v=247';
-import {proofTitle} from './intelligence.js?v=247';
-import {esc,button,portrait,icon} from './ui.js?v=247';
+import {languageSettingsMarkup,translateText} from './localization.js?v=248';
+import {readStorageItem} from './storage-keys.js?v=248';
+import {applyGraphics,graphicsMarkup} from './graphics.js?v=248';
+import {musicMarkup} from './music.js?v=248';
+import {settingsSelect,settingsSlider,settingsToggle} from './settings-controls.js?v=248';
+import {applyTextSize,desktopDisplayMarkup,hasDesktopDisplay} from './desktop-display.js?v=248';
+import {playSound,preloadLogoSound} from './sound-cues.js?v=248';
+import {threatStatus} from './threat-status.js?v=248';
+import {agentReadings,readingChange} from './agent-readings.js?v=248';
+import * as E from './engine.js?v=248';
+import {COUNTRY,TECH} from './data.js?v=248';
+import {proofTitle} from './intelligence.js?v=248';
+import {esc,button,portrait,icon} from './ui.js?v=248';
 const PREF='shadow-mandate-2040-feedback-settings';
-let prefs={sound:false,volume:25,motion:'system',infoBar:true};
-try{const saved=JSON.parse(readStorageItem(localStorage,PREF)||'{}');prefs={sound:saved.sound===true,volume:Number.isFinite(saved.volume)?Math.min(100,Math.max(0,saved.volume)):25,motion:['system','reduced'].includes(saved.motion)?saved.motion:'system',infoBar:saved.infoBar!==false};}catch{}
-let baseline=null,notices=[],resourceChanges={},agentChanges={},expires=0;
+const textSizes=[100,115,130,150];
+let prefs={sound:false,volume:25,motion:'system',infoBar:true,textSize:100};
+try{
+ const saved=JSON.parse(readStorageItem(localStorage,PREF)||'{}');
+ prefs={
+  sound:saved.sound===true,volume:Number.isFinite(saved.volume)?Math.min(100,Math.max(0,saved.volume)):25,
+  motion:saved.motion==='reduced'?'reduced':'system',infoBar:saved.infoBar!==false,
+  textSize:textSizes.includes(saved.textSize)?saved.textSize:100
+ };
+}catch{}
+let baseline=null,notices=[],resourceChanges={},agentChanges={},budgetSlot=null,expires=0;
 let threatCampaign=null;
 const warnedThreats=new Set();
 const signed=n=>(n>0?'+':'−')+Math.abs(Math.round(n*100)/100);
-export function feedbackSnapshot(s){const f=s.factions[s.player];return {campaign:`${s.seed}:${s.player}`,turn:s.turn,log:s.logId,resources:{budget:f.budget,confidence:f.confidence,score:f.score,crisis:s.crisis},agents:Object.fromEntries(s.agents.filter(a=>a.faction===s.player).map(a=>[a.id,{name:a.name,energy:100-a.fatigue,exposure:a.exposure,status:a.status}])),proofs:Object.fromEntries(f.evidence.map(e=>[e.id,e.contested?'discarded':e.verified?'verified':'pending']))};}
+export function feedbackSnapshot(s){
+ const f=s.factions[s.player],modules={};
+ for(const [slot,occupant] of E.moduleSlots(s).entries())if(occupant?.t)modules[occupant.t.id]=slot;
+ for(const module of E.headquartersSupports(s))modules[module.id]='hq';
+ return {
+  campaign:`${s.seed}:${s.player}`,turn:s.turn,log:s.logId,modules,
+  resources:{budget:f.budget,confidence:f.confidence,score:f.score,crisis:s.crisis},
+  agents:Object.fromEntries(s.agents.filter(a=>a.faction===s.player).map(a=>[a.id,{name:a.name,energy:100-a.fatigue,exposure:a.exposure,status:a.status}])),
+  proofs:Object.fromEntries(f.evidence.map(e=>[e.id,e.contested?'discarded':e.verified?'verified':'pending']))
+ };
+}
 export function feedbackDiff(before,after){
  const resources={},agents={},proofs=[],alerts=[];if(!before||before.campaign!==after.campaign)return {resources,agents,proofs,alerts};
  for(const [k,v] of Object.entries(after.resources))if(v!==before.resources[k])resources[k]=v-before.resources[k];
- for(const [id,a] of Object.entries(after.agents)){const old=before.agents[id];if(!old)continue;const energy=a.energy-old.energy,exposure=a.exposure-old.exposure;if(energy||exposure)agents[id]={energy,exposure};const previous=E.exposurePenalty(old),penalty=E.exposurePenalty(a);if(penalty>previous)alerts.push({kind:'exposure',agentId:id,text:`${a.name} · seuil d’exposition franchi à ${a.exposure}/100 : −${penalty} points aux passages clandestins, arrestations et extractions.`});if(a.status!==old.status&&['captured','dead','injured'].includes(a.status))alerts.push({kind:'condition',agentId:id,status:a.status,text:`${a.name} · ${a.status==='captured'?'capturé : organiser une extraction.':a.status==='dead'?'décédé : un poste est vacant.':'blessé : soins au QG recommandés.'}`});}
+ for(const [id,a] of Object.entries(after.agents)){
+  const old=before.agents[id];if(!old)continue;
+  const energy=a.energy-old.energy,exposure=a.exposure-old.exposure;
+  if(energy||exposure)agents[id]={energy,exposure};
+  const previous=E.exposurePenalty(old),penalty=E.exposurePenalty(a);
+  if(penalty>previous)alerts.push({kind:'exposure',agentId:id,exposure:a.exposure,text:`${a.name} · seuil d’exposition franchi. −${penalty} points aux passages clandestins, arrestations et extractions.`});
+  if(a.status!==old.status&&['captured','dead','injured'].includes(a.status))alerts.push({kind:'condition',agentId:id,status:a.status,text:`${a.name} · ${a.status==='captured'?'capturé : organiser une extraction.':a.status==='dead'?'décédé : un poste est vacant.':'blessé : soins au QG recommandés.'}`});
+ }
  for(const [id,status] of Object.entries(after.proofs))if(before.proofs[id]!==status)proofs.push({id,status,fresh:!before.proofs[id]});
  return {resources,agents,proofs,alerts};
 }
-export function resetExperience(){baseline=null;notices=[];resourceChanges={};agentChanges={};threatCampaign=null;warnedThreats.clear();}
+export function resetExperience(){baseline=null;notices=[];resourceChanges={};agentChanges={};budgetSlot=null;threatCampaign=null;warnedThreats.clear();}
 export function trackThreatCues(s){
  if(s.ended)return;
  const campaign=`${s.seed}:${s.player}`;
@@ -33,8 +61,20 @@ export function trackThreatCues(s){
  for(const plot of due)warnedThreats.add(plot.id);
  playCue('imminent');
 }
+function moduleBudgetSlot(before,after,amount){
+ if(!amount||!before||before.campaign!==after.campaign||before.turn!==after.turn)return null;
+ const [from,to]=amount>0?[after.modules,before.modules]:[before.modules,after.modules];
+ const changed=Object.keys(to).filter(id=>!Object.hasOwn(from,id));
+ if(changed.length!==1)return null;
+ return to[changed[0]];
+}
 export function trackExperience(s){const next=feedbackSnapshot(s),old=baseline,diff=feedbackDiff(baseline,next);baseline=next;
- if(Object.keys(diff.resources).length||Object.keys(diff.agents).length||old&&old.turn!==next.turn){resourceChanges=diff.resources;agentChanges=diff.agents;expires=Date.now()+7000;}
+ if(Object.keys(diff.resources).length||Object.keys(diff.agents).length||old?.turn!==next.turn||old?.campaign!==next.campaign){
+  resourceChanges=diff.resources;
+  agentChanges=diff.agents;
+  budgetSlot=moduleBudgetSlot(old,next,diff.resources.budget);
+  expires=Date.now()+7000;
+ }
  const added=diff.proofs.map(p=>{const proof=s.proofs.find(e=>e.id===p.id);return {key:'proof:'+p.id,kind:'proof',proofId:p.id,status:p.status,turn:s.turn,text:`${p.status==='verified'?'Preuve vérifiée':p.status==='discarded'?'Pièce écartée': 'Nouvelle pièce · à vérifier'} — ${proofTitle(proof)}`};});
  for(const a of diff.alerts)added.push({...a,key:a.kind+':'+a.agentId,turn:s.turn});
  for(const item of added){notices=notices.filter(n=>n.key!==item.key);notices.push(item);}
@@ -43,26 +83,39 @@ export function trackExperience(s){const next=feedbackSnapshot(s),old=baseline,d
 }
 export function dismissNotices(){notices=[];}
 export function evidenceFreshness(id){const n=notices.find(n=>n.proofId===id);return n?`<span class="proof-update">${n.status==='pending'?'NOUVELLE PIÈCE':n.status==='verified'?'VÉRIFICATION TERMINÉE':'PIÈCE ÉCARTÉE'}</span>`:'';}
-export function feedbackNotices(){return notices.length?`<details class="feedback-notices"><summary>${icon('radar')} ${notices.length} nouveauté${notices.length>1?'s':''} à consulter${notices.some(n=>n.kind!=='proof')?' · Attention requise':''}</summary><div class="feedback-notice-list">${notices.map(n=>`<article class="feedback-notice ${n.kind==='proof'?'':'attention'}"><div><small class="activity-meta">Reçu au tour ${n.turn}</small><p>${esc(n.text)}</p></div>${n.kind==='proof'?button('Ouvrir la pièce','proof','small',`data-id="${esc(n.proofId)}"`):n.status==='dead'?button('Recruter un remplaçant','recruit','small'):button('Voir le dossier','select-agent','small',`data-id="${esc(n.agentId)}"`)}</article>`).join('')}${button('Marquer comme consulté','dismiss-feedback','small')}</div></details>`:'';}
+const exposureNoticeReading=n=>n.kind==='exposure'?agentReadings(n,{exposureOnly:true,compact:true,help:false}):'';
+export function feedbackNotices(){return notices.length?`<details class="feedback-notices"><summary>${icon('radar')} ${notices.length} nouveauté${notices.length>1?'s':''} à consulter${notices.some(n=>n.kind!=='proof')?' · Attention requise':''}</summary><div class="feedback-notice-list">${notices.map(n=>`<article class="feedback-notice ${n.kind==='proof'?'':'attention'}"><div><small class="activity-meta">Reçu au tour ${n.turn}</small><p>${esc(n.text)}</p>${exposureNoticeReading(n)}</div>${n.kind==='proof'?button('Ouvrir la pièce','proof','small',`data-id="${esc(n.proofId)}"`):n.status==='dead'?button('Recruter un remplaçant','recruit','small'):button('Voir le dossier','select-agent','small',`data-id="${esc(n.agentId)}"`)}</article>`).join('')}${button('Marquer comme consulté','dismiss-feedback','small')}</div></details>`:'';}
 export function paintResourceFeedback(){
  if(Date.now()>expires)return;
  const targets={budget:'[data-resource="budget"]',confidence:'[data-resource="confidence"]',score:'[data-resource="score"]',crisis:'[data-resource="crisis"]'};
- for(const [key,value] of Object.entries(resourceChanges)){const node=document.querySelector(targets[key]);if(!node)continue;appendDelta(node,value,key==='crisis',key==='confidence'?' confiance':'');}
- for(const [id,change] of Object.entries(agentChanges)){for(const card of document.querySelectorAll('.agent-card'))if(card.dataset.id===id&&change.energy)appendDelta(card.querySelector('.fatigue,.compact-energy'),change.energy,false,' énergie');}
+ for(const [key,value] of Object.entries(resourceChanges)){
+  const atModule=key==='budget'&&budgetSlot!==null;
+  const node=document.querySelector(atModule?`.console-slot[data-tech-slot="${budgetSlot}"]`:targets[key]);
+  const label=atModule?(Math.abs(value)===1?' crédit':' crédits'):key==='confidence'?' confiance':'';
+  appendDelta(node,value,key==='crisis',label);
+ }
+ for(const [id,change] of Object.entries(agentChanges)){for(const card of document.querySelectorAll('.agent-card'))if(card.dataset.id===id&&change.energy)appendDelta(card.querySelector('.compact-energy'),change.energy,false,' énergie','energy');}
 }
-function appendDelta(node,value,inverse,label){if(!node||node.querySelector(`[data-delta-label="${label}"]`))return;const tag=document.createElement('span');tag.className='resource-delta '+((value>0)!==inverse?'good':'danger');tag.dataset.deltaLabel=label;tag.textContent=signed(value)+(label?' '+translateText(label.trim()):'');node.append(tag);setTimeout(()=>tag.remove(),Math.max(0,expires-Date.now()));}
+function appendDelta(node,value,inverse,label,kind){
+ if(!node||node.querySelector(`[data-delta-label="${label}"]`))return;
+ const tag=document.createElement('span');tag.className='resource-delta '+((value>0)!==inverse?'good':'danger');tag.dataset.deltaLabel=label;
+ if(kind)tag.innerHTML=readingChange(kind,value);
+ else tag.textContent=signed(value);
+ if(label)tag.append(' '+translateText(label.trim()));
+ node.append(tag);setTimeout(()=>tag.remove(),Math.max(0,expires-Date.now()));
+}
 export function reportUpdates(s,scope='all'){
  const labels={budget:'Crédits',confidence:'Confiance',score:'Prestige',crisis:'Crise'};
  const effects=Object.entries(resourceChanges).filter(([key])=>scope==='all'||(scope==='world'?key==='crisis':key!=='crisis'))
   .map(([key,value])=>`<span class="effect ${(value>0)!==(key==='crisis')?'good':'danger'}"><strong>${signed(value)}</strong> <span>${labels[key]}</span></span>`).join('');
  const notes=notices.filter(n=>scope!=='world'&&n.turn===s.turn)
-  .map(n=>`<p class="${n.kind==='proof'?'':'attention'}">${esc(n.text)}</p>`).join('');
+  .map(n=>`<p class="${n.kind==='proof'?'':'attention'}">${esc(n.text)}</p>${exposureNoticeReading(n)}`).join('');
  return effects||notes?`<div class="report-updates">${effects?`<div class="result-effects">${effects}</div>`:''}${notes}</div>`:'<p class="turn-report-quiet">Aucun changement</p>';
 }
 export function activityLinks(s,l){
  const links=[];const own=s.agents.filter(a=>a.faction===s.player).find(a=>l.text.includes(a.name));if(own)links.push({cmd:'select-agent',id:own.id,label:'Dossier '+own.name});
  const target=E.knownTargets(s).find(t=>l.text.includes(t.name));if(target)links.push({cmd:'suspect',id:target.id,label:'Dossier '+target.name});
- const country=COUNTRIES.find(c=>l.text.includes(c.city));if(country)links.push({cmd:'map-country',id:country.id,label:country.city});
+ const country=Object.values(COUNTRY).find(c=>l.text.includes(c.city));if(country)links.push({cmd:'map-country',id:country.id,label:country.city});
  return links;
 }
 export function activityRows(s,logs,compact=false){return logs.map(l=>{const a=s.agents.filter(a=>a.faction===s.player).find(a=>l.text.includes(a.name)),links=activityLinks(s,l),tone=['danger','warning'].includes(l.type)?'attention':l.type==='clue'?'discovery':'';return `<article class="activity-row ${tone} ${compact?'compact':''}"><div class="activity-avatar">${a?portrait(a):icon(l.type==='clue'?'file':l.type==='move'?'plane':l.type==='score'?'seal':'radar')}</div><div class="activity-copy"><span class="activity-meta">Tour ${l.turn} · ${l.faction?'Unité':'Mondial'}${l.type==='danger'?' · ALERTE':l.type==='clue'?' · RENSEIGNEMENT':''}</span><p>${esc(l.text)}</p>${links.length?`<div class="activity-links">${links.map(x=>button(x.label,x.cmd,'small',`data-id="${esc(x.id)}"`)).join('')}</div>`:''}</div></article>`;}).join('');}
@@ -81,52 +134,58 @@ export function applyPreferences(){
  if(typeof document==='undefined')return;
  document.documentElement.classList.toggle('reduce-feedback',prefs.motion==='reduced');
  document.documentElement.toggleAttribute('data-hide-info-bar',!prefs.infoBar);
+ applyTextSize(prefs.textSize);
 }
 export function updatePreference(key,value){
  if(key==='sound')prefs.sound=!!value;
  if(key==='volume')prefs.volume=Math.max(0,Math.min(100,Number(value)||0));
  if(key==='motion')prefs.motion=value==='reduced'?'reduced':'system';
  if(key==='infoBar')prefs.infoBar=!!value;
+ if(key==='textSize'&&textSizes.includes(Number(value)))prefs.textSize=Number(value);
  try{localStorage.setItem(PREF,JSON.stringify(prefs));}catch{}
  applyPreferences();
 }
-export function settingsMarkup(){
- const panels=[['general','Général'],['display','Affichage'],['audio','Audio']];
+export function settingsMarkup({tab='general',saves='',navigation=''}={}){
+ const panels=[['general','Général'],['display','Affichage'],['audio','Audio'],['saves','Sauvegardes']];
+ const contents={
+  general:`${languageSettingsMarkup()}<section class="option-group">
+   <h3>Interface</h3>
+   ${settingsToggle('showInfoBar','Afficher la barre Info',prefs.infoBar)}
+  </section>${navigation}`,
+  display:`<section class="option-group">
+   <h3>Interface</h3>
+   ${settingsSelect('textSize','Taille du texte',textSizes.map(size=>[size,size+' %']),prefs.textSize)}
+   ${settingsSelect('feedbackMotion','Animations de l’interface',[
+    ['system','Suivre les préférences de l’appareil'],['reduced','Réduire les animations']
+   ],prefs.motion)}
+  </section>${graphicsMarkup(hasDesktopDisplay())}${desktopDisplayMarkup()}`,
+  audio:`${musicMarkup()}<section class="option-group">
+   <h3>Effets sonores</h3>
+   ${settingsToggle('feedbackSound','Activer les effets sonores',prefs.sound)}
+   ${settingsSlider('feedbackVolume','Volume des effets',prefs.volume,prefs.sound)}
+   <div class="option-actions">${button('Écouter un signal','test-sound','small',prefs.sound?'':'disabled')}</div>
+  </section>`,
+  saves:saves||'<p class="option-note">Les sauvegardes de campagne sont accessibles depuis le menu principal.</p>'
+ };
  return `<div class="settings-modal">
-  <header class="settings-header"><h2 id="settingsTitle">Paramètres</h2><p>Réglages enregistrés sur cet appareil.</p></header>
-  <nav class="settings-tabs" aria-label="Catégories de paramètres">
-   ${panels.map(([id,label])=>button(label,'settings-tab','small',`data-id="${id}" aria-pressed="${id==='general'}" aria-controls="settings-${id}"`)).join('')}
+  <header class="settings-header"><h2 id="settingsTitle" tabindex="-1">${navigation?'Options':'Paramètres'}</h2></header>
+  <nav class="settings-tabs" role="tablist" aria-label="Catégories de paramètres">
+   ${panels.map(([id,label])=>button(label,'settings-tab','small',
+    `id="settings-tab-${id}" data-id="${id}" role="tab" aria-selected="${id===tab}" aria-controls="settings-${id}" tabindex="${id===tab?0:-1}"`)).join('')}
   </nav>
   <div class="settings-content">
-   <div id="settings-general" data-settings-panel="general">${languageSettingsMarkup()}</div>
-   <div id="settings-display" data-settings-panel="display" hidden>
-    ${graphicsMarkup()}
-    <section class="feedback-settings">
-     <h3>Interface</h3>
-     <label class="feedback-toggle info-bar-toggle"><input id="showInfoBar" type="checkbox" ${prefs.infoBar?'checked':''}> Afficher la barre Info</label>
-     <label for="feedbackMotion">Effets de l’interface</label>
-     <select id="feedbackMotion">
-      <option value="system" ${prefs.motion==='system'?'selected':''}>Suivre les préférences de l’appareil</option>
-      <option value="reduced" ${prefs.motion==='reduced'?'selected':''}>Réduire les animations</option>
-     </select>
-    </section>
-   </div>
-   <div id="settings-audio" data-settings-panel="audio" hidden>
-    ${musicMarkup()}
-    <section class="feedback-settings">
-     <h3>Effets sonores</h3>
-     <label class="feedback-toggle"><input id="feedbackSound" type="checkbox" ${prefs.sound?'checked':''}> Activer les effets sonores</label>
-     <label class="settings-volume" for="feedbackVolume">Volume des effets <output id="feedbackVolumeValue">${prefs.volume}%</output></label>
-     <input id="feedbackVolume" type="range" min="0" max="100" value="${prefs.volume}" ${prefs.sound?'':'disabled'}>
-     ${button('Écouter un signal','test-sound','small',prefs.sound?'':'disabled title="Activez les sons pour écouter un signal."')}
-    </section>
-   </div>
+   ${panels.map(([id])=>`<section id="settings-${id}" data-settings-panel="${id}" role="tabpanel"
+    aria-labelledby="settings-tab-${id}" ${id===tab?'':'hidden'}>${contents[id]}</section>`).join('')}
   </div>
  </div>`;
 }
-export function playCue(kind='transmission'){
- if(!prefs.sound||prefs.volume===0||typeof window==='undefined'||document.hidden)return;
- playSound(kind,prefs.volume/100);
+export function preloadLogoCue(){
+ if(prefs.sound&&prefs.volume>0)preloadLogoSound();
 }
 
-export function techUnavailable(s,id){return s.ended?'Campagne terminée.':E.getTechSlots(s,s.player)>=2?'Les deux modules sont occupés.':s.factions[s.player].budget<TECH[id].cost?`Il manque ${TECH[id].cost-s.factions[s.player].budget} crédit(s).`:'';}
+export function playCue(kind='transmission'){
+ if(!prefs.sound||prefs.volume===0||typeof window==='undefined'||document.hidden)return;
+ return playSound(kind,prefs.volume/100);
+}
+
+export function techUnavailable(s,id){return s.ended?'Campagne terminée.':E.techCapacityError(s,id)||(s.factions[s.player].budget<TECH[id].cost?`Il manque ${TECH[id].cost-s.factions[s.player].budget} crédit(s).`:'');}

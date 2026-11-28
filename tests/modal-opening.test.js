@@ -57,7 +57,7 @@ test('A dossier opened from an agent uses the shared confirmation with that agen
   openCountryInquiry(t.id,false,a.id);
   assert.doesNotMatch(modal.innerHTML,/data-cmd="inquiry-express"/);
   assert.match(modal.innerHTML,new RegExp(`data-cmd="inquiry-agent"[^>]*data-id="${a.id}" aria-pressed="true"`));
-  assert.match(modal.innerHTML,/<footer class="inquiry-footer">[\s\S]*data-cmd="inquiry-boost"/);
+  assert.match(modal.innerHTML,/<footer class="inquiry-footer portfolio-order-controls">[\s\S]*data-cmd="inquiry-confirm"[\s\S]*data-cmd="inquiry-boost"/);
   const budget=state.factions.FR.budget;
   await handleInquiryCommand('inquiry-boost');
   await handleInquiryCommand('inquiry-confirm');

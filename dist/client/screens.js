@@ -1,41 +1,67 @@
-import {operationMapMarkup} from './draft-ui.js?v=247';
-import {operationCountries} from './operation-map.js?v=247';
-import {cellInfoBadge} from './cell-info.js?v=247';
-import {agentLocation} from './agent-location.js?v=247';
-import {attackDelayBanner} from './attack-delay-ui.js?v=247';
-import {countrySidebarActions,floatingAgentMarkup} from './country-operations.js?v=247';
-import {isCooperative,visibleTeam} from './cooperative.js?v=247';
-import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=247';
-import {isTutorial} from './tutorial-rules.js?v=247';
-import {recruitCard,selectedRecruitSlots,recruitControls,visibleRecruits} from './recruit-selection.js?v=247';
-import {aiDifficultyControl} from './ai-difficulty.js?v=247';
-import {threatPanel} from './threats-ui.js?v=247';
-import {personnelPanel} from './personnel-ui.js?v=247';
-import {teamBalanceMarkup} from './team-balance.js?v=247';
-import {COOPERATION,cooperationRules} from './cooperation.js?v=247';
-import {technologyPanel} from './technology-ui.js?v=247';
-import {prestigeHistory} from './prestige.js?v=247';
-import {countryArtHeader,countrySignals,diplomacySignals} from './country-signals.js?v=247';
-import {suspectPortrait,SUSPECT_PROFILES,identityKnown} from './fracture-profiles.js?v=247';
-import {plotStage} from './fracture.js?v=247';
-import {activityRows,techUnavailable} from './experience.js?v=247';
-import {evidenceSummary,nationalPanel,foreignProgress} from './command-ui.js?v=247';
-import {proofTitle} from './intelligence.js?v=247';
-import {countryOptions,statusBadge,availability,caseProgress,sortedCaseTargets} from './presentation.js?v=247';
-import {renderMap} from './map.js?v=247';
-import {cityArt,fullBody} from './visuals.js?v=247';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,TALENTS,STAT_NAMES,ACTIONS,CELLS,cellName,EVIDENCE_NAMES,TECH} from './data.js?v=247';
-import * as E from './engine.js?v=247';
-import {esc,icon,button,flag,nationalities,nationalityFlags,talentIcon,portrait,statlines,talents,brand,heading,formatScore,campaignHeading} from './ui.js?v=247';
-export function setupScreen(country,agents,hasSave,mp=null,aiDifficulty='bb2',gameMode='regular',operationMap=null){const regularSetup=gameMode==='regular',choosingMap=regularSetup&&(mp?.chooseMap||!mp&&operationMap===false);return `<div class="setup-shell"><header>${brand()}<div class="classified"><span class="classified-access">ACCÈS RESTREINT</span><span class="classified-link">CONNEXION SÉCURISÉE</span></div></header><main class="setup-main">${mp?.header||''}${heading('','Opération Ligne de faille','')}<div class="setup-columns"><div class="setup-selection"><section class="setup-country"><div class="section-title"><h2><span>01</span> Choisir votre pays</h2></div><div class="country-grid">${COUNTRIES.filter(c=>c.power).map(c=>`<button class="nation ${c.id===country?'selected':''}" data-cmd="${mp?'mp-country':'country'}" data-id="${c.id}" ${mp?.locked||mp?.taken?.includes(c.id)?'disabled':''} aria-pressed="${c.id===country}">${flag(c.id)}<div><strong>${c.name}</strong></div>${c.id===country?icon('check'):''}</button>`).join('')}</div></section>${operationMapMarkup(operationMap,country)}${choosingMap?'<p class="notice">Confirmez votre pays pour découvrir les six pays d’opération avant de composer votre unité.</p>':['advanced','cooperative'].includes(gameMode)?`<p class="notice">${gameMode==='cooperative'?'Deux pays alliés, quatre agents chacun. Dossiers, preuves, contacts, mandats, planques et hack partagés. Victoire : 3 cellules et l’Architecte en 30 tours. Crise +3 par tour, +30 par attaque réussie. Budgets et diplomatie individuels. Le PNJ prépare ses ordres avant vous.':'Confirmez votre pays pour choisir seize agents parmi les vingt disponibles. Les PNJ complèteront les quatre pays participants.'}</p>`:`<div class="section-title"><h2><span>02</span> Composer votre unité</h2><span class="count">${agents.length} / 4 agents sélectionnés</span></div>${selectedRecruitSlots(agents,mp?'multi':'solo')}${recruitControls(mp?'multi':'solo')}<div class="recruit-grid">${visibleRecruits(mp?'multi':'solo').map(a=>recruitCard(a,agents,mp?'multi':'solo')).join('')}</div>`}</div><aside class="briefing panel">${['advanced','cooperative'].includes(gameMode)?`<div class="setup-brief"><h2>${gameMode==='cooperative'?'Deux pays, huit agents':'Quatre pays, seize agents'}</h2><p>Repêchez quatre agents, puis désignez le chef de votre équipe.</p></div>`:teamBalanceMarkup(agents)}${mp?'':`<div class="setup-game-options">${aiDifficultyControl(aiDifficulty)}</div>`}${mp?'':choosingMap||['advanced','cooperative'].includes(gameMode)?button('Confirmer mon pays','solo-confirm-country','primary setup-launch'):button('Lancer l’opération','start','primary setup-launch',agents.length!==4?'disabled':'')}</aside></div></main><footer>PROGRAMME SHADOW MANDATE / DIVISION RENSEIGNEMENT <span>2040 · LIGNE DE FAILLE</span></footer></div>`;}
+import {operationMapMarkup} from './draft-ui.js?v=248';
+import {regionViewButtons} from './globe-regions.js?v=248';
+import {operationCountries} from './operation-map.js?v=248';
+import {cellInfoBadge} from './cell-info.js?v=248';
+import {agentLocation} from './agent-location.js?v=248';
+import {agentReadings} from './agent-readings.js?v=248';
+import {attackDelayBanner} from './attack-delay-ui.js?v=248';
+import {countrySidebarActions,floatingAgentMarkup} from './country-operations.js?v=248';
+import {isCooperative,visibleTeam} from './cooperative.js?v=248';
+import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=248';
+import {isTutorial} from './tutorial-rules.js?v=248';
+import {recruitCard,recruitGrid,selectedRecruitSlots,recruitControls,visibleRecruits} from './recruit-selection.js?v=248';
+import {aiDifficultyControl} from './ai-difficulty.js?v=248';
+import {threatPanel} from './threats-ui.js?v=248';
+import {agentCapabilities,personnelPanel} from './personnel-ui.js?v=248';
+import {teamBalanceMarkup} from './team-balance.js?v=248';
+import {COOPERATION,cooperationRules} from './cooperation.js?v=248';
+import {technologyPanel} from './technology-ui.js?v=248';
+import {prestigeHistory} from './prestige.js?v=248';
+import {cooperationBadge,countryArtHeader,countrySignals,diplomacySignals} from './country-signals.js?v=248';
+import {suspectPortrait,SUSPECT_PROFILES,identityKnown} from './fracture-profiles.js?v=248';
+import {plotStage} from './fracture.js?v=248';
+import {activityRows,techUnavailable} from './experience.js?v=248';
+import {countryAgentExposure,evidenceSummary,nationalPanel,foreignProgress} from './command-ui.js?v=248';
+import {proofTitle} from './intelligence.js?v=248';
+import {countryOptions,statusBadge,availability,caseProgress,sortedCaseTargets} from './presentation.js?v=248';
+import {renderMap} from './map.js?v=248';
+import {cityArt,fullBody} from './visuals.js?v=248';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,TALENTS,STAT_NAMES,ACTIONS,CELLS,cellName,EVIDENCE_NAMES,TECH} from './data.js?v=248';
+import * as E from './engine.js?v=248';
+import {esc,icon,button,flag,nationalities,nationalityFlags,talentIcon,portrait,statlines,talents,brand,heading,formatScore,campaignHeading,foreignAgentsIcon,weaponStatus} from './ui.js?v=248';
+export function setupScreen(country,agents,hasSave,mp=null,aiDifficulty='bb2',gameMode='regular',operationMap=null,regionRules){const regularSetup=gameMode==='regular',choosingMap=regularSetup&&(mp?.chooseMap||!mp&&operationMap===false);return `<div class="setup-shell"><header>${brand()}<div class="classified"><span class="classified-access">ACCÈS RESTREINT</span><span class="classified-link">CONNEXION SÉCURISÉE</span></div></header><main class="setup-main">${mp?.header||''}${heading('','Opération Ligne de faille','')}<div class="setup-columns"><div class="setup-selection"><section class="setup-country"><div class="section-title"><h2><span>01</span> Choisir votre pays</h2></div><div class="country-grid">${COUNTRIES.filter(c=>c.power).map(c=>`<button class="nation ${c.id===country?'selected':''}" data-cmd="${mp?'mp-country':'country'}" data-id="${c.id}" ${mp?.locked||mp?.taken?.includes(c.id)?'disabled':''} aria-pressed="${c.id===country}">${flag(c.id)}<div><strong>${c.name}</strong></div>${c.id===country?icon('check'):''}</button>`).join('')}</div></section>${operationMapMarkup(operationMap,country,regionRules)}${choosingMap?'':['advanced','cooperative'].includes(gameMode)?`<p class="notice">${gameMode==='cooperative'?'Deux pays alliés, quatre agents chacun. Dossiers, preuves, contacts, mandats, planques et hack partagés. Victoire : 3 cellules et l’Architecte en 30 tours. Crise +3 par tour, +30 par attaque réussie. Budgets et diplomatie individuels. Le PNJ prépare ses ordres avant vous.':'Les PNJ complèteront les quatre pays participants.'}</p>`:`<div class="section-title"><h2><span>02</span> Composer votre unité</h2><span class="count">${agents.length} / 4 agents sélectionnés</span></div><div class="setup-roster-tools">${selectedRecruitSlots(agents,mp?'multi':'solo')}${recruitControls(mp?'multi':'solo')}</div>${recruitGrid(visibleRecruits(mp?'multi':'solo').map(a=>recruitCard(a,agents,mp?'multi':'solo',{regionRules,operationCountries:operationMap})))}`}</div><aside class="briefing panel">${['advanced','cooperative'].includes(gameMode)?`<div class="setup-brief"><h2>${gameMode==='cooperative'?'Deux pays, huit agents':'Quatre pays, seize agents'}</h2><p>Repêchez quatre agents, puis désignez le chef de votre équipe.</p></div>`:teamBalanceMarkup(agents)}${mp?'':`<div class="setup-game-options">${aiDifficultyControl(aiDifficulty)}</div>`}${mp?'':choosingMap||['advanced','cooperative'].includes(gameMode)?button('Confirmer mon pays','solo-confirm-country','primary setup-launch'):button('Lancer l’opération','start','primary setup-launch',agents.length!==4?'disabled':'')}</aside></div></main><footer>PROGRAMME SHADOW MANDATE / DIVISION RENSEIGNEMENT <span>2040 · LIGNE DE FAILLE</span></footer></div>`;}
 export function makeScreens(state,selectedCountry,selectedAgent,world,camera,locked=''){
 const f=state.factions[state.player];
 function agentStatus(a){return a.status==='captured'?'En détention':a.status==='injured'?'Blessé':a.task?`${a.task.queued?'Ordre planifié':'En opération'} · ${a.task.remaining} t`:'Disponible';}
-function teamCards(){const pending=state.recruitments.filter(r=>r.faction===state.player);return `<div class="team-grid">${E.team(state).map(a=>{const b=availability(a),t=a.task;return `<button class="agent-card ${a.faction!==state.player?'coop-ally':''} state-${b.kind} ${t?'busy':''}" data-cmd="map-agent" data-id="${a.id}" aria-pressed="${selectedAgent===a.id}" title="${a.faction===state.player?'Cliquez pour consulter':'Partenaire : consulter la fiche'} · ${esc(a.name)} · ${COUNTRY[a.country].city} · ${t?ACTIONS[t.type].name+' · '+t.remaining+' tour(s)':b.label} · ${100-a.fatigue}/100 énergie">${portrait(a)}<div class="agent-card-copy"><h3><span class="field-agent-name">${esc(a.name)}</span> <span class="agent-nationality" title="Nationalité">${nationalityFlags(a)}</span>${a.faction!==state.player?'<span class="field-agent-ally">Allié</span>':''}</h3>
-  <span class="availability ${b.kind}">${icon(b.icon)}<span class="field-agent-status">${t?.queued?'PLANIFIÉ':b.label}</span>${t?` <small>· ${t.remaining} t</small>`:''}</span>
-  <div class="agent-brief">${agentLocation(a,{compact:true,pin:true})}</div>
-  <div class="field-agent-details"><div><span class="compact-energy" title="Énergie et exposition">É ${100-a.fatigue} · Exp ${a.exposure}</span>${t?`<progress class="compact-progress" aria-label="Progression de ${esc(ACTIONS[t.type].name)}" max="${t.total}" value="${t.total-t.remaining}"></progress>`:''}</div></div>
- </div></button>`;}).join('')}${pending.map(r=>`<div class="empty-slot pending-recruit" role="status">${icon('clock')}<span><strong>${esc(FULL_ROSTER.find(a=>a.id===(r.templateId||r.id))?.name||r.id)}</strong><small>Arrivée dans ${r.remaining} tour(s)</small></span></div>`).join('')}${Array.from({length:isTutorial(state)&&!tutorialRecruitment(state)?0:Math.max(0,4-E.team(state).length-pending.length)},()=>`<button class="empty-slot" data-cmd="recruit">${icon('plus')} Recruter</button>`).join('')}</div>`;}
+function teamCards(){
+ const team=E.team(state),pending=state.recruitments.filter(r=>r.faction===state.player);
+ const cards=team.map(a=>{
+  const b=availability(a),t=a.task,ally=a.faction!==state.player;
+  return `<button class="agent-card ${ally?'coop-ally':''} state-${b.kind} ${t?'busy':''}" data-cmd="map-agent" data-id="${a.id}" aria-pressed="${selectedAgent===a.id}">
+  ${portrait(a)}
+  <div class="field-agent-summary">
+   <h3><span class="field-agent-name">${esc(a.name)}</span><span class="agent-nationality">${nationalityFlags(a)}</span></h3>
+   <span class="availability ${b.kind}">${icon(b.icon)}<span class="field-agent-status">${t?.queued?'PLANIFIÉ':b.label}</span></span>
+   <div class="agent-brief">${agentLocation(a,{pin:true,flagOnly:true})}</div>
+  </div>
+  <div class="field-agent-details"><div>
+   <span class="compact-energy">${agentReadings(a,{compact:true,help:false})}</span>
+   <div class="field-agent-stats">${agentCapabilities(a)}${weaponStatus(a.weapon)}</div>
+   ${t||ally?`<div class="field-agent-meta">
+    ${ally?'<span class="field-agent-ally">Allié</span>':''}
+    ${t?`<small>${t.remaining} t</small><progress class="compact-progress" aria-label="Progression de ${esc(ACTIONS[t.type].name)}" max="${t.total}" value="${t.total-t.remaining}"></progress>`:''}
+   </div>`:''}
+  </div></div>
+ </button>`;
+ }).join('');
+ const recruits=pending.map(r=>{
+  const name=FULL_ROSTER.find(a=>a.id===(r.templateId||r.id))?.name||r.id;
+  return `<div class="empty-slot pending-recruit" role="status">${icon('clock')}<span><strong>${esc(name)}</strong><small>Arrivée dans ${r.remaining} tour(s)</small></span></div>`;
+ }).join('');
+ const vacancies=isTutorial(state)&&!tutorialRecruitment(state)?0:Math.max(0,4-team.length-pending.length);
+ const recruitButton=`<button class="empty-slot" data-cmd="recruit">${icon('plus')} Recruter</button>`;
+ return `<div class="team-grid">${cards}${recruits}${recruitButton.repeat(vacancies)}</div>`;
+}
 function worldScreen(){
  const c=COUNTRY[selectedCountry],active=visibleTeam(state).find(a=>a.id===selectedAgent);
  const panel=active?floatingAgentMarkup(state,active.id,{locked}):`<aside class="country-dossier panel">${countryArtHeader(state,c.id)}<div class="country-sidebar-scroll">${c.power&&c.id!==state.player?`<p class="power-consultation">Superpuissance · consultation uniquement</p>${state.factions[c.id]?`<p>${formatScore(state.factions[c.id].score)} prestige</p>`:''}`:countrySidebarActions(state,c.id,locked)}</div></aside>`;
@@ -46,7 +72,20 @@ function worldScreen(){
  ${attackDelayBanner(state)}
  <section class="field-team panel">
   <div class="panel-bar"><span>VOS AGENTS SUR LE TERRAIN</span><span>${E.team(state).filter(a=>!a.task&&a.status!=='captured').length} DISPONIBLE(S)</span></div>
-  <button type="button" class="btn foreign-agent-toggle" data-map="foreign" aria-pressed="${camera.foreign!==false}" aria-label="Agents étrangers" title="Agents étrangers">${icon('people')}</button>
+  <div class="field-team-foreign">
+   <span class="globe-appearance-control">
+    <button type="button" class="btn globe-appearance-toggle" data-map="appearance" title="Vue orbitale" aria-label="Vue orbitale" aria-pressed="${camera.appearance==='orbital'&&camera.mode!=='dome'}"${camera.mode==='dome'?' disabled':''}>
+     ${icon('orbit')}
+    </button>
+   </span>
+   <span class="foreign-agent-control" title="Vue des agents étrangers"${camera.foreignAvailable?'':' tabindex="0"'}>
+    <button type="button" class="btn foreign-agent-toggle" data-map="foreign" aria-pressed="${camera.foreign}" aria-label="Vue des agents étrangers"${camera.foreignAvailable?'':' disabled'}>
+     ${foreignAgentsIcon()}
+     <span class="foreign-agent-border" aria-hidden="true"></span>
+    </button>
+   </span>
+   ${state.regionRules===1?regionViewButtons(camera):''}
+  </div>
   ${teamCards()}
  </section>`;
 }
@@ -94,7 +133,7 @@ function inquiryScreen(){
   ${campaignHeading('investigationTitle','file','Le réseau Fracture',status)}
   <div class="campaign-card investigation-summary">
    <section class="investigation-research">
-    <div class="investigation-metric"><h2>${icon('research')} Recherche</h2>${undiscovered.length?`<strong>${research} / 3 points</strong>`:''}</div>
+    <div class="investigation-metric"><h2 data-research-label>${icon('research')} Recherche</h2>${undiscovered.length?`<strong>${research} / 3 points</strong>`:''}</div>
     ${undiscovered.length?`<progress max="3" value="${research}" aria-label="Recherche"></progress>`:'<small>Tous les dossiers accessibles sont connus</small>'}
     <details class="investigation-research-details"><summary>Gains de recherche</summary><p>Contact / intrusion / IA +1 · Contre-espionnage +2</p><p>Tous les gains se cumulent · surplus conservé</p></details>
    </section>
@@ -130,11 +169,10 @@ function countryRelation(c,index){
  const own=c.id===state.player,faction=state.factions[c.id],level=f.cooperation[c.id],relation=COOPERATION[level];
  const playerName=state.multiplayer?.players?.find(p=>p.country===c.id)?.name;
  const support=f.cyberSupport?.[c.id],cyber=E.cyberStatus(state,state.player,c.id);
- const agents=E.team(state).filter(a=>a.country===c.id);
  const sightings=Object.values(f.publicAgents).filter(a=>a.country===c.id&&(a.source!=='counter'||a.until>=state.turn));
  const relationStatus=c.power
   ? `<div class="diplomacy-standing"><span class="sr-only">Prestige</span><strong class="diplomacy-score">${formatScore(faction.score)} <small>pts</small></strong></div>`
-  : `<div class="diplomacy-standing"><span class="sr-only">Coopération des autorités</span><strong class="diplomacy-level" data-level="${level}">${esc(relation?.name||'—')}</strong></div>`;
+  : `<div class="diplomacy-standing"><span class="sr-only">Coopération des autorités</span>${cooperationBadge(level)}</div>`;
  const cyberStatus=!c.power&&cyber.until>=state.turn?`<div class="diplomacy-support">
   ${icon('terminal')} <span>${cyber.active?'Hack actif':'Hack planifié'} · jusqu’à T${cyber.until}</span>
   ${support?.until>=state.turn?'':'<small>Géré par l’équipe alliée</small>'}
@@ -146,7 +184,7 @@ function countryRelation(c,index){
  const territoryDetails=c.power?'':`
    <dl>
     ${relation?`<div><dt>Appui des autorités</dt><dd>Mandat : ${relation.mandate>0?'+':''}${relation.mandate} points · Localisation et arrestation avec mandat : ${relation.field>0?'+':''}${relation.field} points${level===4?' · Surveillance +1 tour':''}</dd></div>`:''}
-    <div><dt>Exposition de vos agents</dt><dd>${agents.length?agents.map(a=>esc(a.name)+' · '+a.exposure+'/100 · '+E.exposureLabel(a)).join('<br>'):'Aucun agent sur place'}</dd></div>
+    <div><dt>Exposition de vos agents</dt><dd>${countryAgentExposure(state,c.id)||'Aucun agent sur place'}</dd></div>
     <div><dt>Planque de l’équipe</dt><dd>${E.hasSafehouse(state,state.player,c.id)?'Disponible pour tous vos agents':'À trouver'}</dd></div>
    </dl>
    <p>${f.access[c.id]?'Collecte de preuves et intrusion numérique disponibles dans ce pays.':'Ouvrez l’accès aux preuves avec un informateur, le chantage diplomatique ou un drone.'}</p>
@@ -155,7 +193,7 @@ function countryRelation(c,index){
     <small>Dernière observation connue ; mission et position actuelle non confirmées.</small></div>`:'<p>Aucune présence étrangère signalée.</p>'}`;
  return `<article class="campaign-card diplomacy-card" data-country="${c.id}">
   <div class="campaign-card-art diplomacy-art">
-   <div class="campaign-city-image" aria-hidden="true">${cityArt(c.id,c.art?'':'diplomacy-city-tile')}</div>
+   <div class="campaign-city-image" aria-hidden="true">${cityArt(c.id,c.power&&!c.art?'diplomacy-city-tile':'')}</div>
    ${c.power?`<span class="diplomacy-rank" title="Classement par prestige">#${index+1}</span>`:''}
    <header class="campaign-place">
     ${flag(c.id)}
@@ -209,10 +247,3 @@ return {threats:()=>threatPanel(state),world:worldScreen,agents:agentsScreen,inq
 }
 
 function activeMission(s,a){if(!a.task)return '';const t=a.task,locked=E.travelInProgress(a)||a.faction!==s.player,target=COUNTRY[t.target]?.city||s.suspects.find(x=>x.id===t.target)?.name||'';return `<section class="focus-mission" aria-label="Mission de l’agent"><div class="focus-mission-heading"><span>${t.queued?'MISSION PLANIFIÉE':'MISSION EN COURS'}</span>${button(icon('close'),'cancel','mission-cancel',`data-id="${a.id}" aria-label="Annuler la mission de ${esc(a.name)}" title="${locked?'Déplacement commencé : annulation impossible':'Annuler la mission'}" ${locked||s.ended?'disabled':''}`)}</div><h3>${ACTIONS[t.type].name}</h3>${target?`<p>${esc(target)}</p>`:''}<strong>${t.chance} % de réussite · ${t.remaining} tour(s) restant(s)</strong><p>Fin prévue : T${s.turn+t.remaining-1}</p><progress aria-label="Progression de la mission" max="${t.total}" value="${t.total-t.remaining}"></progress><small>${locked?'Déplacement commencé · non annulable':'Annulation : progression perdue.'}</small></section>`;}
-
-function agentFocusHeading(a){
- const energy=100-a.fatigue,exposure=a.exposure;
- const energyColor=energy>=51?'green':energy>=26?'yellow':'red';
- const exposureColor=exposure<20?'green':exposure<40?'blue':exposure<60?'yellow':exposure<80?'orange':'red';
- return `<div class="focus-heading">${portrait(a)}<div class="focus-identity"><h2>${esc(a.name)} ${nationalityFlags(a)}</h2><p>${esc(a.role)}</p></div><div class="focus-readings" aria-label="État de l’agent"><p>Énergie <strong class="reading-${energyColor}">${energy}/100</strong></p><p>Exposition <strong class="reading-${exposureColor}">${exposure}/100</strong></p></div></div>`;
-}

@@ -26,12 +26,13 @@ test('Complete map has the agreed two-way HQ and field routes, assets and map ge
  const world=JSON.parse(readFileSync(new URL('../dist/client/assets/world.json',import.meta.url)));
  assert.equal(COUNTRY.AU.city,'Sydney');
  assert.deepEqual(COUNTRY.AU.pos,[151.21,-33.87]);
- for(const [id,art] of [['PT','lisbonne-belem'],['AU','sydney']]){
+ for(const id of all){
   assert.ok(world.some(f=>f.id===COUNTRY[id].iso));
-  assert.match(cityArt(id),new RegExp(`${art}\\.webp`));
-  assert.ok(readFileSync(new URL(`../dist/client/assets/${art}.webp`,import.meta.url)).length>10000);
-  assert.match(readFileSync(new URL(`../dist/client/assets/flags/${id.toLowerCase()}.svg`,import.meta.url),'utf8'),/<svg/);
+  const flag=`assets/flags/${id.toLowerCase()}.svg`;
+  assert.ok(cityArt(id).includes(`class="city-flag-art" src="./${flag}"`));
+  assert.match(readFileSync(new URL(`../dist/client/${flag}`,import.meta.url),'utf8'),/<svg/);
  }
+ for(const id of powers)assert.doesNotMatch(cityArt(id),/city-flag-art/);
 });
 
 test('Every four-HQ draw varies while preserving all three agreed selection rules',()=>{

@@ -1,10 +1,11 @@
-import {coopCellGoal,cellsDone} from './engine.js?v=247';
-import {isNpcTutorial} from './tutorial-mode.js?v=247';
-import {campaignRules} from './campaign-rules.js?v=247';
-import {COUNTRY} from './data.js?v=247';
-import {icon,button,esc,flag,formatScore} from './ui.js?v=247';
-import {campaignSummary,prestigeChart,contributionBreakdown} from './campaign-stats.js?v=247';
-import {clockMarkup} from './campaign-clock.js?v=247';
+import {coopCellGoal,cellsDone} from './engine.js?v=248';
+import {isNpcTutorial} from './tutorial-mode.js?v=248';
+import {campaignRules} from './campaign-rules.js?v=248';
+import {COUNTRY} from './data.js?v=248';
+import {icon,button,esc,flag,formatScore} from './ui.js?v=248';
+import {campaignSummary,prestigeChart,contributionBreakdown} from './campaign-stats.js?v=248';
+import {clockMarkup} from './campaign-clock.js?v=248';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=248';
 export function endingScreen(s,options={}){
  const win=s.ended==='victory';
  const factions=Object.values(s.factions).sort((a,b)=>b.score-a.score);
@@ -82,7 +83,7 @@ export function mountEnding(root,{reducedMotion=globalThis.matchMedia?.('(prefer
  const counters=[...root.querySelectorAll('[data-ending-score]')];let frame=0,start=null;
  root.querySelector('#ending-title')?.focus({preventScroll:true});
  if(reducedMotion||globalThis.document?.documentElement.classList.contains('reduce-feedback'))return ()=>{};
- const tick=now=>{start??=now;const progress=Math.min(1,(now-start)/1800),eased=1-(1-progress)**3;for(const el of counters)el.textContent=formatScore(Number(el.dataset.endingScore)*eased);if(progress<1)frame=requestAnimationFrame(tick);};
- for(const el of counters)el.textContent='0';frame=requestAnimationFrame(tick);
- return ()=>cancelAnimationFrame(frame);
+ const tick=now=>{start??=now;const progress=Math.min(1,(now-start)/1800),eased=1-(1-progress)**3;for(const el of counters)el.textContent=formatScore(Number(el.dataset.endingScore)*eased);if(progress<1)frame=requestGameFrame(tick);};
+ for(const el of counters)el.textContent='0';frame=requestGameFrame(tick);
+ return ()=>cancelGameFrame(frame);
 }

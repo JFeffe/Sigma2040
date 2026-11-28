@@ -9,6 +9,23 @@ const host='aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',guest='bbbbbbbb-bbbb-bbbb-bbbb
 const room=()=>{const r=newRoom('dddddddd-dddd-dddd-dddd-dddddddddddd',invite,host,'Hôte');joinRoom(r,{invite,token:guest,name:'Invité'});r.members.forEach(m=>{if(!m.agents.length)m.agents=['p0','p12','p13','p14'];m.confirmed=true;});startRoom(r,2040);return r;};
 const cmd=(r,token,kind,payload={})=>execute(r,token,{protocol:PROTOCOL,seq:r.members.find(m=>m.token===token).lastSeq+1,turn:r.game?.turn,kind,payload});
 const readyAll=r=>{for(const m of r.members){if(r.game.eventsByFaction[m.country])cmd(r,m.token,'event',{index:1});}for(const m of r.members)cmd(r,m.token,'ready',{ready:true});};
+test('Satellite and HQ modules activate in separate slots and keep them on restore',()=>{
+ const r=room(),country=r.members[1].country,budget=r.game.factions[country].budget;
+ cmd(r,guest,'tech',{type:'relay',country,slot:1});
+ const [free,occupied]=E.moduleSlots(playerView(r,country));
+ assert.equal(free,null);
+ assert.equal(occupied.kind,'relay');
+ assert.equal(occupied.t.slot,1);
+ assert.throws(()=>cmd(r,guest,'tech',{type:'ai',country,slot:1}),/invalide/);
+ assert.throws(()=>cmd(r,guest,'tech',{type:'relay',country,slot:2}),/invalide/);
+ cmd(r,guest,'tech',{type:'ai',country,slot:'hq'});
+ assert.throws(()=>cmd(r,guest,'tech',{type:'logistics',country,slot:'hq'}),/poste du QG/);
+ assert.equal(r.game.factions[country].budget,budget-4);
+ const restored=restoreRoom(JSON.parse(JSON.stringify(r)));
+ assert.equal(E.moduleSlots(restored.game,country)[1].t.id,occupied.t.id);
+ assert.equal(E.moduleSlots(restored.game,country)[0],null);
+ assert.deepEqual(E.headquartersSupports(playerView(restored,country)).map(t=>t.type),['ai']);
+});
 test('Lobby reserves one country per player, rejects bad invitations and non-host starts',()=>{
  const r=newRoom('dddddddd-dddd-dddd-dddd-dddddddddddd',invite,host,'Hôte');assert.throws(()=>joinRoom(r,{invite:'wrong',token:guest}));joinRoom(r,{invite,token:guest});assert.throws(()=>cmd(r,guest,'country',{country:'FR'}));assert.throws(()=>cmd(r,guest,'start'));cmd(r,guest,'country',{country:'CN'});r.members.forEach(m=>cmd(r,m.token,'team',{agents:m.agents.length?m.agents:['p0','p12','p13','p14']}));cmd(r,host,'start');assert.deepEqual(r.game.humanFactions,['FR','CN']);assert.equal(r.game.agents.length,16);
 });

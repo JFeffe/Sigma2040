@@ -1,9 +1,9 @@
-import {threatCountryClear,relocationCountries} from './threat-placement.js?v=247';
-import {cellName,namedCells,regularCells} from './data.js?v=247';
-import {campaignRules} from './campaign-rules.js?v=247';
-import {operationCountries} from './operation-map.js?v=247';
-import {refuge} from './placement.js?v=247';
-import {COUNTRY} from './data.js?v=247';
+import {threatCountryClear,relocationCountries} from './threat-placement.js?v=248';
+import {cellName,namedCells,regularCells} from './data.js?v=248';
+import {campaignRules} from './campaign-rules.js?v=248';
+import {operationCountries} from './operation-map.js?v=248';
+import {refuge} from './placement.js?v=248';
+import {COUNTRY} from './data.js?v=248';
 // Only resolved, observable events enter Fracture's knowledge. Never inspect agent orders.
 export function initFracture(s){s.fracture??={version:1,cells:Array.from({length:s.coopNetworkRules===1||s.cellVariantRules===1?5:3},()=>({pressure:0,resources:4,cooldown:0})),flights:[],moved:[],defenses:{}};return s.fracture;}
 export function observeFracture(s,cell,amount){if(regularCells(s).includes(cell)){const f=initFracture(s);f.cells[cell].pressure=Math.min(6,f.cells[cell].pressure+amount);}}
@@ -12,7 +12,7 @@ export const THREAT_NOTICE_TURNS=5;
 export const MIN_RELOCATION_LEAD=4;
 export const threatAnnounced=(s,p)=>!!p.announced||p.turn-s.turn<=THREAT_NOTICE_TURNS;
 export const plotStage=(s,p)=>p.turn-s.turn>3?'Préparation':p.turn-s.turn>1?'Logistique':'Attaque imminente';
-export function tickFracture(s,random,write){
+export function tickFracture(s,random,write,onFlight){
  const f=initFracture(s),say=(text,faction=null)=>write(s,text,'warning',faction);
  const knownMessage=(id,text)=>{for(const nation of Object.values(s.factions))if(nation.known[id])say(text,nation.id);};
  const postpone=(p,n,reason,origin=p.country)=>{const delta=Math.min(n,2-(p.fractureDelay||0),campaignRules(s).maxTurns-p.turn);if(delta>0&&threatCountryClear(s,p,p.country,p.turn+delta)){const oldTurn=p.turn;p.turn+=delta;if(s.gameMode==='cooperative')(s.enemyMoves??=[]).push({cell:p.cell,turn:s.turn,type:'delay'});p.fractureDelay=(p.fractureDelay||0)+delta;p.announced=true;(s.attackDelayReports??=[]).push({type:'postponement',plotId:p.id,cell:p.cell,origin,country:p.country,oldTurn,attackTurn:p.turn,turn:s.turn,kind:p.kind,reason});return delta;}return 0;};
@@ -24,7 +24,11 @@ export function tickFracture(s,random,write){
   if(s.gameMode==='cooperative'&&!t.arrested)(s.enemyFlights??=[]).push({id:t.id,turn:s.turn,status:'RÉUSSIE'});
   if(!t.arrested){const origin=t.country;t.country=flight.to;f.moved.push(t.id);
    for(const nation of Object.values(s.factions)){const k=nation.known[t.id];if(k){if(origin!==t.country)(s.flightReports??=[]).push({type:'flight',faction:nation.id,suspectId:t.id,origin,country:t.country,turn:s.turn});k.country=t.country;k.locationUntil=0;delete k.flightUntil;}}
-   knownMessage(t.id,`Fracture — ${t.name} a quitté ${COUNTRY[origin].city}. Une trace mène à ${COUNTRY[t.country].city} : position à confirmer. Preuves et dossier conservés.`);
+   onFlight?.(t);
+   for(const nation of Object.values(s.factions)){
+    const dossier=nation.known[t.id];
+    if(dossier&&dossier.locationUntil<s.turn)say(`Fracture — ${t.name} a quitté ${COUNTRY[origin].city}. Une trace mène à ${COUNTRY[t.country].city} : position à confirmer. Preuves et dossier conservés.`,nation.id);
+   }
   }else for(const nation of Object.values(s.factions))if(nation.known[t.id])delete nation.known[t.id].flightUntil;
  }
  f.flights=f.flights.filter(x=>x.turn>s.turn&&!s.suspects.find(t=>t.id===x.id).arrested);

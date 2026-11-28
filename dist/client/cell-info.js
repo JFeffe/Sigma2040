@@ -1,6 +1,6 @@
-import {CELL_RULES,cellKnown,activeCaptives} from './cell-variants.js?v=247';
-import {cellName,COUNTRY} from './data.js?v=247';
-import {esc,button,flag} from './ui.js?v=247';
+import {CELL_RULES,cellKnown,activeCaptives} from './cell-variants.js?v=248';
+import {cellName,COUNTRY} from './data.js?v=248';
+import {esc,button,flag} from './ui.js?v=248';
 export function cellInfoBadge(s,cell){
  const known=cellKnown(s,cell),name=known?cellName(cell):'Cellule inconnue';
  const rules=known&&s.cellVariantRules===1?CELL_RULES[cell]:null;

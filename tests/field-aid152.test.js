@@ -83,9 +83,10 @@ test('Plan B replaces Secourisme in existing saves and applies to the next rolle
  E.advance(s);
  assert.equal(a.planBExpires,s.turn+1);
  assert.match(TALENTS.planB[1],/\+7 points/);
+ a.country='DE';
  assert.ok(E.options(s,a.id,'protect').explanations.includes('Plan B +7'));
  assert.equal(E.options(s,a.id,'protect').planBonus,7);
- E.assign(s,a.id,'rest');
+ E.assign(s,a.id,'hide');
  E.advance(s);
  assert.equal(E.options(s,a.id,'protect').planBonus,7);
  const task=E.assign(s,a.id,'protect');
@@ -102,6 +103,7 @@ test('Plan B preserves queued +5 and +7 orders through saves and consumes their 
   E.assign(s,a.id,'counter').chance=0;
   E.advance(s);
   E.advance(s);
+  a.country='DE';
   const task=E.assign(s,a.id,'protect');
   assert.equal(task.planBonus,7);
   if(bonus===5){

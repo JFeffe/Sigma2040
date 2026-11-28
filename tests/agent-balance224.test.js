@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/client/engine.js';
 import {DISPLAY_ROSTER,TALENTS} from '../dist/client/data.js';
-import {recruitProfile,recruitDetails,recruitCard,setRecruitView} from '../dist/client/recruit-selection.js';
+import {recruitProfile,recruitDetails,recruitCard} from '../dist/client/recruit-selection.js';
 import {statlines} from '../dist/client/ui.js';
 import {newRoom,joinRoom,startRoom,restoreRoom,playerView} from '../dist/client/multiplayer-core.js';
 const profiles=[{id:'p25',old:[7,7,6],stats:[8,6,6],talents:['diplomatie','endurance','infiltration']},{id:'p23',old:[6,8,6],stats:[7,8,5],talents:['langues','informatique','tactique']}];
@@ -14,10 +14,9 @@ test('Approved profiles preserve all roster creation constraints',()=>{
  for(const a of DISPLAY_ROSTER){assert.equal(a.stats.reduce((s,n)=>s+n,0),20);assert.ok(a.stats.every(n=>n>=3&&n<=9));}
  for(const t of Object.keys(TALENTS).filter(t=>t!=='chef'))assert.equal(DISPLAY_ROSTER.filter(a=>a.talents.includes(t)).length,5);
 });
-test('Cards, portrait faces, dossiers and stat bars display updated values',()=>{
+test('Full-body cards, dossiers and stat bars display updated values',()=>{
  for(const p of profiles){const a=DISPLAY_ROSTER.find(a=>a.id===p.id);
- for(const html of [recruitProfile(a),recruitDetails(p.id),statlines(a)])assert.deepEqual([...html.matchAll(/<strong>(\d)<\/strong>/g)].map(m=>+m[1]),p.stats);
- setRecruitView('solo',p.id,true);const html=recruitCard(a,[]);for(const [i,n]of p.stats.entries())assert.match(html,new RegExp(`class="stat-${i}"[^>]*aria-label="[^"]+ : ${n}"`));
+ for(const html of [recruitProfile(a),recruitCard(a,[]),recruitDetails(p.id),statlines(a)])assert.deepEqual([...html.matchAll(/<strong>(\d)<\/strong>/g)].map(m=>+m[1]),p.stats);
  }
 });
 test('Old solo saves migrate idempotently without changing confirmed missions or resources',()=>{

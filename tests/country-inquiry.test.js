@@ -22,24 +22,25 @@ test('Threat buttons only expose announced active local attacks; protection uses
  E.assign(s,a.id,'protect',r.target);assert.equal(a.task.type,'protect');
  p.cancelled=true;assert.equal(threatInquiryModel(s,p.id),null);assert.ok(!countryThreatButtons(s,p.country).includes('data-id="'+p.id+'"'));
 });
-test('Compact controller switches actions, opens portraits, and assigns only protection from threats',async()=>{
+test('Portfolio switches stages, opens portraits, and assigns only protection from threats',async()=>{
  const s=fresh(),{t,a}=local(s);let html='',opened=null,assigned=null,readOnly='';
  const modal={open:false,className:'',classList:{contains:c=>modal.className===c},close(){this.open=false;},querySelector(q){return q==='.inquiry-body'?{scrollTop:0}:q==='.country-inquiry'?{remove(){html='';}}:null;},insertAdjacentHTML(_,value){html+=value;}};
  const previous=globalThis.document;globalThis.document={activeElement:null};
  try{
   initCountryInquiry({state:()=>s,modal,readOnlyReason:()=>readOnly,notify(){},showModal(h,c){html=h;modal.className=c;modal.open=true;},openAgent(id){assert.equal(modal.open,true);opened=id;},async assign(p){assigned=p;E.assign(s,p.id,p.type,p.target,p.useCredits);}});
-  openCountryInquiry(t.id);assert.match(html,/inquiry-step-rail/);assert.doesNotMatch(html,/id="inquiryAction"/);
+  openCountryInquiry(t.id);assert.match(html,/inquiry-step-rail portfolio-steps/);assert.doesNotMatch(html,/id="inquiryAction"/);
   await handleInquiryCommand('inquiry-step','intervention');
-  assert.match(html,/data-action="prepare"/);assert.match(html,/data-id="locate"/);assert.doesNotMatch(html,/Optionnel · une fois par pays/);
-  await handleInquiryCommand('inquiry-substep','locate');assert.match(html,/data-action="surveil"/);assert.match(html,/data-id="prepare"/);
-  await handleInquiryCommand('inquiry-step','proofs');assert.match(html,/data-action="collect"/);assert.doesNotMatch(html,/data-id="analyze"/);
+  assert.match(html,/data-action="surveil"/);assert.match(html,/data-id="prepare"/);assert.doesNotMatch(html,/Facultatif · permet une arrestation légale/);
+  const expiry=E.operationForecast(s,a.id,'surveil',t.id).locationUntil;
+  assert.match(html,new RegExp('portfolio-expiry[\\s\\S]*Valable jusqu’à la fin de T'+expiry));
+  await handleInquiryCommand('inquiry-step','proofs');assert.match(html,/data-id="collect"/);assert.doesNotMatch(html,/data-id="analyze"/);
   await handleInquiryCommand('inquiry-step','access');assert.match(html,/data-action="contacts"/);assert.match(html,/data-id="drone"/);assert.doesNotMatch(html,/data-id="intimidate"/);
   assert.match(html,/Informateur/);
   assert.match(html,/Collecte de preuves et intrusion numérique disponibles dans ce pays\./);
-  assert.match(html,/Optionnel · une fois par pays/);
-  await handleInquiryCommand('inquiry-substep','mandate');assert.match(html,/class="inquiry-single-action"[^>]*data-action="authorize"/);
-  assert.doesNotMatch(html,/data-cmd="inquiry-action"[^>]*data-id="authorize"/);
-  assert.doesNotMatch(html,/data-id="contacts"/);
+  assert.match(html,/Facultatif · permet une arrestation légale/);
+  await handleInquiryCommand('inquiry-action','authorize');assert.match(html,/class="inquiry-single-action"[^>]*data-action="authorize"/);
+  assert.match(html,/data-cmd="inquiry-action"[^>]*data-id="authorize" aria-pressed="true"/);
+  assert.match(html,/data-id="contacts" aria-pressed="false"/);
   await handleInquiryCommand('inquiry-action','analyze');assert.match(html,/data-id="validation" aria-pressed="true"/);assert.match(html,/Pièce de ce dossier/);
   await handleInquiryCommand('inquiry-step','access');
   await handleInquiryCommand('inquiry-open-agent',a.id);assert.equal(opened,a.id);
@@ -133,11 +134,13 @@ test('Dossier opened with a preferred agent still displays every candidate and s
  openCountryInquiry(t.id,false,b.id);
  assert.match(html,new RegExp('data-id="'+b.id+'" aria-pressed="true"'));
  assert.match(html,new RegExp('data-id="'+a.id+'" aria-pressed="false"'));
- assert.match(html,/Comparer les agents/);
+ assert.match(html,/Agents sur place/);
  assert.match(html,/Détails du dossier/);
  await handleInquiryCommand('inquiry-action',type);
  for(const agent of [a,b]){await handleInquiryCommand('inquiry-agent',agent.id);await handleInquiryCommand('inquiry-confirm');assert.equal(agent.task.type,type);assert.equal(agent.task.target,t.id);assert.equal(modal.open,true);}
- assert.match(html,/Missions affectées · 2/);
+ const step=type==='prepare'?'intervention':'arrest';
+ const tab=html.match(new RegExp('data-cmd="inquiry-step" data-id="'+step+'"[^>]*>[\\s\\S]*?<\\/button>'))?.[0];
+ assert.equal((tab.match(/class="portfolio-stage-order"/g)||[]).length,2);
  }finally{globalThis.document=previous;}
  }
 });

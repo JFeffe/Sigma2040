@@ -1,7 +1,7 @@
-import {esc} from '../dist/client/ui.js';
+import {agentReadingLabel,esc,talentDescription,talentTooltip} from '../dist/client/ui.js';
 import test from 'node:test';import assert from 'node:assert/strict';
 import * as E from '../dist/client/engine.js';
-import {ACTIONS,DISPLAY_ROSTER} from '../dist/client/data.js';
+import {ACTIONS,DISPLAY_ROSTER,PLAN_B_BONUS,TALENTS} from '../dist/client/data.js';
 import {recruitDetails,recruitCard} from '../dist/client/recruit-selection.js';
 import {missionCostsMarkup} from '../dist/client/operations-ui.js';
 const fresh=()=>{const s=E.createGame('FR',['p0','p12','p13','p14'],42);s.humanFactions=Object.keys(s.factions);s.plots=[];for(const c of s.fracture.cells)c.resources=0;return s;};
@@ -40,7 +40,21 @@ test('Interrupted tactical arrest retains the bonus; preparation failure does no
  const s=fresh(),{a,b,t,f}=caseReady(s);a.talents=['tactique','combat','endurance'];E.assign(s,a.id,'prepare',t.id);a.task.chance=0;E.advance(s);assert.ok(!f.known[t.id].tacticalArrestBonus);
  E.assign(s,a.id,'prepare',t.id);a.task.chance=100;E.advance(s);E.assign(s,b.id,'arrest',t.id);t.country='JP';E.advance(s);assert.equal(f.known[t.id].tacticalArrestBonus,true);
 });
-test('Every recruit has independent info buttons on both faces and a dossier with original biography and talents',()=>{
- for(const a of DISPLAY_ROSTER){const card=recruitCard(a,[]),html=recruitDetails(a.id);assert.equal((card.match(/data-cmd="recruit-details"/g)||[]).length,2);assert.ok(html.includes('recruit-dossier-art'));assert.ok(html.includes('recruit-dossier-lore'));assert.ok(html.includes(esc(a.bio)));assert.equal((html.match(/class="recruit-dossier-talent"/g)||[]).length,3);}
+test('Every full-body card has an independent dossier button with the original biography and talents',()=>{
+ for(const a of DISPLAY_ROSTER){const card=recruitCard(a,[]),html=recruitDetails(a.id);assert.equal((card.match(/data-cmd="recruit-details"/g)||[]).length,1);assert.ok(html.includes('recruit-dossier-art'));assert.ok(html.includes('recruit-dossier-lore'));assert.ok(html.includes(esc(a.bio)));assert.equal((html.match(/class="recruit-dossier-talent"/g)||[]).length,3);}
  assert.equal(recruitDetails('invalid'),'');
+});
+test('Talent help lists the enabled rolls and uses the game readings for reductions',()=>{
+ for(const id of Object.keys(TALENTS)){
+  const html=talentDescription(id);
+  const actions=Object.values(ACTIONS).filter(action=>!action.safe&&!action.disabled&&action.talents.includes(id));
+  assert.deepEqual([...html.matchAll(/<li>(.*?)<\/li>/g)].map(match=>match[1]),actions.map(action=>esc(action.name)),id);
+  if(actions.length)assert.match(html,new RegExp(id==='langues'?'\\+5 %':'\\+10 %'));
+  assert.ok(talentTooltip(id).includes(html));
+ }
+ assert.match(talentDescription('drones'),/class="talent-help-note"[^>]*>Peut lancer/);
+ assert.ok(talentDescription('infiltration').includes(agentReadingLabel('exposure','green')));
+ assert.ok(talentDescription('endurance').includes(agentReadingLabel('energy','green')));
+ assert.doesNotMatch(talentDescription('endurance'),/<ul>|arrondi|récupération/);
+ assert.ok(talentDescription('planB').includes(`+${PLAN_B_BONUS} %`));
 });

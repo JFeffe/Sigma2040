@@ -26,6 +26,9 @@ fs.writeFileSync(path.join(packagedApp, 'package.json'), JSON.stringify({
   name, productName, version, main, type: 'module',
 }, null, 2) + '\n');
 fs.cpSync(path.join(root, 'desktop'), path.join(packagedApp, 'desktop'), { recursive: true });
+const nativeDisplay = path.join('resources', 'app', 'display-window.cjs');
+fs.mkdirSync(path.dirname(path.join(packagedApp, nativeDisplay)), { recursive: true });
+fs.copyFileSync(path.join(root, nativeDisplay), path.join(packagedApp, nativeDisplay));
 fs.cpSync(path.join(root, 'dist', 'client'), path.join(packagedApp, 'dist', 'client'), { recursive: true });
 
 console.log(`Application: ${path.join(gameDirectory, `${productName}.exe`)}`);

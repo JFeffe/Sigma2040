@@ -1,18 +1,18 @@
-import {mapCountries} from './operation-map.js?v=247';
-import {rescueTargets} from './cell-variants.js?v=247';
-import {investigationSteps,investigationProgressMarkup} from './investigation-steps.js?v=247';
-import {COUNTRY,ACTIONS} from './data.js?v=247';
-import {icon,esc,countryOption} from './ui.js?v=247';
-import {translateText} from './localization.js?v=247';
-import {evidenceFor,knownTargets,hasSafehouse,options,requiresModule} from './engine.js?v=247';
-const fieldOnly=new Set(['contacts','authorize','hide','influence','blackmail','drone','rescue']);
-export function locationActions(a,s=null){const home=a.country===a.faction,local=s?knownTargets(s,a.faction).some(t=>!t.arrested&&t.country===a.country):true;return Object.entries(ACTIONS).filter(([id,d])=>!d.disabled&&(home?!d.field&&!fieldOnly.has(id):!d.home)&&(id!=='rescue'||!!s&&rescueTargets(s,a.faction).some(b=>b.country===a.country))&&(id!=='findSafehouse'||!!s||!a.safehouses?.includes(a.country))&&(!['collect','surveil','prepare','arrest','hack','intimidate'].includes(id)||local));}
+import {mapCountries} from './operation-map.js?v=248';
+import {rescueTargets} from './cell-variants.js?v=248';
+import {investigationSteps,investigationProgressMarkup} from './investigation-steps.js?v=248';
+import {COUNTRY,ACTIONS} from './data.js?v=248';
+import {icon,esc,countryOption} from './ui.js?v=248';
+import {translateText} from './localization.js?v=248';
+import {evidenceFor,knownTargets,hasSafehouse,options,requiresModule,liaisonCountry} from './engine.js?v=248';
+const fieldOnly=new Set(['contacts','hide','influence','blackmail','drone','rescue']);
+export function locationActions(a,s=null){const home=a.country===a.faction,local=s?knownTargets(s,a.faction).some(t=>!t.arrested&&t.country===a.country):true;return Object.entries(ACTIONS).filter(([id,d])=>!d.disabled&&(home?!d.field&&!fieldOnly.has(id)&&(id!=='authorize'||!!s&&liaisonCountry(s,a.faction)):!d.home)&&(id!=='rescue'||!!s&&rescueTargets(s,a.faction).some(b=>b.country===a.country))&&(id!=='findSafehouse'||!!s||!a.safehouses?.includes(a.country))&&(!['collect','surveil','prepare','arrest','hack','intimidate'].includes(id)||local));}
 export const CONTEXT_ACTIONS=new Set(['collect','surveil','prepare','arrest','hack','intimidate','protect']);
 export const agentMenuActions=(a,s)=>locationActions(a,s).filter(([id])=>!CONTEXT_ACTIONS.has(id));
 export function countryOptions(selected,exclude=null,secondaryOnly=false,home=null,s=null){
  const countries=mapCountries(s).filter(c=>c.id!==exclude&&(!home||!c.power||c.id===home));
  const options=power=>countries.filter(c=>!!c.power===power)
-  .map(c=>countryOption(c.id,c.name,{selected:c.id===selected})).join('');
+  .map(c=>countryOption(c.id,`${c.name} · ${c.city}`,{selected:c.id===selected})).join('');
  if(secondaryOnly)return options(false);
  return [[true,'Superpuissances'],[false,'Autres pays']].map(([power,label])=>{
   const group=options(power);
@@ -56,11 +56,11 @@ export function actionResourceBadges(type,agent){
  const research={contacts:1,hack:1,counter:2}[type]||0;
  let module='';
  if(requiresModule(type,agent)){
-  module=`<span class="module-requirement" title="Une place réservée pendant la mission, libérée à la fin ou à l’annulation">${icon('module')} Module · 1 place${type==='drone'&&!agent?' (0 avec Drones)':''}</span>`;
+  module=`<span class="module-requirement" title="Un satellite réservé pendant la mission, libéré à la fin ou à l’annulation">${icon('module')} Module · 1 place${type==='drone'&&!agent?' (0 avec Drones)':''}</span>`;
  }else if(type==='drone'){
   module=`<span class="module-requirement">${icon('module')} Aucun module requis · Drones</span>`;
  }
- return `${research?`<span class="research-requirement">${icon('research')} Recherche +${research}</span>`:''}${module}`;
+ return `${research?`<span class="research-requirement" data-research-label>${icon('research')} Recherche +${research}</span>`:''}${module}`;
 }
 export function actionResources(type,agent){const badges=actionResourceBadges(type,agent);return badges?`<div class="action-resources" aria-label="Recherche et Module">${badges}</div>`:'';}
 export function actionEffects(type){return ACTION_EFFECTS[type]?`<div class="action-effects" aria-label="Effets clés">${ACTION_EFFECTS[type].map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';}

@@ -1,5 +1,33 @@
 # Shadow Mandate 2040
 
+## Build 248 — Orbital operations and campaign updates
+
+**[Play Shadow Mandate 2040 in English](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/2958b42e39359128578bc23868cecaf7f71e0b06...build-248)
+
+Explore the new orbital globe and regional campaigns, run investigations from the redesigned case files, and coordinate satellite and headquarters support. This release brings the latest Windows gameplay and interface changes to the browser, including recruitment filters, refreshed debriefings and updated audio.
+
+### Screenshots
+
+| Main menu | Game modes |
+| --- | --- |
+| [![Shadow Mandate main menu in English](docs/screenshots/build-248/01-main-menu.jpg)](docs/screenshots/build-248/01-main-menu.jpg) | [![Campaign, multiplayer and training choices](docs/screenshots/build-248/02-game-modes.jpg)](docs/screenshots/build-248/02-game-modes.jpg) |
+
+| Recruitment | Orbital globe |
+| --- | --- |
+| [![Agent roster, talent filters and campaign briefing](docs/screenshots/build-248/03-recruitment.jpg)](docs/screenshots/build-248/03-recruitment.jpg) | [![Orbital command map with satellites and active agents](docs/screenshots/build-248/04-orbital-globe.jpg)](docs/screenshots/build-248/04-orbital-globe.jpg) |
+
+| Agent dossiers | Investigation |
+| --- | --- |
+| [![Agent dossier with portrait, attributes and assignments](docs/screenshots/build-248/05-agents.jpg)](docs/screenshots/build-248/05-agents.jpg) | [![Investigation case file with stages and an order preview](docs/screenshots/build-248/06-investigation.jpg)](docs/screenshots/build-248/06-investigation.jpg) |
+
+| Operation support | Threats |
+| --- | --- |
+| [![Satellite and headquarters support options](docs/screenshots/build-248/07-support.jpg)](docs/screenshots/build-248/07-support.jpg) | [![Threat board with countdowns and target countries](docs/screenshots/build-248/08-threats.jpg)](docs/screenshots/build-248/08-threats.jpg) |
+
+| Diplomacy | Mission debrief |
+| --- | --- |
+| [![Diplomacy screen with prestige and cooperation levels](docs/screenshots/build-248/09-diplomacy.jpg)](docs/screenshots/build-248/09-diplomacy.jpg) | [![Mission result in the end-of-turn debrief](docs/screenshots/build-248/10-mission-debrief.jpg)](docs/screenshots/build-248/10-mission-debrief.jpg) |
+
 ## Build 247 — Informateur
 
 **[Jouer à Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/)** · [Mise à jour sur GitHub](https://github.com/JFeffe/Sigma2040/compare/de766f9f355118d06980db5a940bd15d3dac8f74...build-247)

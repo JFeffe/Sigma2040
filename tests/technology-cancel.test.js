@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/client/engine.js';
-import {technologyPanel,selectTechnology} from '../dist/client/technology-ui.js';
+import {technologyPanel,selectSupportSlot} from '../dist/client/technology-ui.js';
 const fresh=()=>{const s=E.createGame('FR',['p0','p12','p13','p14'],42);s.humanFactions=Object.keys(s.factions);s.factions.FR.budget=20;return s;};
 const tick=s=>{s.event=null;E.advance(s);};
 function evidence(s){s.factions.FR.evidence.push({id:'s0-e0',verified:false,contested:false});s.agents[0].stats[0]=5;}
@@ -28,7 +28,17 @@ test('Legacy supports get durable ids and cancelled legacy sentries leave no gho
  const s=fresh(),f=s.factions.FR;delete f.defenseBase;delete f.techSerial;f.tech=[{type:'guard',country:'TR',until:5},{type:'ai',country:'FR',until:6}];f.defense.TR=5;const saved=E.validateSave(structuredClone(s));assert.ok(saved.factions.FR.tech.every(t=>t.id));E.cancelTech(saved,saved.factions.FR.tech[0].id);assert.equal(saved.factions.FR.defense.TR,undefined);E.validateSave(structuredClone(saved));
 });
 test('Console offers direct AI activation and retains cancellation of legacy sentries',()=>{
- const s=fresh();let html=technologyPanel(s,'TR');assert.match(html,/data-tech-drop/);assert.match(html,/Activer · 2 crédits/);assert.match(html,/<details class="campaign-disclosure module-details"><summary>Effets du module/);const t=E.activateTech(s,'guard','TR');html=technologyPanel(s,'TR');assert.match(html,new RegExp('data-id="'+t.id+'"'));assert.match(html,/cancel-tech/);selectTechnology('guard');html=technologyPanel(s,'TR');assert.doesNotMatch(html,/guardCountry/);selectTechnology('drone');html=technologyPanel(s,'TR');assert.doesNotMatch(html,/consoleDroneAgent|console-config/);
+ const s=fresh();let html=technologyPanel(s);assert.match(html,/data-tech-drop/);assert.match(html,/Activer IA d’analyse · 2 crédits · Poste du QG/);
+ assert.match(html,/<template><div class="support-tooltip">\s*<h3>IA d’analyse<\/h3>[\s\S]*?\+10 aux nouvelles vérifications · plafond 90 %/);
+ assert.doesNotMatch(html,/title="Pendant 3 tours, \+10 points aux nouvelles vérifications affectées au QG/);
+ assert.doesNotMatch(html,/>Activer<\/button>/);
+ assert.match(html,/<h4><button[^>]+class="support-activate-title"[^>]+data-cmd="tech" data-id="ai"/);
+ selectSupportSlot(s,1);html=technologyPanel(s);
+ assert.match(html,/data-cmd="support-slot" data-id="1" aria-pressed="true"/);
+ assert.match(html,/data-cmd="tech" data-id="relay" data-slot="1"/);
+ const t=E.activateTech(s,'guard','TR',1);html=technologyPanel(s);
+ assert.match(html,new RegExp('data-id="'+t.id+'"'));
+ assert.match(html,/cancel-tech/);
 });
 test('Cancelling digital support removes its bonus without cancelling independent missions and refunds its cost',()=>{
  const s=fresh(),a=s.agents[0],f=s.factions.FR;a.country='TR';a.stats=[5,5,5];a.talents=[];const base=E.options(s,a.id,'contacts').chance;f.cyberSupport.TR={from:1,until:3};E.assign(s,a.id,'contacts');assert.equal(a.task.chance,base+10);const budget=f.budget;E.cancelCyberSupport(s,'TR');assert.ok(a.task);assert.equal(a.task.chance,base);assert.equal(f.budget,budget+2);assert.equal(f.cyberSupport.TR,undefined);assert.throws(()=>E.cancelCyberSupport(s,'TR'));
@@ -43,8 +53,8 @@ test('Refunds preserve paid technology prices including event audits and old sav
  }
  const s=fresh(),t=E.activateTech(s,'ai');assert.equal(s.factions.FR.budget,18);E.cancelTech(s,t.id);assert.equal(s.factions.FR.budget,20);
 });
-test('Reserves above the income cap survive cancellation, next turn and reload',()=>{
- const s=fresh(),a=s.agents[0];a.country='TR';E.assign(s,a.id,'drone',null,true);s.factions.FR.budget=30;E.cancel(s,a.id);assert.equal(s.factions.FR.budget,36);tick(s);assert.equal(s.factions.FR.budget,36);assert.equal(E.validateSave(structuredClone(s)).factions.FR.budget,36);
+test('Credits from cancellation and turn income accumulate in large reserves and survive reload',()=>{
+ const s=fresh(),a=s.agents[0];a.country='TR';E.assign(s,a.id,'drone',null,true);s.factions.FR.budget=30;E.cancel(s,a.id);assert.equal(s.factions.FR.budget,36);tick(s);assert.equal(s.factions.FR.budget,38);assert.equal(E.validateSave(structuredClone(s)).factions.FR.budget,38);
 });
 test('Digital support stores and refunds the total paid for its active extensions exactly once',()=>{
  const s=fresh(),a=s.agents[0];for(let i=0;i<2;i++){E.assign(s,a.id,'cyberSupport','TR');a.task.chance=100;tick(s);}const f=s.factions.FR;assert.equal(f.cyberSupport.TR.cost,0);const before=f.budget;E.cancelCyberSupport(s,'TR');assert.equal(f.budget,before);assert.throws(()=>E.cancelCyberSupport(s,'TR'));assert.equal(f.budget,before);

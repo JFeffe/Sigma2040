@@ -1,3 +1,5 @@
+import {ADDITIONAL_COUNTRIES,operationRegion} from './operation-regions.js?v=248';
+
 export const COUNTRIES = [
  {id:'FR',iso:'FRA',name:'France',city:'Paris',pos:[2.35,48.86],power:true,perk:'Diplomatie',talent:'diplomatie',desc:'Des contacts solides. +10 aux demandes officielles.',coop:75},
  {id:'US',iso:'USA',name:'États-Unis',city:'Washington',pos:[-77,39],power:true,perk:'Logistique',talent:'drones',desc:'Supériorité aérienne. +10 aux opérations avec drone.',coop:65},
@@ -15,6 +17,10 @@ export const COUNTRIES = [
  {id:'AU',iso:'AUS',name:'Australie',city:'Sydney',pos:[151.21,-33.87],coop:65,sector:'Surveillance maritime',expansion:true,art:'sydney.webp'}
 ];
 export const COUNTRY=Object.fromEntries(COUNTRIES.map(c=>[c.id,c]));
+for(const country of ADDITIONAL_COUNTRIES){
+ const region=operationRegion(country.id),reference=COUNTRY[region.id];
+ COUNTRY[country.id]={...country,expansion:true,coop:reference?.coop??65,sector:region.sector??reference.sector};
+}
 export const PLAN_B_BONUS=7;
 export const TALENTS={
  chef:['Chef',''],
@@ -73,6 +79,20 @@ export const ROSTER=cast.map((c,i)=>({id:'p'+i,name:c[0],role:c[1],stats:c[2],ta
 // Presentation order is independent of stable roster IDs and NPC templates.
 export const DISPLAY_ROSTER=['p0','p12','p13','p14','p15','p16','p17','p18','p19','p20','p21','p22','p23','p24','p25','p26','p27','p29','p30','p28'].map(id=>ROSTER.find(a=>a.id===id));
 export const DEFAULT_TEAM_IDS=Object.freeze(DISPLAY_ROSTER.slice(0,4).map(a=>a.id));
+const regionalIdentities={
+ p18:{nationalities:['DE','PT'],bio:'Allemand et portugais, il a débuté dans les ports du Portugal avant de travailler sous couverture dans le courtage international. Il ouvre les portes avec un sourire. Difficile de savoir quand il abandonne son personnage.'},
+ p27:{nationalities:['AU'],bio:'Ancien technicien des réseaux urbains de Sydney, il répare vite et ressort avec les autres. Habile et calme, il improvise parfois avant de mesurer toutes les conséquences.'},
+ p28:{nationalities:['RU','FI'],bio:'Russe et finlandais, il a inspecté des sites industriels dans les pays nordiques avant de devenir repéreur. Curieux et sociable, il suit les traces depuis le terrain comme depuis les airs.'},
+ p30:{nationalities:['IN','EG'],bio:'Indienne et égyptienne, elle a préparé des évacuations au Moyen-Orient. Elle prévoit les itinéraires, les réserves et les solutions de repli. Patiente et directe, elle prépare son équipe à tenir jusqu’au retour.'}
+};
+export function regionalAgentProfile(agent,regionRules){
+ if(regionRules!==1)return agent;
+ return {...agent,...regionalIdentities[agent.templateId||agent.id],regionRules:1};
+}
+export function agentOriginIds(agent){
+ const id=agent.templateId||agent.id;
+ return (agent.regionRules===1?regionalIdentities[id]?.nationalities:undefined)??ROSTER.find(a=>a.id===id)?.nationalities??[];
+}
 export const ACTIONS={
  travel:{name:'Voyager sous passeport',icon:'plane',stat:2,duration:1,cost:0,fatigue:6,talents:[],safe:true,desc:'Départ sans arme. +10 points d’exposition de base à l’arrivée, signalée dans les renseignements du pays et en Diplomatie (nom, pays, tour), sans portrait sur le globe ; la mission reste secrète. Au retour au QG, votre arme de service est récupérée.'},
  sneak:{name:'Passage clandestin',icon:'ghost',stat:2,duration:2,cost:0,fatigue:12,talents:['infiltration'],desc:'Permet de conserver votre arme. Remet votre exposition à 0 en cas de réussite ; +10 en cas d’échec. Durée de base identique au voyage sous passeport. Un échec fait rater le voyage : 50 % sans nouvelle blessure ni capture, 35 % blessure, 15 % capture à destination. Aucun décès.'},
@@ -89,7 +109,7 @@ export const ACTIONS={
  fieldRest:{name:'Se reposer dans la planque',icon:'moon',stat:2,duration:1,cost:0,fatigue:0,safe:true,field:true,talents:[],desc:'Nécessite une planque de votre équipe dans ce pays. Récupère 30 d’énergie et réduit l’exposition de 15.'},
  rest:{name:'Se reposer au QG',icon:'moon',stat:2,duration:1,cost:0,fatigue:0,safe:true,home:true,talents:[],desc:'Récupère 50 d’énergie et réduit l’exposition de 20.'},
  heal:{name:'Recevoir des soins',icon:'plus',stat:2,duration:2,cost:0,fatigue:0,safe:true,home:true,talents:[],desc:'Soigne une blessure et rend 40 d’énergie.'},
- protect:{tech:true,name:'Protéger une infrastructure',icon:'shield',stat:1,duration:2,cost:0,fatigue:8,talents:['surveillance'],desc:"Assure la protection du pays où se trouve l’agent, y compris au QG. Deux tours de préparation sans protection. En cas de réussite : protège pendant quatre tours, celui de la résolution et les trois suivants. En cas d’échec : aucune protection ajoutée. Ne découvre pas de dossier et ne détecte pas d’agent étranger. Utilise Habileté et Surveillance ; réserve un module pendant les deux tours de mission, puis le libère. Une attaque réellement déjouée grâce à cette protection améliore la coopération d’un niveau, une fois par attaque."},
+ protect:{field:true,tech:true,name:'Protéger une infrastructure',icon:'shield',stat:1,duration:2,cost:0,fatigue:8,talents:['surveillance'],desc:"Assure la protection du pays d’opération où se trouve l’agent. Deux tours de préparation sans protection. En cas de réussite : protège pendant quatre tours, celui de la résolution et les trois suivants. En cas d’échec : aucune protection ajoutée. Ne découvre pas de dossier et ne détecte pas d’agent étranger. Utilise Habileté et Surveillance. Réserve un satellite pendant la préparation. Une attaque réellement déjouée grâce à cette protection améliore la coopération d’un niveau, une fois par attaque."},
  counter:{name:'Contre-espionnage',icon:'radar',stat:0,duration:1,cost:0,fatigue:8,home:true,talents:['surveillance'],desc:"Au QG : après réussite, balayage mondial des agents adverses à 20+ exposition. Dernière position connue pendant 2 tours, résolution incluse ; aucun suivi ni mission révélée. Recherche : +2 points, tous les gains se cumulent ; dossier découvert à 3 points, surplus conservé. Ne protège pas le QG. Analyse + Surveillance ; aucun module requis."},
  equip:{field:true,name:'Trouver une arme',icon:'case',stat:2,duration:1,cost:0,fatigue:8,talents:['contacts', 'langues'],desc:'Équipe une arme : +10 points aux actions de sang-froid avec jet, sauf Trouver une arme ; exposition +10 à l’acquisition. Indisponible si déjà armé. En cas d’échec : 75 % sans nouvelle blessure ni capture, 17,5 % blessure, 7,5 % capture. Aucun décès.'},
  influence:{name:'Chantage diplomatique',icon:'seal',stat:0,duration:1,cost:0,fatigue:8,talents:['diplomatie','langues'],desc:'Analyse et Diplomatie. Ouvre l’accès local aux preuves et intrusions ; coopération des autorités +1 niveau, au maximum une montée par pays et par tour pour votre équipe. Au niveau maximal, disponible uniquement si l’accès est fermé.'},
@@ -99,7 +119,15 @@ export const ACTIONS={
  cyberSupport:{name:'Hack d’un pays',icon:'terminal',stat:1,duration:1,cost:0,fatigue:10,talents:['informatique'],home:true,desc:'Depuis le QG : +10 aux jets de votre équipe dans le pays visé pendant les trois tours suivant la réussite. Dans les nouvelles campagnes coop, le bonus profite aussi à l’équipe alliée. Chaque nouvelle réussite prolonge votre propre source de hack de 3 tours ; les durées des deux équipes ne s’additionnent pas. Le bonus reste à +10 ; aucune preuve obtenue.'},
  rescue:{name:'Extraire un agent',icon:'plane',stat:2,duration:2,cost:0,fatigue:12,talents:['tactique', 'combat'],desc:'Dans le pays de détention, libère un coéquipier ou un agent de liaison extérieur. Pour ce dernier : −10 crise, +2 prestige et fin de la hausse de crise liée à sa captivité, sans recrutement. Opération risquée. En cas d’échec : 50 % sans nouvelle blessure ni capture, 40 % blessure, 10 % capture. Aucun décès.'}
 };
-// Current talent help follows the engine's enabled action/talent mappings.
+const rolledActions=Object.values(ACTIONS).filter(action=>!action.disabled&&!action.safe);
+export const WEAPON_BONUS=10;
+export const WEAPON_ACTIONS=Object.keys(ACTIONS).filter(id=>{
+ const action=ACTIONS[id];
+ return action.stat===2&&!action.safe&&!action.disabled&&id!=='equip';
+});
+export const TALENT_ACTIONS=Object.fromEntries(Object.keys(TALENTS).map(id=>[id,rolledActions.filter(action=>action.talents.includes(id))]));
+
+// The encyclopedia includes the full rules for passive effects.
 const talentPassives={
  tactique:'Après une préparation réussie, accorde +5 points à la prochaine tentative d’arrestation de son équipe sur cette cible. Réservé lors de la confirmation de l’ordre, consommé au jet, même en cas d’échec. Annulation ou interruption avant le jet : bonus conservé. Non cumulable.',
  chef:'Accorde +5 points de réussite aux autres agents de son équipe dans le même pays, dans la limite de 90 %. Le chef doit être vivant, libre et hors transit. Bonus fixé à la confirmation de l’ordre, sans effet sur ses propres actions ni les actions automatiques.',
@@ -109,7 +137,7 @@ const talentPassives={
  endurance:'Réduit de 25 % toutes les dépenses d’énergie des missions, chaque tour, quel que soit le résultat. Dépense finale arrondie au supérieur. Ne modifie pas la récupération d’énergie.'
 };
 for(const [id,talent] of Object.entries(TALENTS)){
- const actions=Object.values(ACTIONS).filter(a=>!a.disabled&&!a.safe&&a.talents.includes(id));
+ const actions=TALENT_ACTIONS[id];
  const bonus=id==='langues'?
   `À l’étranger, +5 points de réussite pour ${actions.map(a=>a.name).join(', ')}. Ce bonus se cumule avec celui des autres talents.`:
   actions.length?`+10 points de réussite pour : ${actions.map(a=>a.name).join(' ; ')}.`:'';
@@ -127,10 +155,15 @@ export const regularCells=s=>[...new Set(s.suspects.filter(t=>t.cell!==3).map(t=
 export const architectEvidenceThreshold=s=>s?.gameMode==='cooperative'?4:3;
 export const CELLS=['Cellule JANUS','Cellule PRISME','Cellule CENDRE'];
 export const EVIDENCE_NAMES=['Flux financiers','Journal d’accès','Déposition recoupée'];
+export const isHeadquartersSupport=type=>['ai','logistics','medical','liaison'].includes(type);
 export const TECH={
 ai:{name:'IA d’analyse',cost:2,duration:3,icon:'terminal',art:'analyze',effect:'+10 aux nouvelles vérifications · plafond 90 %',desc:'Pendant 3 tours, +10 points aux nouvelles vérifications affectées au QG. Aucun agent dédié ; les preuves doivent être traitées par vos agents. Recherche +1 à la première fin de tour, cumulable avec tous les autres gains de Recherche. Le bonus aux vérifications ne se cumule pas.'},
 relay:{name:'Relais satellite',cost:2,duration:2,icon:'world',art:'surveil',effect:'Positions prolongées de +2 tours',desc:'Module actif 2 tours, tour d’activation inclus. Localiser prend toujours 1 tour. Validité de la position après résolution : Hostile/Réticente 2 tours, Neutre/Favorable 3, Soutien total 4 ; avec relais : 4/4/5/5/6 tours. Drone : 4 → 6 tours ; intimidation : 1 → 3 tours. Toutes les positions encore valides gagnent immédiatement 2 tours ; les nouvelles localisations obtenues pendant le relais gagnent aussi 2 tours, quelle que soit leur source. Les prolongations restent après expiration naturelle, mais sont retirées à l’annulation. Une fuite invalide toujours la position. Annulation le tour d’activation : coût remboursé.'},
 logistics:{name:'Logistique prioritaire',cost:3,duration:2,icon:'plane',art:'travel',effect:'Nouveaux voyages sous passeport : −1 tour',desc:'Pendant 2 tours, tous les nouveaux voyages sous passeport de votre équipe durent un tour de moins, minimum 1. Aucun effet sur les voyages commencés ou clandestins. Annuler le module annule les voyages accélérés encore planifiés. Annulation le tour d’activation : coût remboursé.'},
+filature:{name:'Filature orbitale',cost:2,duration:1,icon:'world',art:'surveil',target:'suspect',effect:'Fuite suivie · position valide 2 tours',desc:'Réserve un satellite jusqu’au départ annoncé d’un suspect déjà localisé. Si le suspect fuit, sa position est confirmée dans le nouveau pays pendant les deux tours suivants.'},
+balayage:{name:'Balayage orbital',cost:3,duration:1,icon:'world',art:'surveil',target:'country',effect:'Signale la présence d’une cellule dans un pays',desc:'Choisissez un pays secondaire. À la fin du tour, le satellite indique si un membre actif d’une cellule de Fracture y est présent. Le rapport livre uniquement ce constat.'},
+medical:{name:'Cellule médicale',cost:3,duration:1,icon:'plus',art:'heal',effect:'Soins au QG · de 2 à 1 tour',desc:'Au tour de l’activation, le prochain ordre Recevoir des soins au QG dure un tour. Un seul agent bénéficie du module.'},
+liaison:{name:'Liaison diplomatique',cost:3,duration:1,icon:'seal',art:'authorize',target:'country',effect:'Mandat à distance depuis le QG',desc:'Choisissez un pays secondaire. Ce tour, un agent au QG peut tenter d’obtenir un mandat pour ce pays. La coopération des autorités locales s’applique au jet habituel.'},
 guard:{name:'Sentinelle autonome',cost:5,duration:5,icon:'shield',art:'protect',desc:'Ancien appui : protège un pays pendant 5 tours.'}
 };
 

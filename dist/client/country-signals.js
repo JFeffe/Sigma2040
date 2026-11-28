@@ -1,8 +1,12 @@
-import {COUNTRY} from './data.js?v=247';
-import {cyberStatus,hasSafehouse} from './engine.js?v=247';
-import {COOPERATION,cooperationTable} from './cooperation.js?v=247';
-import {cityArt} from './visuals.js?v=247';
-import {esc,flag,icon} from './ui.js?v=247';
+import {COUNTRY} from './data.js?v=248';
+import {cyberStatus,hasSafehouse} from './engine.js?v=248';
+import {COOPERATION,cooperationTable} from './cooperation.js?v=248';
+import {cityArt} from './visuals.js?v=248';
+import {esc,flag,icon,levelBars} from './ui.js?v=248';
+export function cooperationBadge(level){
+ const relation=COOPERATION[level];
+ return relation?`<strong class="diplomacy-level" data-level="${level}">${levelBars(level)}<span>${relation.name}</span></strong>`:'—';
+}
 function countrySignalValues(s,id){
  const f=s.factions[s.player],protection=Math.max(0,...Object.values(s.factions).map(x=>x.defense[id]||0));
  const hack=cyberStatus(s,s.player,id);
@@ -42,6 +46,9 @@ export function countryArtHeader(s,id,{compact=false}={}){
  const level=s.factions[s.player].cooperation[id],current=COOPERATION[level];
  const cooperation=!power&&current?`<span class="compact-country-signal country-cooperation" tabindex="0" data-rich-tooltip aria-label="Coopération : ${current.name}">${icon('seal')} ${current.name}<template><div class="cooperation-tooltip"><strong>Coopération des autorités · ${current.name}</strong>${cooperationTable(level)}<p>Bonus et malus en points de réussite. La durée de position correspond à l’action Localiser une cible, après sa résolution.</p></div></template></span>`:'';
  const badges=signals?`<div class="compact-country-signals">${signals}${cooperation}</div>`:'';
+ if(compact&&!power)return `<div class="country-art-header is-secondary">
+  <span class="country-action-emblem">${flag(id)}</span><div class="country-action-place">
+  <h2><span>${esc(name)}</span> <small>${esc(city)}</small></h2>${badges}</div></div>`;
  const place=compact?`<div class="country-action-place"><h2>${flag(id)} ${esc(name)} <small>${esc(city)}</small></h2>${badges}</div>`:badges;
  return `<div class="country-art-header ${power?'is-power':'is-secondary'}">${cityArt(id,power?'power-sidebar-art':'country-compact-art')}${place}</div>`;
 }

@@ -55,7 +55,7 @@ test('Attack postponement produces an illustrated public announcement with the o
  assert.match(html,/<img src="\.\/assets\/missions\/attack-postponed\.webp"/);
  assert.ok(existsSync(new URL('../dist/client/assets/missions/attack-postponed.webp',import.meta.url)));
  assert.doesNotMatch(html,/Image à venir/);
- assert.match(html,/Attaque reportée/);assert.match(html,/Fin du tour 5/);assert.match(html,/Fin du tour 7/);assert.match(html,/data-cmd="reveal-next"/);assert.match(html,/data-cmd="reveal-skip"/);
+ assert.match(html,/Attaque reportée/);assert.match(html,/Fin du tour 5/);assert.match(html,/Fin du tour 7/);assert.match(html,/data-cmd="reveal-next"/);assert.doesNotMatch(html,/data-cmd="reveal-skip"/);
  const loaded=E.validateSave(structuredClone(s));assert.deepEqual(loaded.attackDelayReports,s.attackDelayReports);
  for(const country of ['FR','US'])assert.deepEqual(playerView({game:loaded,offers:[]},country).attackDelayReports,[report]);
  E.advance(s);assert.deepEqual(s.attackDelayReports,[]);assert.equal(p.turn,7);
@@ -112,12 +112,20 @@ test('Multiplayer interruptions reach both private reports without disclosing an
 
 test('Government UI and multiplayer use the new diplomatic costs and exactly twelve medical energy',()=>{
  const s=fresh(),player=s.factions.FR;player.confidence=100;
+ const [local,abroad]=E.team(s);
+ Object.assign(local,{country:'DE',exposure:61});
+ Object.assign(abroad,{country:'CA',exposure:85});
  for(const c of COUNTRIES.filter(c=>!c.power))player.cooperation[c.id]=4;
  for(const [level,relation,cost] of [[0,'Hostile → Réticente',15],[3,'Favorable → Soutien total',5]]){
   player.cooperation.DE=level;
   const html=nationalPanel(s),diplomacy=html.split('class="government-card government-diplomacy"')[1].split('</article>')[0];
-  assert.match(html,/<strong>\+12<\/strong>/);assert.doesNotMatch(html,/\+20|jusqu’à 20 énergie/);
-  assert.ok(diplomacy.includes(relation));
+  assert.match(html,/class="reading-green">\+12<\/b>/);assert.doesNotMatch(html,/\+20|jusqu’à 20 énergie/);
+  const outcome=diplomacy.split('data-diplomacy-outcome')[1];
+  assert.ok(outcome.replace(/<[^>]*>/g,'').includes(relation));
+  assert.equal((outcome.match(/class="diplomacy-level"/g)||[]).length,2);
+  assert.ok(outcome.includes(local.name));
+  assert.doesNotMatch(outcome,new RegExp(abroad.name));
+  assert.match(outcome,/class="agent-reading-value reading-orange">61<\/strong>/);
   assert.ok(diplomacy.includes(`<b data-government-cost>${cost}</b>`));
  }
  const r=room(),m=r.members[1],f=r.game.factions[m.country],a=E.team(r.game,m.country)[0];a.fatigue=60;f.confidence=100;send(r,m,'government-favor',{type:'medical'});assert.equal(r.game.agents.find(x=>x.id===a.id).fatigue,48);assert.equal(r.game.factions[m.country].medicalUses,1);

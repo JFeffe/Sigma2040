@@ -55,13 +55,14 @@ test('Languages adds exactly five points on seven foreign actions and stacks wit
 
 test('Drone specialists can launch at full capacity and use zero slots in the engine and pop-ups', () => {
  const s = fresh(), t = E.knownTargets(s)[0], [protection, ordinary, specialist] = E.team(s);
- ordinary.country = specialist.country = t.country;
+ protection.country = ordinary.country = specialist.country = t.country;
  ordinary.talents = [];
  specialist.talents = ['drones'];
  specialist.stats = [...ordinary.stats];
  E.assign(s, protection.id, 'protect');
  E.assign(s, ordinary.id, 'drone', t.id);
- assert.equal(E.getTechSlots(s, s.player), 2);
+ E.activateTech(s,'ai');
+ assert.equal(E.getTechSlots(s, s.player), 3);
 
  const regular = E.options(s, ordinary.id, 'drone', t.id);
  const expert = E.options(s, specialist.id, 'drone', t.id);
@@ -75,16 +76,16 @@ test('Drone specialists can launch at full capacity and use zero slots in the en
  assert.match(wikiPanel('support'), /Avec Drones : 0 place/);
 
  E.assign(s, specialist.id, 'drone', t.id);
- assert.equal(E.getTechSlots(s, s.player), 2);
+ assert.equal(E.getTechSlots(s, s.player), 3);
  const occupied = technologyPanel(s, s.player);
- assert.equal((occupied.match(/console-slot occupied/g) || []).length, 2);
+ assert.equal((occupied.match(/console-slot occupied/g) || []).length, 3);
  assert.doesNotMatch(occupied, new RegExp(specialist.name));
  E.cancel(s, specialist.id);
- assert.equal(E.getTechSlots(s, s.player), 2);
+ assert.equal(E.getTechSlots(s, s.player), 3);
 
  E.cancel(s, ordinary.id);
- E.activateTech(s, 'ai');
- assert.throws(() => E.assign(s, ordinary.id, 'drone', t.id), /modules d’opération sont occupés/i);
+ E.activateTech(s, 'balayage', t.country);
+ assert.throws(() => E.assign(s, ordinary.id, 'drone', t.id), /satellites sont occupés/i);
  E.assign(s, specialist.id, 'drone', t.id);
  specialist.task.chance = 100;
  s.humanFactions = Object.keys(s.factions);

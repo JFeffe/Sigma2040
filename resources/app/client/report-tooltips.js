@@ -1,7 +1,7 @@
-import {setLocalizedHTML,translateText} from './localization.js?v=247';
+import {localizeContent,setLocalizedHTML,translateText} from './localization.js?v=248';
 
 const tooltipId='report-rich-tooltip';
-const tooltipTrigger='[data-rich-tooltip],[data-info-tooltip]';
+const tooltipTrigger='[data-rich-tooltip],[data-info-tooltip],[data-country-tooltip]';
 const sourceSelector='[title],svg title,[data-rich-tooltip]';
 const focusControl='a[href],button,input,select,textarea,summary,[tabindex],[role="button"]';
 const margin=12;
@@ -68,13 +68,19 @@ function place(mark,pointer){
   : bounds;
  const {width,height}=tip.getBoundingClientRect();
  const maxX=innerWidth-width-margin,maxY=innerHeight-height-margin;
+ const clamp=(value,max)=>Math.max(margin,Math.min(max,value));
+ const team=mark.closest('.field-team');
+ if(team){
+  tip.style.left=clamp(anchor.left,maxX)+'px';
+  tip.style.top=clamp(team.getBoundingClientRect().top-height-gap,maxY)+'px';
+  return;
+ }
  const positions=[
   [anchor.right+gap,anchor.top],
   [anchor.left-width-gap,anchor.top],
   [anchor.left,anchor.bottom+gap],
   [anchor.left,anchor.top-height-gap],
  ];
- const clamp=(value,max)=>Math.max(margin,Math.min(max,value));
  const chosen=positions.find(([x,y],i)=>i<2?x>=margin&&x<=maxX:y>=margin&&y<=maxY)
   ||positions[2];
  tip.style.left=clamp(chosen[0],maxX)+'px';
@@ -85,17 +91,22 @@ function show(mark,pointer){
  if(active===mark||!mark?.isConnected||mark.closest('[inert]'))return;
  hide();
  const template=mark.hasAttribute('data-rich-tooltip')&&mark.querySelector('template');
- const copy=mark.getAttribute('data-info-tooltip');
+ const country=mark.getAttribute('data-country-tooltip');
+ const copy=country??mark.getAttribute('data-info-tooltip');
  if(!template&&!copy)return;
  active=mark;
  tip=document.createElement('div');
  tip.id=tooltipId;
  tip.className='report-rich-tooltip';
+ if(country&&!template)tip.classList.add('country-name-tooltip');
  tip.setAttribute('role','tooltip');
  if(template){
   tip.dataset.rich='';
   setLocalizedHTML(tip,template.innerHTML);
- }else tip.textContent=translateText(copy);
+ }else{
+  tip.textContent=copy;
+  localizeContent(tip);
+ }
  // Keep the tooltip available above native dialogs and inside their focus scope.
  const host=mark.closest('dialog[open]')||document.body;
  if(typeof tip.showPopover==='function')tip.popover='manual';

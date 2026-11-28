@@ -3,11 +3,15 @@ const tone=(frequency,at,duration,level=.11,wave='sine',end=frequency,attack=.01
 const noise=(frequency,at,duration,level,end=frequency,attack=.004)=>
  tone(frequency,at,duration,level,'noise',end,attack);
 const signal=frequencies=>frequencies.map((hz,index)=>tone(hz,index*.1,.15));
+const logoAsset=new URL('./assets/sfx/ligne-chiffree.mp3',import.meta.url);
+const logoLevel=.12; // Keep the opening cue under the music at the default volumes.
+const maxLogoDelay=.35;
 
 const cues={
  transmission:signal([620,790]),
  alert:signal([420,300]),
  discovery:signal([650,880,1050]),
+ 'module-docked':[noise(1750,0,.045,.14,790),tone(218,.012,.08,.12,'triangle',138,.004)],
  'turn-end':[
   noise(1450,0,.065,.16,650),
   tone(136,.025,.18,.17,'triangle',80,.004),
@@ -22,15 +26,68 @@ const cues={
   tone(132,0,.15,.16,'triangle',73,.005),
   tone(740,.09,.23,.15,'sine',740,.018),
  ],
- 'logo-assembled':[
-  noise(2300,0,.055,.115,1400,.009),
-  noise(4300,.035,.047,.18,2300),
-  tone(184,.035,.15,.125,'triangle',85,.004),
-  tone(960,.035,.12,.085,'sine',670,.003),
- ],
 };
 
-let context,noiseBuffer,freeAt=0,lastKind,lastStart=-Infinity;
+let context,noiseBuffer,logoLoad,freeAt=0,lastKind,lastStart=-Infinity;
+
+function soundContext(){
+ const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
+ return Audio?(context??=new Audio()):null;
+}
+
+function loadLogo(audio){
+ return logoLoad??=fetch(logoAsset).then(response=>{
+  if(!response.ok)throw new Error('Logo sound unavailable');
+  return response.arrayBuffer();
+ }).then(bytes=>audio.decodeAudioData(bytes)).catch(()=>{
+  logoLoad=null;
+  return null;
+ });
+}
+
+export function preloadLogoSound(){
+ try{
+  const audio=soundContext();
+  if(audio)void loadLogo(audio);
+ }catch{}
+}
+
+function playLogoSound(audio,volume){
+ if(audio.state==='suspended'&&globalThis.navigator?.userActivation?.hasBeenActive===false)return;
+ const startedAt=performance.now();
+ const ready=audio.state==='running'?null:audio.resume();
+ let stopped=false,stopPlayback;
+ Promise.all([loadLogo(audio),ready]).then(([buffer])=>{
+  if(!buffer||stopped||audio.state!=='running'||globalThis.document?.hidden)return;
+  // Keep the relay aligned with the title if decoding or resuming takes a moment.
+  const offset=(performance.now()-startedAt)/1000;
+  if(offset>maxLogoDelay)return;
+  const source=audio.createBufferSource();
+  const gain=audio.createGain();
+  source.buffer=buffer;
+  gain.gain.value=volume*logoLevel;
+  source.connect(gain);
+  gain.connect(audio.destination);
+  source.onended=()=>{
+   stopPlayback=null;
+   source.disconnect();
+   gain.disconnect();
+  };
+  source.start(0,offset);
+  stopPlayback=()=>{
+   if(audio.state!=='running'||globalThis.document?.hidden){source.stop();return;}
+   const now=audio.currentTime,end=now+.045;
+   gain.gain.setValueAtTime(gain.gain.value,now);
+   gain.gain.linearRampToValueAtTime(0,end);
+   source.stop(end);
+  };
+ }).catch(()=>{});
+ return ()=>{
+  if(stopped)return;
+  stopped=true;
+  stopPlayback?.();
+ };
+}
 
 function createNoise(){
  const buffer=context.createBuffer(1,Math.ceil(context.sampleRate*.1),context.sampleRate);
@@ -65,13 +122,12 @@ function playLayer(layer,start,volume){
 }
 
 export function playSound(kind,volume){
- const Audio=globalThis.AudioContext||globalThis.webkitAudioContext;
  const layers=cues[kind];
- if(!Audio||!layers)return;
+ if(!layers&&kind!=='logo-intro')return;
  try{
-  context??=new Audio();
+  if(!soundContext())return;
+  if(kind==='logo-intro')return playLogoSound(context,volume);
   if(context.state==='suspended'){
-   // Avoid queuing the intro sound for a much later interaction on autoplay-blocked pages.
    if(globalThis.navigator?.userActivation?.hasBeenActive===false)return;
    context.resume().catch(()=>{});
   }

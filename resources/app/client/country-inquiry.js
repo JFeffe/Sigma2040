@@ -1,15 +1,15 @@
-import {localizeContent} from './localization.js?v=247';
-import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=247';
-import {isTutorial,tutorialHint} from './tutorial-rules.js?v=247';
-import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationRail,investigationSubsteps,stepForAction,substepForAction} from './investigation-steps.js?v=247';
-import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=247';
-import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=247';
-import * as E from './engine.js?v=247';
-import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=247';
-import {esc,icon,button,flag,portrait} from './ui.js?v=247';
-import {suspectPortrait} from './fracture-profiles.js?v=247';
-import {proofTitle} from './intelligence.js?v=247';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup,missionBoostLabel} from './operations-ui.js?v=247';
+import {localizeContent} from './localization.js?v=248';
+import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=248';
+import {isTutorial,tutorialHint} from './tutorial-rules.js?v=248';
+import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=248';
+import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=248';
+import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=248';
+import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=248';
+import * as E from './engine.js?v=248';
+import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=248';
+import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=248';
+import {suspectPortrait} from './fracture-profiles.js?v=248';
+import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup,missionBoostLabel} from './operations-ui.js?v=248';
 
 const relevant=new Set(['contacts','collect','analyze','surveil','authorize','prepare','arrest','influence','intimidate','hack','drone']);
 // The dropdown owns the ordering. Never maintain a second ordered action list.
@@ -61,9 +61,45 @@ export function inquiryCandidate(s,t,type,a,proof=null,useCredits=false){
 export function inquiryModel(s,id,type,agentId=null,proof=null,useCredits=false){
  const t=E.knownTargets(s).find(t=>t.id===id);if(!t)return null;
  if(!INQUIRY_ACTIONS.includes(type))type=INQUIRY_ACTIONS[0];
- const rows=localInquiryAgents(s,type==='analyze'?s.player:t.country).map(a=>inquiryCandidate(s,t,type,a,proof,useCredits)).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||b.o.chance-a.o.chance);
- const selected=rows.find(r=>r.a.id===agentId)||rows.find(r=>!r.reason)||null;
+ const rows=localInquiryAgents(s,type==='analyze'?s.player:t.country).map(a=>inquiryCandidate(s,t,type,a,proof)).sort((a,b)=>Number(!!a.reason)-Number(!!b.reason)||b.o.chance-a.o.chance);
+ let selected=rows.find(r=>r.a.id===agentId)||rows.find(r=>!r.reason)||null;
+ if(selected&&useCredits){
+  const index=rows.indexOf(selected);
+  selected=inquiryCandidate(s,t,type,selected.a,proof,true);
+  rows[index]=selected;
+ }
  return {t,type,rows,selected,proofs:inquiryProofs(s,t.id),requirements:inquiryRequirements(s,t,type)};
+}
+
+const actionHints={
+ contacts:'Ouvre l’accès aux preuves',influence:'Accès local et coopération',drone:'Accès local et localisation',
+ authorize:'Facultatif · permet une arrestation légale',collect:'Collecte sur le terrain',hack:'Hack du pays et Recherche +1',
+ intimidate:'Preuve et localisation',analyze:'Vérification au QG',surveil:'À prévoir près de l’arrestation',
+ prepare:'Deux preuves, dont une vérifiée',arrest:'Préparation et position valide requises',
+};
+
+function bestCandidate(s,t,type,proof){
+ return localInquiryAgents(s,type==='analyze'?s.player:t.country)
+  .map(a=>inquiryCandidate(s,t,type,a,proof))
+  .filter(r=>!r.reason)
+  .sort((a,b)=>b.normal.chance-a.normal.chance)[0];
+}
+
+function portfolioContext(s,m,selection,orders,locked,boostReason){
+ const {t}=m,progress=investigationSteps(s,t),next=E.nextOperation(s,t);
+ const stage=progress.steps.find(step=>step.id===selection.step)||progress.steps[0];
+ const choices=stage.actions.filter(id=>INQUIRY_ACTIONS.includes(id)).map(id=>{
+  const done=!!inquiryCompleted(s,t,id),best=done?null:bestCandidate(s,t,id,selection.proof);
+  const planned=orders.some(order=>order.task.type===id);
+  return {id,done,best,planned,suggested:next.type===id&&!!best&&!planned,hint:actionHints[id]};
+ });
+ let parallel=null;
+ if(stage.id==='proofs'&&bestCandidate(s,t,'analyze',selection.proof)){
+  parallel={label:'Vérifier une preuve au QG',type:'analyze'};
+ }else if(stage.id==='validation'&&progress.proofs<2&&bestCandidate(s,t,'collect')){
+  parallel={label:'Recueillir une preuve sur le terrain',type:'collect'};
+ }
+ return {progress,stage,orders,choices,parallel,locked,boostReason};
 }
 
 export function inquiryActionInputs(type,candidate){
@@ -71,21 +107,21 @@ export function inquiryActionInputs(type,candidate){
  const stat=`<span title="Stat utilisée">${icon(['scan','case','shield'][d.stat])} ${esc(STAT_NAMES[d.stat])}${a?' '+a.stats[d.stat]:''}</span>`;
  const talents=d.talents.map(id=>{
   const applied=o?.talents.includes(id),language=id==='langues',bonus=language?5:10;
-  const effect=`+${bonus} points de réussite${language?' à l’étranger (cumulable)':''}`;
   const status=!a?'':applied?` +${bonus}`:a.talents.includes(id)?' · à l’étranger seulement':' · absent';
-  return `<span class="${a&&!applied?'is-inactive':''}" title="${effect}">${esc(TALENTS[id][0])}${status}</span>`;
+  return `<span class="${a&&!applied?'is-inactive':''}" data-rich-tooltip>${esc(TALENTS[id][0])}${status}${talentTooltip(id)}</span>`;
  }).join('');
  const effects=type==='hack'?[{icon:'terminal',text:'Hack +1 tour'}]:[];
  return `<div class="inquiry-action-inputs" aria-label="Stat, talent et effets associés">${stat}${talents}${actionResourceBadges(type,a)}${effects.map(x=>`<span${x.title?` title="${x.title}"`:''}>${icon(x.icon)} ${esc(x.text)}</span>`).join('')}</div>`;
 }
 export function createCountryInquiryController(callbacks){
 let api=callbacks,selection=null,pending=false;
+const orderStages=new WeakMap();
 function initCountryInquiry(callbacks){api=callbacks;}
 function openCountryInquiry(id,threat=false,agent=null){
  if(threat){if(!threatInquiryModel(api.state(),id))return;selection={id,threat:true,type:'protect',agent,proof:null,boost:false,message:''};paint(true);return;}
  const s=api.state(),t=E.knownTargets(s).find(t=>t.id===id);if(!t)return;
  const next=E.nextOperation(s,t);selection={id,type:INQUIRY_ACTIONS.includes(next.type)?next.type:'contacts',agent,proof:null,boost:false,message:''};
- selection.step=stepForAction(selection.type);selection.substep=substepForAction(selection.step,selection.type);paint(true);
+ selection.step=stepForAction(selection.type);paint(true);
 }
 function refreshCountryInquiry(){if(api?.modal.open&&api.modal.classList.contains('country-inquiry-modal'))paint();}
 function selectionModel(s,current){
@@ -98,95 +134,97 @@ function paint(open=false,focusAction=false){
  const s=api.state();if(!s)return;
  let m=selectionModel(s,selection);if(!m){if(!open)api.modal.close();return;}
  if(selection.boost&&(s.factions[s.player].budget<E.ECONOMY.boostCost||m.selected?.normal.boostGain===0)){selection.boost=false;m=selectionModel(s,selection);}
- const {t,type,rows,selected,proofs,requirements,plot}=m;selection.agent=selected?.a.id||null;selection.proof=selected?.target&&type==='analyze'?selected.target:proofs[0]?.id||null;
- const locked=readOnly(),done=inquiryCompleted(s,t,type),e=E.evidenceFor(s,s.player,t.id),f=s.factions[s.player],boostReason=boostUnavailable(selected,locked);
- const stage=INVESTIGATION_STEPS.find(x=>x.id===selection.step)||INVESTIGATION_STEPS[0];
- const substeps=INVESTIGATION_SUBSTEPS[stage.id],substep=selection.substep??substepForAction(stage.id,stage.actions[0]);
- const actionKeys=substeps?.[substep]??stage.actions;
- const actionChoices=plot?'':actionKeys.filter(key=>key!==type).map(key=>{
-  const action=ACTIONS[key],complete=!!inquiryCompleted(s,t,key);
-  const available=!complete&&localInquiryAgents(s,key==='analyze'?s.player:t.country).some(a=>!inquiryCandidate(s,t,key,a).reason);
-  const content=`${icon(complete?'check':action.icon)} <span>${esc(action.name)}</span>`;
-  return button(content,'inquiry-action',`inquiry-action ${complete?'is-complete':!available?'is-blocked':''}`,`data-id="${key}"${complete||!available?` title="${complete?'Terminé':'Indisponible'}"`:''}`);
- }).join('');
- const alternatives=substeps||actionChoices?`<div class="case-alternatives" role="group" aria-label="Autres actions">
-  ${actionChoices}${substeps?investigationSubsteps(s,t,stage.id,true,substep):''}
- </div>`:'';
- const running=E.team(s).filter(a=>a.task&&(a.task.target===t.id||a.task.type==='analyze'&&s.proofs.find(p=>p.id===a.task.target)?.suspect===t.id||a.country===t.country&&['contacts','influence','authorize','drone',...(plot?['protect']:[])].includes(a.task.type)));
- const missions=running.length?`<section class="inquiry-running"><h3>Missions affectées · ${running.length}</h3>${running.map(a=>`<div>${button(portrait(a),'inquiry-open-agent','inquiry-agent-portrait',`data-id="${a.id}" aria-label="Consulter la fiche de ${esc(a.name)}"`)}<span><strong>${esc(a.name)}</strong><small>${esc(ACTIONS[a.task.type].name)} · ${a.task.remaining} tour(s)${a.task.queued?' · planifiée':''}</small></span></div>`).join('')}</section>`:'';
-
- const protection=plot?threatProtectionText(s,plot):null;
- const coverage=plot?threatCoverage(s,plot):null,otherCoverage=plot?coveringFactions(s,plot).filter(f=>f.id!==s.player):[];
-
- const blocked=locked||done||selected?.reason||(!selected?'Aucun agent disponible pour cette action.':'');
- const briefingId='inquiry-briefing-'+(plot?'threat-':'')+esc(t.id);
- const boost=!ACTIONS[type].safe?`<div class="mission-boost-control">
-  ${button(icon('boost')+missionBoostLabel(selected?.normal,selected?.reinforced,f.budget),'inquiry-boost','mission-boost-toggle',`id="inquiryBoost" aria-pressed="${selection.boost}" ${locked||f.budget<E.ECONOMY.boostCost||!selection.boost&&boostReason?'disabled':''}`)}
-  ${selected&&boostReason&&boostReason!==blocked?`<small class="mission-boost-reason">${esc(boostReason)}</small>`:''}
- </div>`:'';
- const country=COUNTRY[t.country],verified=e.filter(p=>p.verified).length;
- const location=t.arrested?'En détention':t.locationUntil>=s.turn?'Localisé jusqu’à la fin du tour '+t.locationUntil:'Position à confirmer';
- const heading=`<header class="inquiry-heading ${plot?'threat-briefing-heading':'dossier-sheet'}">
-  <div class="inquiry-identity">${plot?`<span class="inquiry-threat-icon">${icon('shield')}</span>`:suspectPortrait(t)}
-   <div><h2>${esc(plot?plot.kind:t.name)}</h2><div class="case-identity-meta">${plot?'':`<small>${esc(t.role)}</small>`}${cellInfoBadge(s,t.cell)}</div></div>
-  </div>
-  <div class="inquiry-case-country">
-   <div class="inquiry-case-place">${flag(t.country)} <strong>${esc(country.name)}</strong></div>
-   <div class="inquiry-case-facts"><span>${plot?`${icon('clock')} Attaque · fin du tour ${plot.turn}`:`${icon('target')} ${esc(location)}`}</span></div>
-  </div>
- </header>`;
- const resources=actionResourceBadges(type,selected?.a);
- const details=`<div class="case-details">
-  ${button(`${icon('chevron')} ${plot?'Détails':'Détails du dossier'}`,'inquiry-effects','inquiry-effects',`id="inquiryEffects" aria-expanded="${!!selection.effectsOpen}" aria-controls="${briefingId}"`)}
-  <div id="${briefingId}" class="mission-briefing-content" ${selection.effectsOpen?'':'hidden'}>
-   ${plot?(protection.planned?`<p>${esc(protection.planned)}</p>`:''):`<p>${icon('file')} ${e.length}/2 preuves · ${verified} ${verified===1?'vérifiée':'vérifiées'}</p>
-    <p>${icon('seal')} ${f.authorized[t.country]?'Mandat obtenu':'Sans mandat'}</p>`}
-   ${resources?`<p class="operation-resources">${resources}</p>`:''}
-   ${operationIncidentMarkup(s,type,selected)}
-  </div>
- </div>`;
- const missing=requirements.filter(r=>!r.done);
- const feedback=selection.message||locked||done||(rows.length&&!missing.length?blocked:'');
- const footer=`<footer class="inquiry-footer"><p class="inquiry-feedback" role="status">${esc(feedback)}</p>${boost}
-  <div class="mission-confirm-control">${button(`${icon('check')} ${selected?'Confirmer avec '+esc(selected.a.name):'Confirmer'}`,'inquiry-confirm','primary wide',blocked?'disabled':'')}</div>
- </footer>`;
- const html=`<section class="country-inquiry ${plot?'threat-inquiry':'case-inquiry'}">${heading}
- <div class="inquiry-body">${isTutorial(s)?`<details class="tutorial-inquiry-note"><summary>Filigrane · Instructions de formation</summary><p translate="no">${esc(tutorialHint(s))}</p></details>`:''}
- ${plot?'':investigationRail(s,t,stage.id)}
- <section class="inquiry-operation operation-card">
- <h3 class="inquiry-single-action" id="inquiryActionTitle" data-action="${type}" tabindex="-1">${esc(ACTIONS[type].name)}</h3>
- ${plot?`<p class="inquiry-description">+${E.attackDamage(s,plot)} crise si non protégée · ${coverage.covered?'Protection de votre pays jusqu’à fin T'+coverage.until+'.':otherCoverage.length?'Couverte par une autre équipe':protection.planned?protection.attack:'Menace non couverte'}</p>`:alternatives}
- ${operationSuccessMarkup(type,'inquiryMechanics')}
- ${plot&&selected?`<p class="inquiry-warning"><span>Fin de préparation : T${s.turn+selected.o.duration-1}</span>${s.turn+selected.o.duration-1>plot.turn?' · Trop tard pour cette attaque.':plot.turn>s.turn+selected.o.duration+2?' · Protection expirée avant cette attaque si lancée maintenant.':' · Protection à temps en cas de réussite.'}</p>`:''}
- ${missing.length?`<div class="inquiry-requirements">${missing.map(r=>button(`${icon('lock')} ${esc(r.label)}`,'inquiry-action','is-missing',`data-id="${r.action}"`)).join('')}</div>`:''}
- ${type==='arrest'&&!f.authorized[t.country]&&!t.arrested?'<p class="inquiry-warning">Sans mandat : arrestation clandestine, risque accru et coopération −1 niveau après la tentative.</p>':''}
- ${type==='analyze'?`<label class="inquiry-proof">Pièce de ce dossier<select id="inquiryProof" ${!proofs.length?'disabled':''}>${proofs.length?proofs.map(p=>`<option value="${p.id}" ${p.id===selection.proof?'selected':''}>${esc(proofTitle(s.proofs.find(x=>x.id===p.id)))}</option>`).join(''):'<option>Aucune pièce disponible</option>'}</select></label>`:''}
- ${rows.length>1||type==='analyze'&&rows.length?`<div class="mission-compare-heading"><strong>${rows.length>1?'Comparer les agents':'Agents disponibles au QG'}</strong>${type==='analyze'&&rows.length>1?'<small>Agents disponibles au QG</small>':''}</div>`:''}
- <div class="inquiry-agents">${rows.length?rows.map(r=>{
-  const status=r.reason||(r.a.status==='injured'?'Blessé':'');
-  const odds=!r.reason?`<span class="inquiry-agent-numbers mission-candidate-readings"><b>${r.o.chance} %</b><small class="${rows.length>1?'sr-only':'case-chance-label'}">de réussite</small>${rows.length>1?missionTimingMarkup(r.a,type,r.o):''}</span>`:'';
-  return `<div class="inquiry-agent-row ${r.reason?'is-blocked':''}">${button(portrait(r.a),'inquiry-open-agent','inquiry-agent-portrait',`data-id="${r.a.id}" aria-label="Consulter la fiche de ${esc(r.a.name)}"`)}${button(`<span><strong>${esc(r.a.name)}</strong>${status?`<small>${esc(status)}</small>`:''}</span>${odds}`,'inquiry-agent',`inquiry-agent ${r.reason?'is-blocked':''}`,`id="inquiry-agent-${esc(r.a.id)}" data-id="${r.a.id}" aria-pressed="${selected?.a.id===r.a.id}" ${r.reason||locked?'disabled':''}`)}</div>`;
- }).join(''):`<p class="inquiry-empty">Aucun agent de votre équipe ${type==='analyze'?'au QG':'présent dans ce pays'}.</p>`}</div>
- ${operationReadingsMarkup(s,type,selected)}
- ${footer}</section>
- ${details}${missions}</div></section>`;
+ const {t,type,selected,proofs}=m;selection.agent=selected?.a.id||null;selection.proof=type==='analyze'&&selected?.target?selected.target:proofs[0]?.id||null;
+ const locked=readOnly(),boostReason=boostUnavailable(selected,locked);
+ const html=m.plot?threatMarkup(s,m,locked,boostReason):casePortfolioMarkup(s,m,selection,
+  portfolioContext(s,m,selection,portfolioOrders(s,t,orderStages),locked,boostReason));
  const modal=api.modal,scroll=modal.querySelector('.inquiry-body')?.scrollTop||0,focus=modal.contains?.(document.activeElement)?document.activeElement.id:null;
  if(api.setContent)api.setContent(html);
  else if(open)api.showModal(html,'country-inquiry-modal');
  else {modal.querySelector('.country-inquiry')?.remove();modal.insertAdjacentHTML('beforeend',html);localizeContent(modal.querySelector('.country-inquiry'));}
- modal.querySelector('.inquiry-body').scrollTop=scroll;
+ modal.querySelector('.inquiry-body').scrollTop=focusAction?0:scroll;
  if(focusAction)modal.querySelector('#inquiryActionTitle')?.focus({preventScroll:true});
  else if(focus?.startsWith('inquiry'))modal.querySelector('#'+CSS.escape(focus))?.focus({preventScroll:true});
+}
+
+function threatMarkup(s,{t,type,rows,selected,plot},locked,boostReason){
+ const f=s.factions[s.player];
+ const running=E.team(s).filter(a=>a.task&&(a.task.target===t.id||a.task.type==='analyze'&&s.proofs.find(p=>p.id===a.task.target)?.suspect===t.id||a.country===t.country&&['contacts','influence','authorize','drone','protect'].includes(a.task.type)));
+ const missions=running.length?`<section class="inquiry-running"><h3>Missions affectées · ${running.length}</h3>${running.map(a=>`<div>${button(portrait(a),'inquiry-open-agent','inquiry-agent-portrait',`data-id="${a.id}" aria-label="Consulter la fiche de ${esc(a.name)}"`)}<span><strong>${esc(a.name)}</strong><small>${esc(ACTIONS[a.task.type].name)} · ${a.task.remaining} tour(s)${a.task.queued?' · planifiée':''}</small></span></div>`).join('')}</section>`:'';
+
+ const protection=threatProtectionText(s,plot);
+ const coverage=threatCoverage(s,plot),otherCoverage=coveringFactions(s,plot).filter(f=>f.id!==s.player);
+
+ const blocked=locked||selected?.reason||(!selected?'Aucun agent disponible pour cette action.':'');
+ const briefingId='inquiry-briefing-threat-'+esc(t.id);
+ const boost=!ACTIONS[type].safe?`<div class="mission-boost-control">
+  ${button(icon('boost')+missionBoostLabel(selected?.normal,selected?.reinforced,f.budget),'inquiry-boost','mission-boost-toggle',`id="inquiryBoost" aria-pressed="${selection.boost}" ${locked||f.budget<E.ECONOMY.boostCost||!selection.boost&&boostReason?'disabled':''}`)}
+  ${selected&&boostReason&&boostReason!==blocked?`<small class="mission-boost-reason">${esc(boostReason)}</small>`:''}
+ </div>`:'';
+ const heading=`<header class="inquiry-heading threat-briefing-heading">
+  <div class="inquiry-identity"><span class="inquiry-threat-icon">${icon('shield')}</span>
+   <div><h2>${esc(plot.kind)}</h2><div class="case-identity-meta">${cellInfoBadge(s,t.cell)}</div></div>
+  </div>
+  <div class="inquiry-case-country">
+   <div class="inquiry-case-place">${flag(t.country)} <strong>${esc(COUNTRY[t.country].name)}</strong></div>
+   <div class="inquiry-case-facts"><span>${icon('clock')} Attaque · fin du tour ${plot.turn}</span></div>
+  </div>
+ </header>`;
+ const resources=actionResourceBadges(type,selected?.a);
+ const details=`<div class="case-details">
+  ${button(`${icon('chevron')} Détails`,'inquiry-effects','inquiry-effects',`id="inquiryEffects" aria-expanded="${!!selection.effectsOpen}" aria-controls="${briefingId}"`)}
+  <div id="${briefingId}" class="mission-briefing-content" ${selection.effectsOpen?'':'hidden'}>
+   ${protection.planned?`<p>${esc(protection.planned)}</p>`:''}
+   ${resources?`<p class="operation-resources">${resources}</p>`:''}
+   ${operationIncidentMarkup(s,type,selected)}
+  </div>
+ </div>`;
+ const feedback=selection.message||locked||(rows.length?blocked:'');
+ const footer=`<footer class="inquiry-footer"><p class="inquiry-feedback" role="status">${esc(feedback)}</p>${boost}
+  <div class="mission-confirm-control">${button(`${icon('check')} ${selected?'Confirmer avec '+esc(selected.a.name):'Confirmer'}`,'inquiry-confirm','primary wide',blocked?'disabled':'')}</div>
+ </footer>`;
+ return `<section class="country-inquiry threat-inquiry">${heading}
+ <div class="inquiry-body">${isTutorial(s)?`<details class="tutorial-inquiry-note"><summary>Filigrane · Instructions de formation</summary><p translate="no">${esc(tutorialHint(s))}</p></details>`:''}
+ <section class="inquiry-operation operation-card">
+ <h3 class="inquiry-single-action" id="inquiryActionTitle" data-action="${type}" tabindex="-1">${esc(ACTIONS[type].name)}</h3>
+ <p class="inquiry-description">+${E.attackDamage(s,plot)} crise si non protégée · ${coverage.covered?'Protection de votre pays jusqu’à fin T'+coverage.until+'.':otherCoverage.length?'Couverte par une autre équipe':protection.planned?protection.attack:'Menace non couverte'}</p>
+ ${operationSuccessMarkup(type,'inquiryMechanics')}
+ ${selected?`<p class="inquiry-warning"><span>Fin de préparation : T${s.turn+selected.o.duration-1}</span>${s.turn+selected.o.duration-1>plot.turn?' · Trop tard pour cette attaque.':plot.turn>s.turn+selected.o.duration+2?' · Protection expirée avant cette attaque si lancée maintenant.':' · Protection à temps en cas de réussite.'}</p>`:''}
+ ${rows.length>1?'<div class="mission-compare-heading"><strong>Comparer les agents</strong></div>':''}
+ <div class="inquiry-agents">${rows.length?rows.map(r=>{
+  const status=r.reason||(r.a.status==='injured'?'Blessé':'');
+  const odds=!r.reason?`<span class="inquiry-agent-numbers mission-candidate-readings"><b>${r.o.chance} %</b><small class="${rows.length>1?'sr-only':'case-chance-label'}">de réussite</small>${rows.length>1?missionTimingMarkup(r.a,type,r.o):''}</span>`:'';
+  return `<div class="inquiry-agent-row ${r.reason?'is-blocked':''}">${button(portrait(r.a),'inquiry-open-agent','inquiry-agent-portrait',`data-id="${r.a.id}" aria-label="Consulter la fiche de ${esc(r.a.name)}"`)}${button(`<span><strong>${esc(r.a.name)}</strong>${status?`<small>${esc(status)}</small>`:''}</span>${odds}`,'inquiry-agent',`inquiry-agent ${r.reason?'is-blocked':''}`,`id="inquiry-agent-${esc(r.a.id)}" data-id="${r.a.id}" aria-pressed="${selected?.a.id===r.a.id}" ${r.reason||locked?'disabled':''}`)}</div>`;
+ }).join(''):'<p class="inquiry-empty">Aucun agent de votre équipe présent dans ce pays.</p>'}</div>
+ ${operationReadingsMarkup(s,type,selected)}
+ ${footer}</section>
+ ${details}${missions}</div></section>`;
 }
 async function handleInquiryCommand(cmd,id){
  if(cmd==='country-inquiry'||cmd==='country-threat'){openCountryInquiry(id,cmd==='country-threat');return;}
  if(!selection||!api.modal.open||!api.modal.classList.contains('country-inquiry-modal'))return;
  if(pending)return;
  if(cmd==='inquiry-open-agent'){if(!E.team(api.state()).some(a=>a.id===id))return;api.openAgent(id);return;}
- if(cmd==='inquiry-step'&&!selection.threat){const st=INVESTIGATION_STEPS.find(x=>x.id===id);if(!st)return;selection.step=id;selection.type=st.actions[0];selection.substep=substepForAction(id,selection.type);selection.agent=null;selection.boost=false;selection.message='';paint(false,true);}
- if(cmd==='inquiry-substep'&&!selection.threat){const choices=INVESTIGATION_SUBSTEPS[selection.step]?.[id];if(!choices)return;selection.substep=id;selection.type=choices[0];selection.agent=null;selection.boost=false;selection.message='';paint(false,true);}
- if(cmd==='inquiry-action'&&!selection.threat&&INQUIRY_ACTIONS.includes(id)){selection.type=id;selection.step=stepForAction(id,selection.step);selection.substep=substepForAction(selection.step,id);selection.agent=null;selection.boost=false;selection.message='';paint(false,true);}
- if(cmd==='inquiry-agent'){selection.agent=id;selection.message='';paint();}
+ if(cmd==='inquiry-step'&&!selection.threat){
+  const step=INVESTIGATION_STEPS.find(x=>x.id===id),s=api.state();
+  const t=E.knownTargets(s).find(x=>x.id===selection.id);if(!step||!t)return;
+  const planned=portfolioOrders(s,t,orderStages).find(order=>order.step===id);
+  const next=E.nextOperation(s,t).type;
+  selection.step=id;
+  selection.type=planned?.task.type||(step.actions.includes(next)?next:step.actions.find(type=>bestCandidate(s,t,type))||step.actions[0]);
+  selection.agent=planned?.a.id||null;selection.boost=false;selection.message='';paint(false,true);
+ }
+ if(cmd==='inquiry-substep'&&!selection.threat){
+  const choices=INVESTIGATION_SUBSTEPS[selection.step]?.[id];if(!choices)return;
+  selection.type=choices[0];selection.agent=null;selection.boost=false;selection.message='';paint(false,true);
+ }
+ if(cmd==='inquiry-action'&&!selection.threat&&INQUIRY_ACTIONS.includes(id)){
+  const s=api.state(),t=E.knownTargets(s).find(x=>x.id===selection.id);if(!t)return;
+  selection.type=id;selection.step=stepForAction(id,selection.step);
+  selection.agent=portfolioOrders(s,t,orderStages).find(order=>order.task.type===id)?.a.id||null;
+  selection.boost=false;selection.message='';paint(false,true);
+ }
+ if(cmd==='inquiry-agent'){if(!selection.threat&&selection.agent!==id)selection.boost=false;selection.agent=id;selection.message='';paint();}
  if(cmd==='inquiry-effects'){selection.effectsOpen=!selection.effectsOpen;paint();}
  if(cmd==='inquiry-boost'){
   if(readOnly())return;
@@ -198,7 +236,16 @@ async function handleInquiryCommand(cmd,id){
   const current=selection,s=api.state(),m=selectionModel(s,current),r=m?.selected;
   const reason=readOnly()||r?.reason||(!r?'Choisissez un agent disponible.':'');if(reason){api.notify(reason);paint();return;}
   const turn=s.turn;pending=true;paint();
-  try{await api.assign({id:r.a.id,type:m.type,target:r.target,useCredits:current.boost});if(selection===current&&api.modal.open&&api.modal.classList.contains('country-inquiry-modal')&&api.state().turn===turn){current.message=`${r.a.name} · ${ACTIONS[m.type].name} : ordre confirmé.`;current.agent=null;current.boost=false;}}
+  try{
+   await api.assign({id:r.a.id,type:m.type,target:r.target,useCredits:current.boost});
+   const updated=api.state();
+   if(selection===current&&api.modal.open&&api.modal.classList.contains('country-inquiry-modal')&&updated?.turn===turn){
+    const task=updated.agents.find(a=>a.id===r.a.id)?.task;
+    if(!current.threat&&task?.type===m.type&&task.target===r.target)orderStages.set(task,current.step);
+    current.message=`${r.a.name} · ${ACTIONS[m.type].name} : ordre confirmé.`;
+    current.agent=current.threat?null:r.a.id;current.boost=false;
+   }
+  }
   catch(e){api.notify(e.message);if(selection===current)current.message=e.message;}
   finally{pending=false;refreshCountryInquiry();}
  }

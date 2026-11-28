@@ -19,11 +19,12 @@ test('Each player can select a secondary hack destination at HQ or open a countr
   }
  }
 });
-test('Country popup puts deployment in actions, omits the removed summary and keeps agent flags by the name',()=>{
+test('Country popup keeps deployment next to the action tabs and agent flags by the name',()=>{
  const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),a=E.team(s)[0];a.country='TR';a.weapon=false;
  const html=countryOperationsMarkup(s,'TR',{type:'equip'});
  assert.doesNotMatch(html,/country-title-signals|country-authorities|country-operations-cases|équipe sur place/);
- assert.match(html,/class="country-operation-types"[^>]*>.*data-cmd="workspace-deploy"/);
+ assert.match(html,/class="country-operation-types" role="tablist"/);
+ assert.match(html,/class="country-deployment"[^>]*>.*data-cmd="workspace-deploy"/);
  assert.match(html,/workspace-confirm/);
  const agent=floatingAgentMarkup(s,a.id);assert.doesNotMatch(agent,/Nat\./);assert.match(agent,/<h2>[^<]+ <span class="agent-nationality">/);assert.match(agent,/Nationalité :/);assert.match(agent,/Pays actuel/);
 });
@@ -37,8 +38,8 @@ test('Territory comparison displays each agent’s forecast and leaves confirmat
   const o=E.options(s,agent.id,'equip'),row=html.match(new RegExp(`<button[^>]*data-cmd="workspace-agent"[^>]*data-id="${agent.id}"[^>]*>[\\s\\S]*?<\\/button>`))?.[0];
   assert.ok(row);
   assert.ok(row.includes(`${o.chance} %</b>`));
-  assert.ok(row.includes(`${o.duration} tour ·`));
-  assert.ok(row.includes(`−${o.fatigue*o.duration} énergie`));
+  assert.ok(row.includes(`${o.duration} tour</small>`));
+  assert.ok(row.includes(`−${o.fatigue*o.duration}</b>`));
   assert.ok(row.includes(`aria-pressed="${agent===b}"`));
  }
  assert.match(html,/<details class="mission-briefing case-details">\s*<summary>Détails<\/summary>/);
@@ -54,23 +55,32 @@ function actions(html,scope){
  ]);
 }
 const sidebar=(s,country)=>actions(countrySidebarActions(s,country),'country-sidebar-actions');
-function assertPopupAlternatives(s,country,expected,selection={}){
+function assertPopupTabs(s,country,expected,selection={}){
  const html=countryOperationsMarkup(s,country,selection);
- const displayed=expected.filter(([type])=>type!==selection.type);
- assert.deepEqual(actions(html,'country-operation-types'),displayed);
+ const group=html.match(/<div class="country-operation-types" role="tablist"[^>]*>(.*?)<\/div>/s)[1];
+ const tabs=[...group.matchAll(/<button\b([^>]*)>/g)].map(([,attributes])=>[
+  attributes.match(/data-id="([^"]+)"/)[1],
+  !attributes.includes('title=')
+ ]);
+ assert.deepEqual(tabs,expected.filter(([type])=>type!=='deploy'));
+ assert.doesNotMatch(group,/\bdisabled\b/);
+ const active=group.match(/<button[^>]*aria-selected="true"[^>]*>/g);
+ assert.equal(active.length,1);
+ assert.ok(active[0].includes(`data-id="${selection.type}"`));
+ assert.ok(active[0].includes('tabindex="0"'));
 }
 
-test('HQ action order and disabled states are identical in both menus',()=>{
+test('HQ offers the same actions and explains unavailable actions in selectable tabs',()=>{
  const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),[a,b]=E.team(s);
  const expected=[['deploy',false],['rest',true],['cyberSupport',true],['counter',true],['analyze',false],['heal',false]];
  assert.deepEqual(sidebar(s,'FR'),expected);
- assertPopupAlternatives(s,'FR',expected);
+ assertPopupTabs(s,'FR',expected);
  const suspect=E.knownTargets(s)[0],proof=s.proofs.find(p=>p.suspect===suspect.id);
  s.factions.FR.evidence.push({id:proof.id,verified:false,contested:false});
  a.status='injured';b.country='DE';
  expected[0][1]=expected[4][1]=expected[5][1]=true;
  assert.deepEqual(sidebar(s,'FR'),expected);
- assertPopupAlternatives(s,'FR',expected);
+ assertPopupTabs(s,'FR',expected);
  const html=countryOperationsMarkup(s,'FR',{type:'analyze'});
  assert.ok(html.includes(`<strong>${suspect.name}</strong><small>`));
  assert.match(html,/data-cmd="workspace-proof"/);
@@ -78,20 +88,20 @@ test('HQ action order and disabled states are identical in both menus',()=>{
  expected[4][1]=expected[5][1]=false;
  assert.deepEqual(sidebar(s,'FR'),expected);
  for(const agent of E.team(s))agent.country='DE';
- assertPopupAlternatives(s,'FR',[['deploy',true],['rest',false],['cyberSupport',false],['counter',false],['analyze',false],['heal',false]]);
+ assertPopupTabs(s,'FR',[['deploy',true],['rest',false],['cyberSupport',false],['counter',false],['analyze',false],['heal',false]]);
 });
 
 test('Field action menus react to HQ availability, arms and a shared team safehouse',()=>{
  const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),[a,b]=E.team(s);
  const expected=[['deploy',true],['cyberSupport',true],['equip',false],['findSafehouse',false],['fieldRest',false],['hide',false]];
  assert.deepEqual(sidebar(s,'DE'),expected);
- assertPopupAlternatives(s,'DE',expected);
+ assertPopupTabs(s,'DE',expected);
  a.country='DE';a.weapon=false;
  expected[2][1]=expected[3][1]=expected[5][1]=true;
  assert.deepEqual(sidebar(s,'DE'),expected);
  a.weapon=true;b.safehouses=['DE'];
  expected[2][1]=expected[3][1]=false;expected[4][1]=true;
- assertPopupAlternatives(s,'DE',expected);
+ assertPopupTabs(s,'DE',expected);
  for(const agent of E.team(s))agent.country='DE';
  expected[0][1]=expected[1][1]=false;
  assert.deepEqual(sidebar(s,'DE'),expected);
@@ -106,14 +116,15 @@ test('Access actions replace an empty dossier slot with or without a threat',()=
  plot.resolved=true;
  assert.match(countrySidebarActions(s,country),/data-group="access"/);
  const expected=[['contacts',false],['influence',false],['drone',false],['authorize',false]];
- assertPopupAlternatives(s,country,expected,{group:'access'});
+ assertPopupTabs(s,country,expected,{group:'access'});
  a.country=country;
  for(const action of expected)action[1]=true;
- assertPopupAlternatives(s,country,expected,{group:'access'});
+ assertPopupTabs(s,country,expected,{group:'access'});
  f.access[country]=f.authorized[country]=true;
- f.tech=[{type:'relay',until:s.turn},{type:'ai',until:s.turn}];
+ E.activateTech(s,'relay');
+ E.activateTech(s,'balayage',country);
  expected[0][1]=expected[2][1]=expected[3][1]=false;
- assertPopupAlternatives(s,country,expected,{group:'access'});
+ assertPopupTabs(s,country,expected,{group:'access'});
  const targets=s.suspects.slice(0,2);
  for(const t of targets)f.known[t.id]={country,identified:true,locationUntil:0};
  assert.doesNotMatch(countrySidebarActions(s,country),/data-group="access"/);
@@ -149,4 +160,26 @@ test('The agent menu opens the same local comparison and preselects the originat
  assert.doesNotMatch(html,/data-type="equip"[^>]*disabled>/);
  assert.equal(countryOperationModel(s,'DE',{type:'equip',agent:a.id}).selected.a.id,a.id);
  assert.ok(countryOperationModel(s,'DE',{type:'equip',agent:'invalid'}).selected);
+});
+
+test('Country order tabs expose the selected benefit, actual reinforcement gain and paid cost',()=>{
+ const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),a=E.team(s)[0],f=s.factions.FR;
+ a.country='TR';a.weapon=false;a.stats[2]=5;
+ const selection={type:'equip',agent:a.id,boost:true};
+ const gain=E.options(s,a.id,'equip').boostGain;
+ assert.ok(gain>0);
+ let html=countryOperationsMarkup(s,'TR',selection);
+ assert.match(html,/data-id="equip"[^>]*role="tab"[^>]*aria-selected="true"/);
+ assert.match(html,/role="tabpanel" aria-labelledby="country-actions-TR-field-equip"/);
+ assert.ok(html.indexOf('operation-success')<html.indexOf('country-operation-agents'));
+ assert.ok(html.includes(`+${gain} points`));
+ assert.match(html,/country-credit-cost"><strong>Crédits<\/strong><b>6<\/b>/);
+ assert.match(html,/data-cmd="workspace-boost"[^>]*aria-pressed="true"/);
+ f.budget=2;
+ html=countryOperationsMarkup(s,'TR',selection);
+ assert.equal(selection.boost,false);
+ assert.match(html,/Renfort indisponible[^]*Crédits insuffisants[^]*Solde : 2 crédits/);
+ assert.match(html,/data-cmd="workspace-boost"[^>]*disabled[^>]*aria-describedby/);
+ assert.match(html,/country-credit-cost"><strong>Crédits<\/strong><b>0<\/b>/);
+ assert.doesNotMatch(html,/data-cmd="workspace-confirm"[^>]*disabled/);
 });

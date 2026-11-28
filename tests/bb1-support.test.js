@@ -26,10 +26,10 @@ test('BB1 values medical energy without changing already confirmed chances or or
 test('BB1 does not spend diplomacy on busy or already capped agents',()=>{
  for(const mode of ['busy','capped']){const {s,f,a}=fixture();f.authorized.DE=true;f.cooperation.DE=3;if(mode==='busy')a.task={type:'rest',remaining:2};else {a.stats=[10,10,10];a.talents=['combat','surveillance'];}E.planFaction(s,'FR');assert.notEqual(f.lastFavor?.type,'diplomacy');assert.equal(f.cooperation.DE,3);}
 });
-test('BB1 uses an analysis module for a real batch and keeps a field slot free',()=>{
+test('BB1 uses the HQ analysis slot for a real batch even with an active satellite relay',()=>{
  const {s,f,m}=fixture();f.confidence=0;f.known={};m[0].task=null;m[0].stats=[7,7,3];m[0].talents=[];f.evidence.forEach(e=>e.verified=false);
  E.planFaction(s,'FR');assert.ok(f.tech.some(t=>t.type==='ai'&&t.used));assert.equal(m[0].task.type,'analyze');assert.equal(m[0].task.aiBonus,10);assert.equal(E.getTechSlots(s,'FR'),1);
- const occupied=fixture();occupied.f.confidence=0;occupied.m[0].task=null;occupied.m[0].stats=[7,7,3];occupied.m[0].talents=[];occupied.f.evidence.forEach(e=>e.verified=false);occupied.f.tech=[{type:'relay',country:'FR',until:3}];E.planFaction(occupied.s,'FR');assert.equal(occupied.f.tech.some(t=>t.type==='ai'),false);
+ const occupied=fixture();occupied.f.confidence=0;occupied.m[0].task=null;occupied.m[0].stats=[7,7,3];occupied.m[0].talents=[];occupied.f.evidence.forEach(e=>e.verified=false);occupied.f.tech=[{type:'relay',country:'FR',until:3}];E.planFaction(occupied.s,'FR');assert.equal(occupied.f.tech.some(t=>t.type==='ai'),true);
 });
 test('BB1 does not buy an analysis module for capped verifications',()=>{
  const {s,f,m}=fixture();f.confidence=0;m[0].task=null;m[0].stats=[10,7,3];m[0].talents=['enquete'];f.evidence.forEach(e=>e.verified=false);E.planFaction(s,'FR');assert.equal(f.tech.some(t=>t.type==='ai'),false);

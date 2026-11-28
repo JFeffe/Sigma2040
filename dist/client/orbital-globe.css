@@ -1,0 +1,211 @@
+.orbital-radar,
+.orbital-relief,
+.radar-echo,
+.orbital-tracks,
+.orbital-pin,
+.orbital-atmosphere,
+.orbital-satellites,
+.orbital-travel {
+  display:none;
+}
+
+.cartography.orbital-view {
+  background:radial-gradient(ellipse at 51% 43%,#211b24 0%,#101114 61%,#09090b 100%);
+}
+#strategicMap:focus {outline:none}
+.orbital-view .earth-canvas {visibility:hidden}
+.orbital-view .globe-outline {
+  fill:url(#orbital-ocean);
+  fill-opacity:1;
+  stroke:#a0a1b0;
+  stroke-opacity:.52;
+}
+.orbital-view .orbital-atmosphere {
+  display:block;
+  fill:none;
+  stroke:#a586a0;
+  stroke-width:1.2;
+  opacity:.64;
+  filter:drop-shadow(0 0 6px #c78fa771);
+  pointer-events:none;
+}
+.orbital-view .globe-grid {stroke-opacity:.12}
+.orbital-view .globe-country {
+  --orbital-land:url(#orbital-outside);
+  fill:var(--orbital-land);
+  stroke:#929198;
+  stroke-opacity:.30;
+  stroke-width:.56;
+}
+.orbital-view .globe-country[data-globe-role="home"] {
+  --orbital-land:url(#orbital-home);
+  stroke:#efaebf;
+  stroke-opacity:.90;
+  stroke-width:1.35;
+}
+.orbital-view .globe-country[data-globe-role="power"] {
+  --orbital-land:url(#orbital-power);
+  stroke:#a5b6cf;
+  stroke-opacity:.52;
+}
+.orbital-view .globe-country[data-globe-role="operation"] {
+  --orbital-land:url(#orbital-operation);
+  stroke:#d5c39e;
+  stroke-opacity:.58;
+}
+.orbital-view .globe-country.strategic:is(.chosen,:hover) {
+  fill:var(--orbital-land);
+  stroke:#faf0f4;
+  stroke-opacity:1;
+  stroke-width:1.45;
+}
+.orbital-view .globe-country.strategic:hover {filter:brightness(1.17)}
+
+.orbital-view :is(.orbital-tracks,.orbital-satellites,.orbital-radar,.orbital-relief,.radar-echo,.orbital-travel,.orbital-pin) {
+  display:block;
+  pointer-events:none;
+}
+:is(.orbital-system,.console-slot[data-tech-area="satellite"]) {
+  --orbit-track:#9cacc758;
+  --orbit-trail:#c0d5eb;
+  --satellite-body:#e3eff9;
+  --satellite-panels:#a3bfdb;
+  --satellite-cells:#557392;
+}
+:is(.orbital-system[data-orbit="1"],.console-slot[data-tech-slot="1"]) {
+  --orbit-track:#b5a69b4c;
+  --orbit-trail:#dac4ae;
+  --satellite-body:#f3e6d4;
+  --satellite-panels:#c2ad90;
+  --satellite-cells:#806a56;
+}
+.orbital-track {fill:none;stroke:var(--orbit-track);stroke-width:.82}
+.orbital-far .orbital-track {stroke-dasharray:3 5;stroke-width:.7}
+.orbital-trail {
+  fill:none;
+  stroke:var(--orbit-trail);
+  stroke-width:1.24;
+  stroke-linecap:round;
+  opacity:.55;
+}
+.orbital-body {fill:var(--satellite-body);filter:drop-shadow(0 0 4px var(--orbit-trail))}
+.orbital-panels {fill:var(--satellite-panels)}
+.orbital-cells {fill:none;stroke:var(--satellite-cells);stroke-width:.9}
+
+.orbital-course {
+  fill:none;
+  stroke:var(--route-color,#efbed1);
+  stroke-width:2;
+  stroke-linecap:round;
+  opacity:.76;
+}
+.orbital-travel-light {
+  fill:var(--route-color,#fff2f6);
+  filter:drop-shadow(0 0 4px #efa1bb);
+}
+.orbital-travel .covert {--route-color:#d489a1}
+.orbital-view .orbital-pin {fill:#14151a;stroke:#c3d2e4;stroke-width:1.2}
+.orbital-view .map-pin-v2[data-globe-role="home"] .orbital-pin {fill:#a34c63;stroke:#f8c4d2}
+.orbital-view .map-pin-v2:is(.chosen,.threatened) .orbital-pin {stroke:#fff0f5}
+.orbital-view .map-pin-v2.threatened .orbital-pin {stroke:#efa0a9}
+.orbital-view .map-pin-v2:is([data-globe-role="home"],[data-globe-role="power"]) .pin-ring {display:none}
+
+.immersive-deck .field-team .globe-appearance-toggle[aria-pressed="true"] {
+  border-color:#b96c80;
+  color:#ffd4de;
+  background:var(--atlas-grain),linear-gradient(160deg,#472831,#251a20);
+}
+.field-team .globe-appearance-toggle>.icon {width:20px;height:20px}
+
+.globe-stars {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.polar-ice {
+  fill:#c2d7df;
+  fill-opacity:.35;
+  stroke:#cfe4eb;
+  stroke-opacity:.68;
+  stroke-width:.8;
+  stroke-linejoin:round;
+  pointer-events:none;
+}
+.orbital-view :is(.polar-ice,.globe-country.antarctica) {fill:url(#orbital-ice);fill-opacity:1;stroke:#bacad2;stroke-opacity:.8}
+.orbital-relief canvas {display:block;width:100%;height:100%}
+.radar-band {fill:url(#orbital-scan-light);stroke:none}
+.radar-beam {fill:none;stroke:url(#orbital-scan-light);stroke-width:1.2;stroke-opacity:.52;stroke-linecap:round}
+.radar-echo .echo-halo {fill:url(#orbital-echo-glow)}
+.radar-echo .echo-core {fill:#f1fff6}
+.orbital-satellite {pointer-events:all;cursor:pointer;outline:none}
+.satellite-hit {fill:transparent;stroke:transparent;stroke-width:1}
+.orbital-satellite:is(:hover,:focus-visible) .satellite-hit {fill:#bcd5ed1c;stroke:var(--orbit-trail)}
+.orbital-satellite-activity {pointer-events:none}
+.orbital-satellite-activity circle {fill:#122f27;stroke:#92efd0;stroke-width:1.2}
+.orbital-satellite-activity path {fill:none;stroke:#b8ffe4;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.globe-region-outlines {pointer-events:none}
+.globe-region-outlines path {
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+}
+.globe-region-outlines [data-region-state="active"] {
+  fill:#d6ab6516;
+  stroke:#f7d5a0;
+  stroke-width:1.45;
+}
+.globe-region-outlines [data-region-state="variant"] {
+  fill:#b18b582c;
+  stroke:#c8a272;
+  stroke-width:1.15;
+  stroke-dasharray:3 3;
+}
+.globe-region-outlines [data-region-state="inactive"] {
+  fill:#a589ae32;
+  stroke:#b1a0bd;
+  stroke-width:1.05;
+  stroke-dasharray:3 3;
+}
+.cartography[data-country-view="active"] .globe-region-outlines [data-region-state="inactive"],
+.cartography[data-country-view="countries"] .globe-region-outlines path:not([data-region-state="active"]) {display:none}
+.globe-region-tag {pointer-events:none}
+.globe-region-tag rect {fill:#251f2a;stroke:#85758d;stroke-width:1}
+.globe-region-tag[data-region-state="active"] rect {fill:#32271f;stroke:#ae855e}
+.globe-region-tag text {fill:#f4ebf3;font:600 11px/1 "Segoe UI",sans-serif;pointer-events:none}
+.globe-region-tag .globe-region-tag-status {fill:#cbbdce;font-weight:400}
+.globe-region-tag[data-region-state="active"] .globe-region-tag-status {fill:#f2cb90}
+.globe-region-leader {fill:none;stroke:#b7a5b9;stroke-width:.7;pointer-events:none}
+
+.globe-hq-marker {cursor:pointer;pointer-events:all}
+.globe-hq-marker .globe-hq-disc {fill:#271721;stroke:#d0a0b2;stroke-width:1.15}
+.globe-hq-marker .icon {color:#ffdeea;pointer-events:none}
+.globe-hq-marker:is(:hover,:focus-visible) .globe-hq-disc {fill:#4d2b3b;stroke:#ffe3eb}
+.map-pin-v2[data-globe-role="home"] .city-mark :is(.pin-hit,.pin-ring,.orbital-pin,.pin-core) {display:none}
+
+.agent-regional-bonuses {display:flex;flex-wrap:wrap;gap:3px 6px}
+.floating-agent-gear>.weapon-status {align-self:start}
+.floating-agent-gear>.agent-regional-bonuses {flex:1 1 0;min-inline-size:0}
+.agent-regional-bonus {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:1px 4px;
+  border-radius:3px;
+  background:#9e765632;
+  color:#f2d6a5;
+  font:500 11px/1.35 "Segoe UI",sans-serif;
+}
+.agent-regional-bonus.is-inactive {color:#c0b3c2;background:#a28ca019}
+.operation-map-brief .operation-region-brief-entry > span:nth-child(2) {display:grid;gap:2px}
+.operation-region-brief-entry small {font-size:11px;color:#cabdca}
+.operation-region-eta {margin-inline-start:auto;color:#edcc9b;font-size:11px}
+.city-art.city-art-regional {background:radial-gradient(ellipse at 63% 26%,#654050,#221b29 62%,#17151e)}
+.city-art-regional > .city-flag-art {
+  position:absolute;
+  inset:0 0 0 auto;
+  inline-size:65%;
+  block-size:100%;
+  object-fit:cover;
+  object-position:center;
+  opacity:.65;
+  mask-image:linear-gradient(90deg,transparent,#000 38%);
+}

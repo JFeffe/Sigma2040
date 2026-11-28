@@ -1,5 +1,7 @@
-import { app, BrowserWindow, Menu, protocol, session, shell } from 'electron';
+import { app, Menu, protocol, session, shell } from 'electron';
+import { fileURLToPath } from 'node:url';
 import { GAME_SCHEME, GAME_URL, isGameUrl, serveGame } from './protocol.mjs';
+import displayWindow from '../resources/app/display-window.cjs';
 
 const gameName = 'Shadow Mandate 2040';
 app.setName(gameName);
@@ -16,36 +18,39 @@ function allowClipboardWrite(webContents, permission, origin) {
     && isGameUrl(webContents?.getURL());
 }
 
-function createWindow() {
-  const window = new BrowserWindow({
+let display;
+async function createWindow() {
+  display = displayWindow.createDisplayWindow({
     title: gameName,
-    width: 1440,
-    height: 900,
     minWidth: 760,
     minHeight: 520,
-    backgroundColor: '#0b1220',
-    show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+    profile: app.getPath('userData'),
+    isGameFrame: url => isGameUrl(url) && new URL(url).pathname === '/',
+    webPreferences: {
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+      preload: fileURLToPath(new URL('./preload.cjs', import.meta.url)),
+    },
   });
 
-  window.webContents.on('will-navigate', (event, url) => {
+  const { contents } = display;
+  contents.on('will-navigate', (event, url) => {
     if (!isGameUrl(url)) event.preventDefault();
   });
-  window.webContents.setWindowOpenHandler(({ url }) => {
+  contents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://github.com/JFeffe/Sigma2040/compare/')) {
       void shell.openExternal(url).catch(() => {});
     }
     return { action: 'deny' };
   });
-  window.once('ready-to-show', () => window.show());
-  void window.loadURL(GAME_URL);
+  await contents.loadURL(GAME_URL);
+  display.show();
 }
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    const window = BrowserWindow.getAllWindows()[0];
+    const window = display?.window;
     if (!window) return;
     if (window.isMinimized()) window.restore();
     window.focus();
@@ -58,7 +63,10 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback, details) => {
       callback(allowClipboardWrite(contents, permission, details.requestingUrl));
     });
-    createWindow();
+    return createWindow();
+  }).catch(error => {
+    console.error(error);
+    app.quit();
   });
   app.on('window-all-closed', () => app.quit());
 }

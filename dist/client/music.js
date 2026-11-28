@@ -1,5 +1,6 @@
-import {readStorageItem} from './storage-keys.js?v=247';
-import {translateText} from './localization.js?v=247';
+import {readStorageItem} from './storage-keys.js?v=248';
+import {translateText} from './localization.js?v=248';
+import {settingsSlider,settingsToggle} from './settings-controls.js?v=248';
 const KEY='shadow-mandate-2040-music';
 export const TRACKS=[{title:'Ticking Shadows — A Cello Study',artist:'AICanvas',src:'ticking-shadows.mp3'},{title:'Steering Politics',artist:'Grand Project',src:'steering-politics.mp3'},{title:'The Perfect System',artist:'Grand Project',src:'the-perfect-system.mp3'}];
 let prefs={enabled:true,volume:20};
@@ -14,11 +15,10 @@ export async function startMusic(){unlocked=true;if(!prefs.enabled||document.hid
 export async function nextTrack(){if(!prefs.enabled||!unlocked||loading||fade||document.hidden)return;prepare();loading=true;const next=(index+1)%TRACKS.length,incoming=decks[1-current];incoming.src='./assets/music/'+TRACKS[next].src;incoming.volume=0;try{await incoming.play();if(!prefs.enabled||document.hidden){incoming.pause();return;}fade={elapsed:0,duration:decks[current].ended?1.5:4,next};started=true;}catch{incoming.pause();message='Piste indisponible. Réessayez la lecture.';announce();}finally{loading=false;}}
 export function setMusic(key,value){if(key==='enabled')prefs.enabled=!!value;else if(key==='volume')prefs.volume=Math.max(0,Math.min(100,Number(value)||0));try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{}gains();if(!prefs.enabled){decks.forEach(a=>a.pause());message='Musique désactivée.';announce();}else{startMusic();if(fade)decks[1-current].play().catch(()=>{});}}
 export function musicMarkup(){
- return `<section class="music-settings">
+ return `<section class="option-group music-settings">
   <h3>Musique d’ambiance</h3>
-  <label class="feedback-toggle"><input id="musicEnabled" type="checkbox" ${prefs.enabled?'checked':''}> Activer la musique</label>
-  <label class="settings-volume" for="musicVolume">Volume de la musique <output id="musicVolumeValue">${prefs.volume}%</output></label>
-  <input id="musicVolume" type="range" min="0" max="100" value="${prefs.volume}" ${prefs.enabled?'':'disabled'}>
+  ${settingsToggle('musicEnabled','Activer la musique',prefs.enabled)}
+  ${settingsSlider('musicVolume','Volume de la musique',prefs.volume,prefs.enabled)}
   <div class="music-now-playing"><p data-music-status role="status">${message}</p><button class="btn small" data-cmd="music-next" ${prefs.enabled?'':'disabled'}>Piste suivante</button></div>
   <details><summary>Crédits musicaux</summary>${TRACKS.map(t=>`<p>${t.title} — ${t.artist}</p>`).join('')}</details>
  </section>`;

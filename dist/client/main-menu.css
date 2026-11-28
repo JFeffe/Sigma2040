@@ -1,11 +1,13 @@
 @font-face{font-family:Oxanium;src:url('./assets/oxanium.ttf') format('truetype');font-weight:200 800;font-display:swap}
 .main-menu{--menu-title-width:min(470px,62dvh);position:fixed;inset:0;overflow:auto;overflow-x:hidden;color:#eef5fc}
-#app:has(>.menu-scene){isolation:isolate}
+/* The toolbar buttons slide outside the menu content during navigation. */
+html:has(#app>.menu-scene){overflow-x:clip;scrollbar-gutter:stable}
+#app:has(>.menu-scene){position:relative;isolation:isolate;--menu-toolbar-top:8px;--menu-toolbar-height:68px}
 .menu-scene{position:fixed;inset:0;overflow:hidden;isolation:isolate;z-index:-1;pointer-events:none;background:#080808}
-.menu-viewport{min-height:100dvh;overflow-x:clip}
+.menu-viewport{display:flow-root;min-height:100dvh;overflow-x:clip}
 .menu-chrome{
- position:fixed;top:clamp(14px,3vw,28px);right:clamp(18px,4vw,42px);z-index:5;
- display:grid;justify-items:end;gap:8px;
+ position:absolute;top:var(--menu-toolbar-top);right:clamp(18px,4vw,42px);z-index:8;
+ display:grid;align-content:center;justify-items:end;height:var(--menu-toolbar-height);
 }
 .menu-chrome [hidden]{display:none}
 .menu-particles{position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none}

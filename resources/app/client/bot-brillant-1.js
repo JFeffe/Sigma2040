@@ -1,8 +1,8 @@
-import {weaponOpportunity} from './bot-weapon.js?v=247';
-import {activeCaptives,rescueTargets} from './cell-variants.js?v=247';
-import {protectionShare} from './balance-rules.js?v=247';
-import {TECH,COUNTRY} from './data.js?v=247';
-import {campaignRules} from './campaign-rules.js?v=247';
+import {weaponOpportunity} from './bot-weapon.js?v=248';
+import {activeCaptives,rescueTargets} from './cell-variants.js?v=248';
+import {protectionShare} from './balance-rules.js?v=248';
+import {TECH,COUNTRY} from './data.js?v=248';
+import {campaignRules} from './campaign-rules.js?v=248';
 
 // A faction proposes multi-turn goals, reserves each chosen goal and assigns
 // complementary agents. All opponent evidence comes from public sightings.
@@ -19,7 +19,7 @@ export function planBB1Faction(s,id,E){
  const sighted=c=>new Set(Object.values(f.publicAgents).filter(a=>a.country===c&&(a.until??a.turn+2)>=s.turn).map(a=>a.faction));
  const progress=t=>proofs(t).length+2*Number(proofs(t).some(e=>e.verified))+3*Number(t.prepared);
  const reserved=(except=null)=>agents.filter(a=>a.id!==except&&memory.plans[a.id]?.type==='protect'&&memory.plans[a.id].deadline>=s.turn+1&&!(a.task&&!moving(a))&&at(a,memory.plans[a.id].country)&&!(f.defense[memory.plans[a.id].country]>=memory.plans[a.id].deadline)).reduce((sum,a)=>sum+Math.max(0,(memory.plans[a.id].reserved||0)-(moving(a)?a.task.remaining:0)*E.funding(f).income),0);
- const canActivate=(type,except=null)=>E.getTechSlots(s,id)<2&&f.budget-reserved(except)>=TECH[type].cost&&!f.tech.some(t=>t.type===type&&t.until>=s.turn);
+ const canActivate=(type,except=null)=>f.budget-reserved(except)>=TECH[type].cost&&!E.techCapacityError(s,type,id);
  const activate=type=>{if(!canActivate(type))return false;const player=s.player;s.player=id;try{E.activateTech(s,type,id);return true;}finally{s.player=player;}};
  const projected=(a,c,type,target)=>{
   // A future action uses a hypothetical own agent, not the hidden world state.
@@ -120,11 +120,9 @@ export function planBB1Faction(s,id,E){
    // Five extra credits can unlock one additional six-credit reinforcement.
    unlocked=Math.max(unlocked,boost);
   }
-  if(E.getTechSlots(s,id)<2){
-   if(queue().length&&agents.some(a=>!a.task&&a.country===id&&E.options(s,a.id,'analyze',queue()[0].id).chance<90))need=Math.max(need,reserved()+TECH.ai.cost);
-   if(agents.some(a=>!a.task&&targets.some(t=>t.country!==a.country&&E.options(s,a.id,'travel',t.country).duration>1)))need=Math.max(need,reserved()+TECH.logistics.cost);
-   if(agents.some(a=>jobs(a).some(j=>j.type==='surveil'&&j.o.duration>1)))need=Math.max(need,reserved()+TECH.relay.cost);
-  }
+  if(!E.techCapacityError(s,'ai',id)&&queue().length&&agents.some(a=>!a.task&&a.country===id&&E.options(s,a.id,'analyze',queue()[0].id).chance<90))need=Math.max(need,reserved()+TECH.ai.cost);
+  if(!E.techCapacityError(s,'logistics',id)&&agents.some(a=>!a.task&&targets.some(t=>t.country!==a.country&&E.options(s,a.id,'travel',t.country).duration>1)))need=Math.max(need,reserved()+TECH.logistics.cost);
+  if(!E.techCapacityError(s,'relay',id)&&agents.some(a=>jobs(a).some(j=>j.type==='surveil'&&j.o.duration>1)))need=Math.max(need,reserved()+TECH.relay.cost);
   favors.push({type:'funding',country:null,value:Math.min(funding.gain,Math.max(0,need-f.budget))*.9+unlocked-confidenceCharge(funding)});
  }
  favors.sort((a,b)=>b.value-a.value||a.type.localeCompare(b.type));
@@ -152,14 +150,14 @@ export function planBB1Faction(s,id,E){
   else if(a.exposure>=65&&!immediate&&a.country!==id)go(a,E.hasSafehouse(s,id,a.country)&&a.fatigue>=25?'fieldRest':'hide',null,'Récupérer une capacité d’intervention.');
  }
  // Process receipts with the home specialists before recruiting extra verifiers.
- // Leave one slot and six credits for field missions when buying ahead.
- if(E.getTechSlots(s,id)===0&&f.budget-reserved()>=TECH.ai.cost+6&&canActivate('ai')){
+ // Keep six credits available when buying a support before assigning missions.
+ if(f.budget-reserved()>=TECH.ai.cost+6&&canActivate('ai')){
   let benefit=0;const workers=agents.filter(a=>!a.task&&a.country===id).sort((a,b)=>b.stats[0]-a.stats[0]),receipts=queue().filter(e=>!E.analysisAgent(s,id,e.id));
   for(let i=0;workers.length&&i<Math.min(receipts.length,workers.length*TECH.ai.duration);i++)benefit+=Math.min(10,90-E.options(s,workers[i%workers.length].id,'analyze',receipts[i].id).chance)/10;
   if(f.leadResearch.progress===2&&s.turn<campaignRules(s).maxTurns&&s.suspects.some(t=>!t.arrested&&!f.known[t.id]&&t.cell!==3))benefit+=2;
   if(benefit>=2)activate('ai');
  }
- if(E.getTechSlots(s,id)===0&&f.budget-reserved()>=TECH.relay.cost+6&&canActivate('relay')&&targets.some(t=>t.locationUntil>=s.turn&&t.locationUntil<s.turn+2&&proofs(t).length>=2&&proofs(t).some(e=>e.verified)&&!agents.some(a=>!a.task&&a.country===t.country&&!E.options(s,a.id,'arrest',t.id).error)&&agents.some(a=>a.country===t.country&&(!a.task||a.task.remaining===1)&&(!t.prepared||a.task))))activate('relay');
+ if(E.moduleSlots(s,id).every(slot=>!slot)&&f.budget-reserved()>=TECH.relay.cost+6&&canActivate('relay')&&targets.some(t=>t.locationUntil>=s.turn&&t.locationUntil<s.turn+2&&proofs(t).length>=2&&proofs(t).some(e=>e.verified)&&!agents.some(a=>!a.task&&a.country===t.country&&!E.options(s,a.id,'arrest',t.id).error)&&agents.some(a=>a.country===t.country&&(!a.task||a.task.remaining===1)&&(!t.prepared||a.task))))activate('relay');
  for(const a of agents.filter(a=>!a.task&&a.country===id).sort((a,b)=>b.stats[0]-a.stats[0])){
   // Prefer the first verified proof of a dossier: it unlocks preparation and
   // the three-distinct-dossiers deduction. Authenticity is never inspected.
@@ -246,7 +244,7 @@ export function planBB1Faction(s,id,E){
      const value=(30+progress(t)*5+bonus+need)*chance/(distance+.5),competition=sighted(t.country).size*2;
      add(a,'travel',t.country,0,'Avancer un dossier avec une compétence utile à la prochaine étape.',goal,value-competition);
      // Logistics can make the guaranteed route faster; sneak never receives it.
-     const fast=distance>1&&E.getTechSlots(s,id)<2&&f.budget-reserved(a.id)>=TECH.logistics.cost;
+     const fast=distance>1&&canActivate('logistics',a.id);
      const arrival={...passport,duration:fast?distance-1:distance},legal=caseArrival(a,t,'travel',arrival);
      for(const paid of [false,true]){
       const route=E.options(s,a.id,'sneak',t.country,paid);if(route.error||paid&&(f.budget-6<reserved(a.id)||route.boostGain<7))continue;

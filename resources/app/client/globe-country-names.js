@@ -1,0 +1,33 @@
+import {gameLanguage} from './localization.js?v=248';
+
+// The map uses Natural Earth IDs. Intl.DisplayNames expects two-letter region codes.
+const regions={
+ AFG:'AF',AGO:'AO',ALB:'AL',ARE:'AE',ARG:'AR',ARM:'AM',ATA:'AQ',ATF:'TF',AUS:'AU',AUT:'AT',
+ AZE:'AZ',BDI:'BI',BEL:'BE',BEN:'BJ',BFA:'BF',BGD:'BD',BGR:'BG',BHS:'BS',BIH:'BA',BLR:'BY',
+ BLZ:'BZ',BOL:'BO',BRA:'BR',BRN:'BN',BTN:'BT',BWA:'BW',CAF:'CF',CAN:'CA',CHE:'CH',CHL:'CL',
+ CHN:'CN',CIV:'CI',CMR:'CM',COD:'CD',COG:'CG',COL:'CO',CRI:'CR',CUB:'CU',CYP:'CY',CZE:'CZ',
+ DEU:'DE',DJI:'DJ',DNK:'DK',DOM:'DO',DZA:'DZ',ECU:'EC',EGY:'EG',ERI:'ER',ESP:'ES',EST:'EE',
+ ETH:'ET',FIN:'FI',FJI:'FJ',FLK:'FK',FRA:'FR',GAB:'GA',GBR:'GB',GEO:'GE',GHA:'GH',GIN:'GN',
+ GMB:'GM',GNB:'GW',GNQ:'GQ',GRC:'GR',GRL:'GL',GTM:'GT',GUF:'GF',GUY:'GY',HND:'HN',HRV:'HR',
+ HTI:'HT',HUN:'HU',IDN:'ID',IND:'IN',IRL:'IE',IRN:'IR',IRQ:'IQ',ISL:'IS',ISR:'IL',ITA:'IT',
+ JAM:'JM',JOR:'JO',JPN:'JP',KAZ:'KZ',KEN:'KE',KGZ:'KG',KHM:'KH',KOR:'KR',KOS:'XK',KWT:'KW',
+ LAO:'LA',LBN:'LB',LBR:'LR',LBY:'LY',LKA:'LK',LSO:'LS',LTU:'LT',LUX:'LU',LVA:'LV',MAR:'MA',
+ MDA:'MD',MDG:'MG',MEX:'MX',MKD:'MK',MLI:'ML',MMR:'MM',MNE:'ME',MNG:'MN',MOZ:'MZ',MRT:'MR',
+ MWI:'MW',MYS:'MY',NAM:'NA',NCL:'NC',NER:'NE',NGA:'NG',NIC:'NI',NLD:'NL',NOR:'NO',NPL:'NP',
+ NZL:'NZ',OMN:'OM',PAK:'PK',PAN:'PA',PER:'PE',PHL:'PH',PNG:'PG',POL:'PL',PRI:'PR',PRK:'KP',
+ PRT:'PT',PRY:'PY',PSX:'PS',QAT:'QA',ROU:'RO',RUS:'RU',RWA:'RW',SAH:'EH',SAU:'SA',SDN:'SD',
+ SDS:'SS',SEN:'SN',SLB:'SB',SLE:'SL',SLV:'SV',SOM:'SO',SRB:'RS',SUR:'SR',SVK:'SK',SVN:'SI',
+ SWE:'SE',SWZ:'SZ',SYR:'SY',TCD:'TD',TGO:'TG',THA:'TH',TJK:'TJ',TKM:'TM',TLS:'TL',TTO:'TT',
+ TUN:'TN',TUR:'TR',TWN:'TW',TZA:'TZ',UGA:'UG',UKR:'UA',URY:'UY',USA:'US',UZB:'UZ',VEN:'VE',
+ VNM:'VN',VUT:'VU',YEM:'YE',ZAF:'ZA',ZMB:'ZM',ZWE:'ZW',
+};
+const names={
+ fr:new Intl.DisplayNames(['fr'],{type:'region'}),
+ en:new Intl.DisplayNames(['en'],{type:'region'})
+};
+export function mapCountryName(id){
+ const lang=gameLanguage();
+ if(id==='CYN')return lang==='fr'?'Chypre du Nord':'Northern Cyprus';
+ if(id==='SOL')return 'Somaliland';
+ return regions[id]?names[lang].of(regions[id]):id;
+}

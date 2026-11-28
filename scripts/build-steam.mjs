@@ -8,7 +8,7 @@ import { copyWindowsRuntime } from './windows-runtime.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'resources', 'app');
 const release = path.join(root, 'release');
-const runtimeFiles = ['package.json', 'main.cjs', 'preload.cjs', 'campaign-store.cjs', 'icon.png'];
+const runtimeFiles = ['package.json', 'main.cjs', 'preload.cjs', 'display-window.cjs', 'campaign-store.cjs', 'icon.png'];
 const productName = 'Shadow Mandate';
 const executable = productName + '.exe';
 
