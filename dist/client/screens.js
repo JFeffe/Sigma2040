@@ -1,34 +1,35 @@
-import {operationMapMarkup} from './draft-ui.js?v=249';
-import {regionViewButtons} from './globe-regions.js?v=249';
-import {operationCountries} from './operation-map.js?v=249';
-import {cellInfoBadge} from './cell-info.js?v=249';
-import {agentLocation} from './agent-location.js?v=249';
-import {agentReadings} from './agent-readings.js?v=249';
-import {attackDelayBanner} from './attack-delay-ui.js?v=249';
-import {countrySidebarActions,floatingAgentMarkup} from './country-operations.js?v=249';
-import {isCooperative,visibleTeam} from './cooperative.js?v=249';
-import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=249';
-import {isTutorial} from './tutorial-rules.js?v=249';
-import {recruitCard,recruitGrid,selectedRecruitSlots,recruitControls,visibleRecruits} from './recruit-selection.js?v=249';
-import {aiDifficultyControl} from './ai-difficulty.js?v=249';
-import {threatPanel} from './threats-ui.js?v=249';
-import {agentCapabilities,personnelPanel} from './personnel-ui.js?v=249';
-import {teamBalanceMarkup} from './team-balance.js?v=249';
-import {COOPERATION,cooperationRules} from './cooperation.js?v=249';
-import {technologyPanel} from './technology-ui.js?v=249';
-import {prestigeHistory} from './prestige.js?v=249';
-import {cooperationBadge,countryArtHeader,countrySignals,diplomacySignals} from './country-signals.js?v=249';
-import {suspectPortrait,SUSPECT_PROFILES,identityKnown} from './fracture-profiles.js?v=249';
-import {plotStage} from './fracture.js?v=249';
-import {activityRows,techUnavailable} from './experience.js?v=249';
-import {countryAgentExposure,evidenceSummary,nationalPanel,foreignProgress} from './command-ui.js?v=249';
-import {proofTitle} from './intelligence.js?v=249';
-import {countryOptions,statusBadge,availability,caseProgress,sortedCaseTargets} from './presentation.js?v=249';
-import {renderMap} from './map.js?v=249';
-import {cityArt,fullBody} from './visuals.js?v=249';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,TALENTS,STAT_NAMES,ACTIONS,CELLS,cellName,EVIDENCE_NAMES,TECH} from './data.js?v=249';
-import * as E from './engine.js?v=249';
-import {esc,icon,button,flag,nationalities,nationalityFlags,talentIcon,portrait,statlines,talents,brand,heading,formatScore,campaignHeading,foreignAgentsIcon,weaponStatus} from './ui.js?v=249';
+import {operationMapMarkup} from './draft-ui.js?v=250';
+import {regionViewButtons} from './globe-regions.js?v=250';
+import {operationCountries} from './operation-map.js?v=250';
+import {cellInfoBadge} from './cell-info.js?v=250';
+import {agentLocation} from './agent-location.js?v=250';
+import {agentReadings} from './agent-readings.js?v=250';
+import {attackDelayBanner} from './attack-delay-ui.js?v=250';
+import {countrySidebarActions,floatingAgentMarkup} from './country-operations.js?v=250';
+import {isCooperative,visibleTeam} from './cooperative.js?v=250';
+import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=250';
+import {isTutorial} from './tutorial-rules.js?v=250';
+import {recruitCard,recruitGrid,selectedRecruitSlots,recruitControls,visibleRecruits} from './recruit-selection.js?v=250';
+import {aiDifficultyControl} from './ai-difficulty.js?v=250';
+import {threatPanel} from './threats-ui.js?v=250';
+import {agentCapabilities,personnelPanel} from './personnel-ui.js?v=250';
+import {teamBalanceMarkup} from './team-balance.js?v=250';
+import {COOPERATION,cooperationRules} from './cooperation.js?v=250';
+import {technologyPanel} from './technology-ui.js?v=250';
+import {prestigeHistory} from './prestige.js?v=250';
+import {victoryPointBreakdown} from './campaign-stats.js?v=250';
+import {cooperationBadge,countryArtHeader,countrySignals,diplomacySignals} from './country-signals.js?v=250';
+import {suspectPortrait,SUSPECT_PROFILES,identityKnown} from './fracture-profiles.js?v=250';
+import {plotStage} from './fracture.js?v=250';
+import {activityRows,techUnavailable} from './experience.js?v=250';
+import {countryAgentExposure,evidenceSummary,nationalPanel,foreignProgress} from './command-ui.js?v=250';
+import {proofTitle} from './intelligence.js?v=250';
+import {countryOptions,statusBadge,availability,caseProgress,sortedCaseTargets} from './presentation.js?v=250';
+import {renderMap} from './map.js?v=250';
+import {cityArt,fullBody} from './visuals.js?v=250';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,TALENTS,STAT_NAMES,ACTIONS,CELLS,cellName,EVIDENCE_NAMES,TECH} from './data.js?v=250';
+import * as E from './engine.js?v=250';
+import {esc,icon,button,flag,nationalities,nationalityFlags,talentIcon,portrait,statlines,talents,brand,heading,formatScore,campaignHeading,foreignAgentsIcon,weaponStatus} from './ui.js?v=250';
 export function setupScreen(country,agents,hasSave,mp=null,aiDifficulty='bb2',gameMode='regular',operationMap=null,regionRules){const regularSetup=gameMode==='regular',choosingMap=regularSetup&&(mp?.chooseMap||!mp&&operationMap===false);return `<div class="setup-shell"><header>${brand()}<div class="classified"><span class="classified-access">ACCÈS RESTREINT</span><span class="classified-link">CONNEXION SÉCURISÉE</span></div></header><main class="setup-main">${mp?.header||''}${heading('','Opération Ligne de faille','')}<div class="setup-columns"><div class="setup-selection"><section class="setup-country"><div class="section-title"><h2><span>01</span> Choisir votre pays</h2></div><div class="country-grid">${COUNTRIES.filter(c=>c.power).map(c=>`<button class="nation ${c.id===country?'selected':''}" data-cmd="${mp?'mp-country':'country'}" data-id="${c.id}" ${mp?.locked||mp?.taken?.includes(c.id)?'disabled':''} aria-pressed="${c.id===country}">${flag(c.id)}<div><strong>${c.name}</strong></div>${c.id===country?icon('check'):''}</button>`).join('')}</div></section>${operationMapMarkup(operationMap,country,regionRules)}${choosingMap?'':['advanced','cooperative'].includes(gameMode)?`<p class="notice">${gameMode==='cooperative'?'Deux pays alliés, quatre agents chacun. Dossiers, preuves, contacts, mandats, planques et hack partagés. Victoire : 3 cellules et l’Architecte en 30 tours. Crise +3 par tour, +30 par attaque réussie. Budgets et diplomatie individuels. Le PNJ prépare ses ordres avant vous.':'Les PNJ complèteront les quatre pays participants.'}</p>`:`<div class="section-title"><h2><span>02</span> Composer votre unité</h2><span class="count">${agents.length} / 4 agents sélectionnés</span></div><div class="setup-roster-tools">${selectedRecruitSlots(agents,mp?'multi':'solo')}${recruitControls(mp?'multi':'solo')}</div>${recruitGrid(visibleRecruits(mp?'multi':'solo').map(a=>recruitCard(a,agents,mp?'multi':'solo',{regionRules,operationCountries:operationMap})))}`}</div><aside class="briefing panel">${['advanced','cooperative'].includes(gameMode)?`<div class="setup-brief"><h2>${gameMode==='cooperative'?'Deux pays, huit agents':'Quatre pays, seize agents'}</h2><p>Repêchez quatre agents, puis désignez le chef de votre équipe.</p></div>`:teamBalanceMarkup(agents)}${mp?'':`<div class="setup-game-options">${aiDifficultyControl(aiDifficulty)}</div>`}${mp?'':choosingMap||['advanced','cooperative'].includes(gameMode)?button('Confirmer mon pays','solo-confirm-country','primary setup-launch'):button('Lancer l’opération','start','primary setup-launch',agents.length!==4?'disabled':'')}</aside></div></main><footer>PROGRAMME SHADOW MANDATE / DIVISION RENSEIGNEMENT <span>2040 · LIGNE DE FAILLE</span></footer></div>`;}
 export function makeScreens(state,selectedCountry,selectedAgent,world,camera,locked=''){
 const f=state.factions[state.player];
@@ -165,23 +166,56 @@ function inquiryScreen(){
  </section>`;
 }
 function operationsScreen(){return `<div class="ops-layout technology-layout">${technologyPanel(state)}</div>`;}
-function countryRelation(c,index){
- const own=c.id===state.player,faction=state.factions[c.id],level=f.cooperation[c.id],relation=COOPERATION[level];
+function diplomacyPlace(c,{status='',buttonContent=false}={}){
  const playerName=state.multiplayer?.players?.find(p=>p.country===c.id)?.name;
+ const placeTag=buttonContent?'span':'header',copyTag=buttonContent?'span':'div',nameTag=buttonContent?'strong':'h3';
+ return `<${placeTag} class="campaign-place">
+  ${flag(c.id)}
+  <${copyTag} class="diplomacy-place-copy">
+   <${nameTag}>${esc(c.name)}</${nameTag}>
+   <span>${esc(c.city)}${playerName?` <span class="diplomacy-player">· ${esc(playerName)}</span>`:''}${c.id===state.player?' · Votre pays':''}</span>
+   ${status}
+  </${copyTag}>
+ </${placeTag}>`;
+}
+function diplomacyRacePoints(id,cooperative){
+ const score=state.factions[id].score;
+ const hiddenLedger=state.multiplayer&&!state.ended&&id!==state.player&&score>0;
+ const points=state.prestigeBreakdowns?.[id]??(hiddenLedger?null:victoryPointBreakdown(state,id));
+ const categories=[['Preuves',points?.proofs],['Arrestations',points?.arrests],['Protection',points?.protection]];
+ if(points?.other>0)categories.push(['Autres points',points.other]);
+ const unavailable='<span aria-hidden="true" title="Détail des points indisponible">—</span><span class="sr-only">Détail des points indisponible</span>';
+ return `<dl id="diplomacy-points-${id}" class="diplomacy-race-points" aria-label="${cooperative?'Prestige':'Points de victoire'}" hidden>
+  ${categories.map(([label,value])=>`<div><dt>${label}</dt><dd>${value===undefined?unavailable:`${formatScore(value)} <small>${cooperative?'pts':'PV'}</small>`}</dd></div>`).join('')}
+ </dl>`;
+}
+function superpowerStanding(c,index,leadingScore,cooperative){
+ const {score}=state.factions[c.id],own=c.id===state.player;
+ const share=leadingScore>0?Math.max(0,score)/leadingScore*100:0;
+ return `<article class="campaign-card diplomacy-race-row${own?' is-own':''}${score>0&&score===leadingScore?' is-leading':''}" data-country="${c.id}">
+  <button type="button" id="diplomacy-standing-${c.id}" class="diplomacy-race-toggle" aria-expanded="false" aria-controls="diplomacy-points-${c.id}">
+   <span class="diplomacy-rank" title="Classement par prestige">#${index+1}</span>
+   ${diplomacyPlace(c,{buttonContent:true})}
+   <span class="diplomacy-standing"><span class="sr-only">${cooperative?'Prestige':'Points de victoire'}</span><strong class="diplomacy-score">${formatScore(score)} <small>${cooperative?'pts':'PV'}</small></strong></span>
+  </button>
+  <div class="diplomacy-race-lane" aria-hidden="true">
+   <div class="campaign-city-image">${cityArt(c.id,c.art?'':'diplomacy-city-tile')}</div>
+   <div class="diplomacy-race-track"><span style="width:${share}%"></span></div>
+  </div>
+  ${own?button(icon('seal'),'nav','primary small diplomacy-government','data-id="government" aria-label="Gouvernement" title="Gouvernement"'):''}
+  ${diplomacyRacePoints(c.id,cooperative)}
+ </article>`;
+}
+function countryRelation(c){
+ const level=f.cooperation[c.id],relation=COOPERATION[level];
  const support=f.cyberSupport?.[c.id],cyber=E.cyberStatus(state,state.player,c.id);
  const sightings=Object.values(f.publicAgents).filter(a=>a.country===c.id&&(a.source!=='counter'||a.until>=state.turn));
- const relationStatus=c.power
-  ? `<div class="diplomacy-standing"><span class="sr-only">Prestige</span><strong class="diplomacy-score">${formatScore(faction.score)} <small>pts</small></strong></div>`
-  : `<div class="diplomacy-standing"><span class="sr-only">Coopération des autorités</span>${cooperationBadge(level)}</div>`;
- const cyberStatus=!c.power&&cyber.until>=state.turn?`<div class="diplomacy-support">
+ const relationStatus=`<div class="diplomacy-standing"><span class="sr-only">Coopération des autorités</span>${cooperationBadge(level)}</div>`;
+ const cyberStatus=cyber.until>=state.turn?`<div class="diplomacy-support">
   ${icon('terminal')} <span>${cyber.active?'Hack actif':'Hack planifié'} · jusqu’à T${cyber.until}</span>
   ${support?.until>=state.turn?'':'<small>Géré par l’équipe alliée</small>'}
  </div>`:'';
- const actions=`<div class="diplomacy-actions">
-  ${button(icon('world')+' <span class="diplomacy-control-label">Voir le pays</span>','map-country','small',`data-id="${c.id}" aria-label="Voir le pays" title="Voir le pays"`)}
-  ${own?button(icon('seal'),'nav','primary small','data-id="government" aria-label="Gouvernement" title="Gouvernement"'):''}
- </div>`;
- const territoryDetails=c.power?'':`
+ const territoryDetails=`
    <dl>
     ${relation?`<div><dt>Appui des autorités</dt><dd>Mandat : ${relation.mandate>0?'+':''}${relation.mandate} points · Localisation et arrestation avec mandat : ${relation.field>0?'+':''}${relation.field} points${level===4?' · Surveillance +1 tour':''}</dd></div>`:''}
     <div><dt>Exposition de vos agents</dt><dd>${countryAgentExposure(state,c.id)||'Aucun agent sur place'}</dd></div>
@@ -193,21 +227,12 @@ function countryRelation(c,index){
     <small>Dernière observation connue ; mission et position actuelle non confirmées.</small></div>`:'<p>Aucune présence étrangère signalée.</p>'}`;
  return `<article class="campaign-card diplomacy-card" data-country="${c.id}">
   <div class="campaign-card-art diplomacy-art">
-   <div class="campaign-city-image" aria-hidden="true">${cityArt(c.id,c.power&&!c.art?'diplomacy-city-tile':'')}</div>
-   ${c.power?`<span class="diplomacy-rank" title="Classement par prestige">#${index+1}</span>`:''}
-   <header class="campaign-place">
-    ${flag(c.id)}
-    <div class="diplomacy-place-copy">
-     <h3>${esc(c.name)}</h3>
-     <span>${esc(c.city)}${playerName?` <span class="diplomacy-player">· ${esc(playerName)}</span>`:''}${own?' · Votre pays':''}</span>
-     ${c.power?'':relationStatus}
-    </div>
-   </header>
-   ${c.power?relationStatus:''}
+   <div class="campaign-city-image" aria-hidden="true">${cityArt(c.id)}</div>
+   ${diplomacyPlace(c,{status:relationStatus})}
   </div>
   <div class="diplomacy-card-body">
-   ${!c.power?`<div class="diplomacy-signals" role="group" aria-label="Indicateurs du pays">${diplomacySignals(state,c.id)}</div>`:''}
-   ${actions}
+   <div class="diplomacy-signals" role="group" aria-label="Indicateurs du pays">${diplomacySignals(state,c.id)}</div>
+   <div class="diplomacy-actions">${button(icon('world')+' <span class="diplomacy-control-label">Voir le pays</span>','map-country','small',`data-id="${c.id}" aria-label="Voir le pays" title="Voir le pays"`)}</div>
    <details class="campaign-disclosure diplomacy-details">
     <summary title="Détails" aria-label="Détails"><span class="diplomacy-control-label">Détails</span></summary>
     <div class="diplomacy-detail-content">
@@ -221,14 +246,25 @@ function countryRelation(c,index){
 }
 function diplomacyScreen(){
  const powers=COUNTRIES.filter(c=>c.power&&state.factions[c.id]).sort((a,b)=>state.factions[b.id].score-state.factions[a.id].score);
+ const cooperative=isCooperative(state),leadingScore=powers.length?state.factions[powers[0].id].score:0;
+ const gap=leadingScore-f.score,sharedLead=powers.length>1&&state.factions[powers[1].id].score===leadingScore;
+ const raceStatus=!cooperative&&powers.length>1?`<div class="diplomacy-race-status">
+  ${gap>0?`<strong>${formatScore(gap)} <span>PV</span></strong><small>d’écart avec la tête</small>`:`<strong>${sharedLead?'Égalité en tête':'En tête'}</strong><small>${formatScore(leadingScore)} <span>PV</span></small>`}
+ </div>`:'';
  return `<section class="campaign-panel diplomacy-overview" aria-labelledby="diplomacyTitle">
   ${campaignHeading('diplomacyTitle','seal','Diplomatie',`<div class="diplomacy-tools">
    <details class="campaign-disclosure diplomacy-rules">
     <summary>Détails de la coopération</summary><div class="diplomacy-detail-content">${cooperationRules}</div>
    </details>
   </div>`)}
-  <div class="diplomacy-columns">
-   <section class="diplomacy-group diplomacy-powers"><h2>Superpuissances <small>Classées par prestige</small></h2><div class="campaign-grid">${powers.map(countryRelation).join('')}</div></section>
+  <div class="diplomacy-groups">
+   <section class="diplomacy-group diplomacy-powers">
+    <div class="diplomacy-race-heading">
+     <div><h2>${cooperative?'Prestige des superpuissances':'Course à la victoire'}</h2><p>Superpuissances classées par prestige${cooperative?'':' · Points de victoire'}</p></div>
+     ${raceStatus}
+    </div>
+    <div class="diplomacy-race-list">${powers.map((c,index)=>superpowerStanding(c,index,leadingScore,cooperative)).join('')}</div>
+   </section>
    <section class="diplomacy-group diplomacy-countries"><h2>Autres pays <small>Hors classement</small></h2><div class="campaign-grid">${operationCountries(state).map(countryRelation).join('')}</div></section>
   </div>
  </section>`;

@@ -1,16 +1,16 @@
-import {languageSettingsMarkup,translateText} from './localization.js?v=249';
-import {readStorageItem} from './storage-keys.js?v=249';
-import {applyGraphics,graphicsMarkup} from './graphics.js?v=249';
-import {musicMarkup} from './music.js?v=249';
-import {settingsSelect,settingsSlider,settingsToggle} from './settings-controls.js?v=249';
-import {applyTextSize,desktopDisplayMarkup,hasDesktopDisplay} from './desktop-display.js?v=249';
-import {playSound,preloadLogoSound} from './sound-cues.js?v=249';
-import {threatStatus} from './threat-status.js?v=249';
-import {agentReadings,readingChange} from './agent-readings.js?v=249';
-import * as E from './engine.js?v=249';
-import {COUNTRY,TECH} from './data.js?v=249';
-import {proofTitle} from './intelligence.js?v=249';
-import {esc,button,portrait,icon} from './ui.js?v=249';
+import {languageSettingsMarkup,translateText} from './localization.js?v=250';
+import {readStorageItem} from './storage-keys.js?v=250';
+import {applyGraphics,graphicsMarkup} from './graphics.js?v=250';
+import {musicMarkup} from './music.js?v=250';
+import {settingsSelect,settingsSlider,settingsToggle} from './settings-controls.js?v=250';
+import {applyTextSize,desktopDisplayMarkup,hasDesktopDisplay} from './desktop-display.js?v=250';
+import {playSound,preloadLogoSound} from './sound-cues.js?v=250';
+import {threatStatus} from './threat-status.js?v=250';
+import {agentReadings,readingChange} from './agent-readings.js?v=250';
+import * as E from './engine.js?v=250';
+import {COUNTRY,TECH} from './data.js?v=250';
+import {proofTitle} from './intelligence.js?v=250';
+import {esc,button,portrait,icon} from './ui.js?v=250';
 const PREF='shadow-mandate-2040-feedback-settings';
 const textSizes=[100,115,130,150];
 let prefs={sound:false,volume:25,motion:'system',infoBar:true,textSize:100};
@@ -143,6 +143,7 @@ export function updatePreference(key,value){
  if(key==='infoBar')prefs.infoBar=!!value;
  if(key==='textSize'&&textSizes.includes(Number(value)))prefs.textSize=Number(value);
  try{localStorage.setItem(PREF,JSON.stringify(prefs));}catch{}
+ if(key==='sound'||key==='volume')preloadLogoCue();
  applyPreferences();
 }
 export function settingsMarkup({tab='general',saves='',navigation=''}={}){

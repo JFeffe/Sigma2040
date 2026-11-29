@@ -16,6 +16,52 @@ test('Shared defense awards survive log truncation and save reload, without doub
 test('Old saves preserve prestige as an undated balance; invalid history is rejected',()=>{
  const s=fresh();delete s.prestigeLedger;s.factions.FR.score=12;const restored=E.validateSave(s);assert.deepEqual(restored.prestigeLedger.map(e=>[e.faction,e.points,e.turn]),[['FR',12,null]]);restored.prestigeLedger[0].points=-1;assert.throws(()=>E.validateSave(restored));
 });
+
+function racePoints(state,country){
+ const html=makeScreens(state,state.player,null,[],createCamera()).diplomacy();
+ return html.match(new RegExp(`<dl id="diplomacy-points-${country}"[^>]*hidden>[\\s\\S]*?</dl>`))?.[0]||'';
+}
+
+test('The race shows real victory points by category without sharing foreign ledger entries',()=>{
+ const s=fresh();
+ s.factions.FR.score=12;
+ s.factions.US.score=4;
+ s.prestigeLedger=[
+  {key:'proof:p0:FR',faction:'FR',turn:1,points:2,reason:'preuve vérifiée'},
+  {key:'loc:s0',faction:'FR',turn:1,points:2,reason:'localisation décisive'},
+  {key:'prep:s0',faction:'FR',turn:1,points:2,reason:'préparation de l’arrestation'},
+  {key:'arrest:s0',faction:'FR',turn:1,points:2,reason:'interpellation'},
+  {key:'attack0:FR',faction:'FR',turn:1,points:2,reason:'attentat déjoué'},
+  {key:'rescue:captive-0',faction:'FR',turn:1,points:2,reason:'libération'},
+  {key:'attack1:US',faction:'US',turn:1,points:4,reason:'attentat déjoué : cible étrangère privée'},
+ ];
+ const ownPoints=racePoints(s,'FR');
+ assert.match(ownPoints,/<dt>Preuves<\/dt><dd>2 <small>PV/);
+ assert.match(ownPoints,/<dt>Arrestations<\/dt><dd>6 <small>PV/);
+ assert.match(ownPoints,/<dt>Protection<\/dt><dd>2 <small>PV/);
+ assert.match(ownPoints,/<dt>Autres points<\/dt><dd>2 <small>PV/);
+
+ const view=playerView({game:s,offers:[]},'FR');
+ assert.deepEqual(view.prestigeBreakdowns.US,{proofs:0,arrests:0,protection:4,other:0});
+ assert.ok(view.prestigeLedger.every(entry=>entry.faction==='FR'));
+ assert.doesNotMatch(JSON.stringify(view),/cible étrangère privée/);
+ assert.match(racePoints(view,'US'),/<dt>Protection<\/dt><dd>4 <small>PV/);
+});
+
+test('The race preserves older balances and identifies unavailable foreign categories',()=>{
+ const s=fresh();
+ delete s.prestigeLedger;
+ s.factions.US.score=5;
+ const restored=E.validateSave(s);
+ assert.match(racePoints(restored,'US'),/<dt>Autres points<\/dt><dd>5 <small>PV/);
+
+ const oldView=playerView({game:restored,offers:[]},'FR');
+ delete oldView.prestigeBreakdowns;
+ const points=racePoints(oldView,'US');
+ assert.equal((points.match(/>—<\/span>/g)||[]).length,3);
+ assert.doesNotMatch(points,/Autres points|<dd>0/);
+});
+
 test('New shell replaces old panels, preserves news links and requested navigation order',()=>{
  const s=fresh(),world=makeScreens(s,'FR',null,[],createCamera()).world(),html=gameShell(s,'world',world,false);
  assert.ok(html.includes('news-ticker'));assert.ok(!html.includes('intel-rail'));assert.ok(!html.includes('nouveauté'));assert.ok(html.includes('data-id="journal"'));

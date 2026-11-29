@@ -1,8 +1,8 @@
-import {weaponOpportunity} from './bot-weapon.js?v=249';
-import {activeCaptives,rescueTargets} from './cell-variants.js?v=249';
-import {protectionShare} from './balance-rules.js?v=249';
-import {TECH,COUNTRY} from './data.js?v=249';
-import {campaignRules} from './campaign-rules.js?v=249';
+import {weaponOpportunity} from './bot-weapon.js?v=250';
+import {activeCaptives,rescueTargets} from './cell-variants.js?v=250';
+import {protectionShare} from './balance-rules.js?v=250';
+import {TECH,COUNTRY} from './data.js?v=250';
+import {campaignRules} from './campaign-rules.js?v=250';
 
 // A faction proposes multi-turn goals, reserves each chosen goal and assigns
 // complementary agents. All opponent evidence comes from public sightings.

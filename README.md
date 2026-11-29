@@ -1,5 +1,11 @@
 # Shadow Mandate 2040
 
+## Build 250 — Burgundy shutters and victory-point breakdowns
+
+**[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/a18de27b3c76b4bd7aa34182e010c5b6529fee90...build-250)
+
+Start or resume a campaign with burgundy shutters and the main-menu whoosh. In Diplomacy, select a country in the Race to victory to see its points from evidence, arrests and protection.
+
 ## Build 249 — Burgundy orbital globe and shared game client
 
 **[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/49210a313878dea921afb70940f669f5589488ae...build-249)

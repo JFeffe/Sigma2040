@@ -1,9 +1,9 @@
-import {enemyReport} from './enemy-stats.js?v=249';
-import {agentReadings} from './agent-readings.js?v=249';
-import {locationExpiry} from './engine.js?v=249';
-import {dataTable} from './data-tables.js?v=249';
-import {ACTIONS,STAT_NAMES,COUNTRY,TECH} from './data.js?v=249';
-import {esc,flag,formatScore,icon,portrait,countryOption,countrySelect} from './ui.js?v=249';
+import {enemyReport} from './enemy-stats.js?v=250';
+import {agentReadings} from './agent-readings.js?v=250';
+import {locationExpiry} from './engine.js?v=250';
+import {dataTable} from './data-tables.js?v=250';
+import {ACTIONS,STAT_NAMES,COUNTRY,TECH} from './data.js?v=250';
+import {esc,flag,formatScore,icon,portrait,countryOption,countrySelect} from './ui.js?v=250';
 const emptyRow=()=>({count:0,success:0,failed:0,stopped:0,cost:0,fatigue:0,exposure:0,chance:0,rolls:0,prestige:0});
 function addResult(v,r){v.count++;v.success+=+(r.status==='RÉUSSITE');v.failed+=+(r.status==='ÉCHEC');v.stopped+=+(r.status==='INTERROMPUE');for(const key of ['cost','fatigue','exposure','prestige'])v[key]=(v[key]||0)+(r[key]||0);if(!ACTIONS[r.type].safe&&r.status!=='INTERROMPUE'&&Number.isFinite(r.chance)){v.rolls++;v.chance+=r.chance;}}
 export function recordOperation(s,r){
@@ -59,6 +59,11 @@ export function protectionScoreBreakdown(s,faction){
  return `<h2>Détail des points de protection · ${esc(COUNTRY[faction].name)}</h2>${dataTable(['Tour','Région protégée','Attaque',...(s.ended?['Pays participants']:[]),'Votre part de prestige'],rows,'Répartition du prestige de protection')}<p class="muted">Parts réellement attribuées à votre pays ; les points des anciennes attaques restent conservés. Une protection sans attaque déjouée ne rapporte aucun point.</p>`;
 }
 export function contributionBreakdown(s,faction){const result={protection:0,proofs:0,arrests:0,rescues:0,rescued:0,other:0,defended:0};for(const e of s.prestigeLedger||[]){if(e.faction!==faction)continue;const category=e.key.startsWith('rescue:captive-')?'rescues':e.reason.startsWith('attentat déjoué')?'protection':e.key.startsWith('proof:')||e.reason.toLowerCase().includes('preuve')?'proofs':/arrestation|interpellation|localisation|préparation/i.test(e.reason)?'arrests':'other';result[category]+=e.points;if(category==='protection')result.defended++;if(category==='rescues')result.rescued++;}return result;}
+export function victoryPointBreakdown(s,faction){
+ const {proofs,arrests,protection}=contributionBreakdown(s,faction);
+ const other=Math.max(0,s.factions[faction].score-proofs-arrests-protection);
+ return {proofs,arrests,protection,other};
+}
 export function investigationProgress(s,faction,t){const f=s.factions[faction],k=f?.known?.[t.id],proofs=(f?.evidence||[]).filter(e=>!e.contested&&s.proofs.some(p=>p.id===e.id&&p.suspect===t.id));const ownArrest=t.arrestedBy===faction;return [!!k&&!!f.access[t.country],proofs.length>=2,proofs.some(e=>e.verified),!!k?.prepared&&(locationExpiry(s,faction,t.id)>=s.turn||ownArrest),ownArrest].filter(Boolean).length*20;}
 export function operationTotals(s,faction){const entries=Object.entries(s.campaignStats?.factions?.[faction]||{}).filter(([k])=>ACTIONS[k]),totals={count:0,success:0,failed:0,stopped:0,cost:0,rolls:0,chance:0,randomSuccess:0};for(const [k,v] of entries){for(const field of ['count','success','failed','stopped','cost','rolls','chance'])totals[field]+=v[field]||0;if(!ACTIONS[k].safe)totals.randomSuccess+=v.success;}return totals;}
 const rate=v=>v.success+v.failed?Math.round(v.success/(v.success+v.failed)*100):null;

@@ -1,5 +1,5 @@
-import {readStorageItem} from './storage-keys.js?v=249';
-import {mountRelief} from './orbital-relief.js?v=249';
+import {readStorageItem} from './storage-keys.js?v=250';
+import {mountRelief} from './orbital-relief.js?v=250';
 
 const appearanceKey='shadow-mandate-2040-globe-view';
 const radians=Math.PI/180;

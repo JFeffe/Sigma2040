@@ -1,5 +1,5 @@
-import {COUNTRIES,COUNTRY} from './data.js?v=249';
-import {esc} from './ui.js?v=249';
+import {COUNTRIES,COUNTRY} from './data.js?v=250';
+import {esc} from './ui.js?v=250';
 export function cityArt(id,extra=''){
  const i=COUNTRIES.findIndex(c=>c.id===id),c=COUNTRY[id];
  const caption=`<div class="city-caption"><strong>${esc(c.city)}</strong><span>2040 / ${c.id}</span></div>`;
@@ -38,9 +38,9 @@ export function fullBody(agent,{alignTop=false,profile=false}={}){
   const [asset,cropX,profileFrame]=body;
   const viewBox=profile?profileFrame:'187 0 650 1536';
   const characterX=profile?0:187-cropX;
-  const scenery=profile?'':'<image href="./assets/agent-full-background.png?v=249" width="1024" height="1536" class="agent-body-background"/>';
-  return `<svg class="full-body iris-body agent-cutout" viewBox="${viewBox}" role="img" aria-label="${label}" preserveAspectRatio="${alignment}">${scenery}<image href="./assets/${asset}?v=249" x="${characterX}" width="1024" height="1536" class="agent-body-foreground"/></svg>`;
+  const scenery=profile?'':'<image href="./assets/agent-full-background.png?v=250" width="1024" height="1536" class="agent-body-background"/>';
+  return `<svg class="full-body iris-body agent-cutout" viewBox="${viewBox}" role="img" aria-label="${label}" preserveAspectRatio="${alignment}">${scenery}<image href="./assets/${asset}?v=250" x="${characterX}" width="1024" height="1536" class="agent-body-foreground"/></svg>`;
  }
  const i=agent.portrait??0,col=i%6,row=Math.floor(i/6),y=row?524:0,h=row?500:524;
- return `<svg class="full-body" viewBox="${col*256} ${y} 256 ${h}" preserveAspectRatio="${alignment}" role="img" aria-label="${label}"><image href="./assets/agent-bodies.png?v=249" width="1536" height="1024"/></svg>`;
+ return `<svg class="full-body" viewBox="${col*256} ${y} 256 ${h}" preserveAspectRatio="${alignment}" role="img" aria-label="${label}"><image href="./assets/agent-bodies.png?v=250" width="1536" height="1024"/></svg>`;
 }

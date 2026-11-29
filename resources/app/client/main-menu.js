@@ -1,13 +1,13 @@
-import {hasReviewedPatchNotes,unreadPatchCount} from './patch-notes.js?v=249';
-import {AI_LEVELS} from './ai-difficulty.js?v=249';
-import {BUILD_VERSION} from './build-version.js?v=249';
-import {menuTitleMarkup} from './menu-title.js?v=249';
-import {campaignRules} from './campaign-rules.js?v=249';
-import {renderRatio} from './graphics.js?v=249';
-import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=249';
-import {hasDesktopDisplay} from './desktop-display.js?v=249';
-import {brand,button,esc,icon} from './ui.js?v=249';
-import {COUNTRY} from './data.js?v=249';
+import {hasReviewedPatchNotes,unreadPatchCount} from './patch-notes.js?v=250';
+import {AI_LEVELS} from './ai-difficulty.js?v=250';
+import {BUILD_VERSION} from './build-version.js?v=250';
+import {menuTitleMarkup} from './menu-title.js?v=250';
+import {campaignRules} from './campaign-rules.js?v=250';
+import {renderRatio} from './graphics.js?v=250';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=250';
+import {hasDesktopDisplay} from './desktop-display.js?v=250';
+import {brand,button,esc,icon} from './ui.js?v=250';
+import {COUNTRY} from './data.js?v=250';
 export function menuChromeMarkup(){
  const build=`<button type="button" class="menu-build" data-cmd="patch-notes">BUILD ${BUILD_VERSION}</button>`;
  return `<div class="menu-chrome">${build}${button(icon('arrow')+'<span>Retour</span>','menu-back','small command-back')}</div>`;
@@ -61,6 +61,45 @@ export function slideMenuPage(panel, entering, direction=1){
   fill:'both'
  });
  return animation.finished.catch(()=>{}).finally(()=>animation.cancel());
+}
+
+export async function wipeCampaignEntry(update,duration){
+ const mask=document.createElement('div');
+ mask.className='campaign-entry-wipe';
+ mask.setAttribute('aria-hidden','true');
+ const strips=[document.createElement('i'),document.createElement('i')];
+ mask.append(...strips);
+ document.body.append(mask);
+ const close=Math.round(duration*.44);
+ const hold=Math.round(duration*.06);
+ const open=duration-close-hold;
+ const center={transform:'translateX(0)'};
+ const outside=[{transform:'translateX(-101%)'},{transform:'translateX(101%)'}];
+ let animations=[];
+ async function move(opening,phaseDuration,easing){
+  animations.forEach(animation=>animation.cancel());
+  animations=[];
+  for(const [index,strip] of strips.entries()){
+   const frames=opening?[center,outside[1-index]]:[outside[index],center];
+   animations.push(strip.animate(frames,{duration:phaseDuration,easing,fill:'both'}));
+  }
+  let timeout;
+  try{
+   const deadline=new Promise(resolve=>{timeout=setTimeout(resolve,phaseDuration+28);});
+   await Promise.race([Promise.all(animations.map(animation=>animation.finished)),deadline]);
+   // The screen change still needs full coverage if animation frames are throttled.
+   for(const animation of animations)if(animation.playState!=='finished')animation.finish();
+  }finally{clearTimeout(timeout);}
+ }
+ try{
+  await move(false,close,'cubic-bezier(.24,.72,.27,1)').catch(()=>mask.remove());
+  if(!update()||!mask.isConnected||menuMotionReduced())return;
+  await new Promise(resolve=>setTimeout(resolve,hold));
+  await move(true,open,'cubic-bezier(.48,.01,.4,1)').catch(()=>{});
+ }finally{
+  mask.remove();
+  animations.forEach(animation=>animation.cancel());
+ }
 }
 
 const studioDuration=5000;

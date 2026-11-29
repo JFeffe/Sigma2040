@@ -1,12 +1,12 @@
-import {selectOperationMap} from './operation-map.js?v=249';
-import {threatAnnounced} from './fracture.js?v=249';
-import {AI_LEVELS,normalizeAI} from './ai-difficulty.js?v=249';
-import {GAME_MODES,usesDraft,participantCount,selectParticipants,createDraft,validateDraft,publicDraft,draftCountry,pickDraftAgent,advanceNpcDraft,sameTeam} from './game-setup.js?v=249';
-import {recordAgentCondition} from './campaign-stats.js?v=249';
-import {assignDeployment} from './deployment.js?v=249';
-import {startClock} from './campaign-clock.js?v=249';
-import * as E from './engine.js?v=249';
-import {COUNTRIES, DEFAULT_TEAM_IDS, ROSTER, ACTIONS, TECH} from './data.js?v=249';
+import {selectOperationMap} from './operation-map.js?v=250';
+import {threatAnnounced} from './fracture.js?v=250';
+import {AI_LEVELS,normalizeAI} from './ai-difficulty.js?v=250';
+import {GAME_MODES,usesDraft,participantCount,selectParticipants,createDraft,validateDraft,publicDraft,draftCountry,pickDraftAgent,advanceNpcDraft,sameTeam} from './game-setup.js?v=250';
+import {recordAgentCondition,victoryPointBreakdown} from './campaign-stats.js?v=250';
+import {assignDeployment} from './deployment.js?v=250';
+import {startClock} from './campaign-clock.js?v=250';
+import * as E from './engine.js?v=250';
+import {COUNTRIES, DEFAULT_TEAM_IDS, ROSTER, ACTIONS, TECH} from './data.js?v=250';
 export const PROTOCOL=20;
 export const playingMembers=room=>room.members.filter(m=>!m.observer);
 const powers=COUNTRIES.filter(c=>c.power).map(c=>c.id);
@@ -119,6 +119,7 @@ export function playerView(room,country){
   agents:copy([...s.agents.filter(a=>a.faction===country),...(s.ended||coop?s.agents.filter(a=>a.faction!==country):[])]),
   suspects:s.suspects.map(t=>{const k=f.known[t.id];return {id:t.id,...(t.templateId?{templateId:t.templateId}:{}),cell:t.cell,name:t.name,role:t.role,arrested:t.arrested,arrestedBy:t.arrestedBy||null,...(s.ended&&t.arrestedTurn?{arrestedTurn:t.arrestedTurn}:{}),country:k?.country||null};}),
   proofs:s.proofs.map(p=>({id:p.id,suspect:p.suspect,...(p.templateId?{templateId:p.templateId}:{}),source:p.source,...(f.evidence.some(e=>e.id===p.id)?{foundBy:p.foundBy}: {})})),
+  prestigeBreakdowns:Object.fromEntries(Object.keys(s.factions).map(id=>[id,victoryPointBreakdown(s,id)])),
   prestigeLedger:copy((s.prestigeLedger||[]).filter(e=>s.ended||e.faction===country)),plots:copy(s.plots.filter(p=>p.resolved||threatAnnounced(s,p))),logs:copy(s.logs.filter(l=>coop||!l.faction||l.faction===country)),
   event:copy(s.eventsByFaction?.[country]||null),requests:copy(s.requestsByFaction?.[country]||[]),
   recruitments:copy(s.recruitments.filter(r=>r.faction===country)),operationReports:copy((s.operationReports||[]).filter(r=>r.faction===country||!r.faction&&ownIds.has(r.agentId))),

@@ -1,6 +1,6 @@
-import {DISPLAY_ROSTER,STAT_NAMES,TALENTS,ACTIONS,regionalAgentProfile} from './data.js?v=249';
-import {esc,icon,nationalityFlags,talentBadge,talentDescription,talentIcon,portrait,sortedTalents,regionalBonusLabels} from './ui.js?v=249';
-import {fullBody} from './visuals.js?v=249';
+import {DISPLAY_ROSTER,STAT_NAMES,TALENTS,ACTIONS,regionalAgentProfile} from './data.js?v=250';
+import {esc,icon,nationalityFlags,talentBadge,talentDescription,talentIcon,portrait,sortedTalents,regionalBonusLabels} from './ui.js?v=250';
+import {fullBody} from './visuals.js?v=250';
 const maxTalents=3;
 const talentOptions=Object.keys(TALENTS).filter(id=>id!=='chef');
 const defaultFilters=()=>({sort:'default',talents:new Set(),availableOnly:false});

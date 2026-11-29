@@ -1,14 +1,14 @@
-import {operationCountries} from './operation-map.js?v=249';
-import {isNpcTutorial} from './tutorial-mode.js?v=249';
-import {isTutorial,tutorialObjective} from './tutorial-rules.js?v=249';
-import {inquiryIndicator} from './inquiry-notifications.js?v=249';
-import {threatStatus} from './threat-status.js?v=249';
-import {campaignRules} from './campaign-rules.js?v=249';
-import {clockMarkup} from './campaign-clock.js?v=249';
-import {newsTicker} from './news.js?v=249';
-import {funding,moduleSlots,headquartersOccupants,governmentOptions,visiblePlots} from './engine.js?v=249';
-import {COUNTRY} from './data.js?v=249';
-import {icon,button,flag,brand,formatScore,esc} from './ui.js?v=249';
+import {operationCountries} from './operation-map.js?v=250';
+import {isNpcTutorial} from './tutorial-mode.js?v=250';
+import {isTutorial,tutorialObjective} from './tutorial-rules.js?v=250';
+import {inquiryIndicator} from './inquiry-notifications.js?v=250';
+import {threatStatus} from './threat-status.js?v=250';
+import {campaignRules} from './campaign-rules.js?v=250';
+import {clockMarkup} from './campaign-clock.js?v=250';
+import {newsTicker} from './news.js?v=250';
+import {funding,moduleSlots,headquartersOccupants,governmentOptions,visiblePlots} from './engine.js?v=250';
+import {COUNTRY} from './data.js?v=250';
+import {icon,button,flag,brand,formatScore,esc} from './ui.js?v=250';
 export function navigationAvailability(state,unreadInquiry=false,dismissed={}){
  if(state.ended||isTutorial(state)&&!isNpcTutorial(state))return {};
  const count=threatStatus(state).uncovered.length;

@@ -1,8 +1,8 @@
-import {COUNTRY} from './data.js?v=249';
-import {cyberStatus,hasSafehouse} from './engine.js?v=249';
-import {COOPERATION,cooperationTable} from './cooperation.js?v=249';
-import {cityArt} from './visuals.js?v=249';
-import {esc,flag,icon,levelBars} from './ui.js?v=249';
+import {COUNTRY} from './data.js?v=250';
+import {cyberStatus,hasSafehouse} from './engine.js?v=250';
+import {COOPERATION,cooperationTable} from './cooperation.js?v=250';
+import {cityArt} from './visuals.js?v=250';
+import {esc,flag,icon,levelBars} from './ui.js?v=250';
 export function cooperationBadge(level){
  const relation=COOPERATION[level];
  return relation?`<strong class="diplomacy-level" data-level="${level}">${levelBars(level)}<span>${relation.name}</span></strong>`:'—';

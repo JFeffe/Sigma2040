@@ -42,8 +42,11 @@ test('Sidebar shows agent details on selection, superpower artwork without actio
  assert.doesNotMatch(makeScreens(s,'JP',null,null,camera).world(),/class="map-dossier /);
 });
 test('Cooperative diplomacy other countries exclude all six superpowers, even inactive ones',()=>{
- const d=D.createDraft(['FR','US'],42,'cooperative');while(D.draftCountry(d))D.pickDraftAgent(d,D.draftCountry(d),D.availableDraftAgents(d)[0].id);const s=E.createGame('FR',d.teams.FR,42,'normal',{gameMode:'cooperative',participants:d.countries,teams:d.teams});const html=makeScreens(s,'FR',null,null,createCamera()).diplomacy().split('diplomacy-countries')[1].split('</section>')[0];
- for(const c of COUNTRIES.filter(c=>!c.power&&!c.expansion))assert.ok(html.includes(c.name));for(const c of COUNTRIES.filter(c=>c.power))assert.ok(!html.includes('<h3>'+c.name+'</h3>'));
+ const d=D.createDraft(['FR','US'],42,'cooperative');while(D.draftCountry(d))D.pickDraftAgent(d,D.draftCountry(d),D.availableDraftAgents(d)[0].id);const s=E.createGame('FR',d.teams.FR,42,'normal',{gameMode:'cooperative',participants:d.countries,teams:d.teams});
+ const html=makeScreens(s,'FR',null,null,createCamera()).diplomacy();
+ const otherCards=html.split('diplomacy-countries')[1].split('</section>')[0];
+ assert.match(html,/Prestige des superpuissances/);assert.doesNotMatch(html,/diplomacy-race-status/);
+ for(const c of COUNTRIES.filter(c=>!c.power&&!c.expansion))assert.ok(otherCards.includes(c.name));for(const c of COUNTRIES.filter(c=>c.power))assert.ok(!otherCards.includes('<h3>'+c.name+'</h3>'));
 });
 
 test('Diplomacy lists the active powers by descending prestige before the operation countries',()=>{
@@ -57,7 +60,13 @@ test('Diplomacy lists the active powers by descending prestige before the operat
  const ids=cards=>[...cards.matchAll(/data-country="([A-Z]+)"/g)].map(match=>match[1]);
  assert.deepEqual(ids(powerCards),[...powers].reverse());
  assert.deepEqual(ids(otherCards),s.operationCountries);
- assert.match(powerCards,/<strong class="diplomacy-score">15 <small>pts<\/small>/);
+ assert.match(powerCards,/<strong class="diplomacy-score">15 <small>PV<\/small>/);
+ assert.match(powerCards,/15 <span>PV<\/span><\/strong><small>d’écart avec la tête/);
+ assert.doesNotMatch(powerCards,/data-cmd="map-country"|diplomacy-details/);
+ assert.equal((otherCards.match(/data-cmd="map-country"/g)||[]).length,s.operationCountries.length);
+ assert.equal((otherCards.match(/class="campaign-disclosure diplomacy-details"/g)||[]).length,s.operationCountries.length);
+ const meters=cards=>[...cards.matchAll(/diplomacy-race-track"><span style="width:([\d.]+)%/g)].map(match=>Math.round(Number(match[1])));
+ assert.deepEqual(meters(powerCards),[100,67,33,0]);
  const indicators=cards=>[...cards.matchAll(/<div class="diplomacy-signals"[^>]*>([\s\S]*?)<\/div>/g)].map(match=>match[1]);
  const territoryIndicators=indicators(otherCards);
  assert.equal(indicators(powerCards).length,0);
@@ -67,6 +76,10 @@ test('Diplomacy lists the active powers by descending prestige before the operat
  assert.match(ownPowerCard,/data-id="government"/);
  assert.match(territoryIndicators[0],/aria-label="Accès : actif"/);
  assert.match(territoryIndicators[0],/aria-label="Coopération : Soutien total" data-level="4"/);
+ assert.match(otherCards,/<strong class="diplomacy-level" data-level="4">[^]*?<span>Soutien total<\/span>/);
+ for(const id of powers)s.factions[id].score=0;
+ const tied=makeScreens(s,'FR',null,null,createCamera()).diplomacy();
+ assert.match(tied,/Égalité en tête/);assert.deepEqual(meters(tied),[0,0,0,0]);
 });
 
 test('The agent fiche puts a colored bar gauge beside exposure and keeps the weapon label in its tooltip',()=>{

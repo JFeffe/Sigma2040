@@ -1,14 +1,14 @@
-import {agentProfileCard} from './personnel-ui.js?v=249';
-import * as E from './engine.js?v=249';
-import {COUNTRY,ACTIONS} from './data.js?v=249';
-import {actionResources} from './presentation.js?v=249';
-import {button,esc,icon,portrait,countryOption,countrySelect} from './ui.js?v=249';
-import {countryTargetButtons} from './country-inquiry.js?v=249';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup} from './operations-ui.js?v=249';
-import {countryArtHeader} from './country-signals.js?v=249';
-import {proofTitle} from './intelligence.js?v=249';
-import {countryOnMap,operationCountries} from './operation-map.js?v=249';
-import {agentTravelDestinations,deploymentOptions} from './deployment.js?v=249';
+import {agentProfileCard} from './personnel-ui.js?v=250';
+import * as E from './engine.js?v=250';
+import {COUNTRY,ACTIONS} from './data.js?v=250';
+import {actionResources} from './presentation.js?v=250';
+import {button,esc,icon,portrait,countryOption,countrySelect} from './ui.js?v=250';
+import {countryTargetButtons} from './country-inquiry.js?v=250';
+import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup} from './operations-ui.js?v=250';
+import {countryArtHeader} from './country-signals.js?v=250';
+import {proofTitle} from './intelligence.js?v=250';
+import {countryOnMap,operationCountries} from './operation-map.js?v=250';
+import {agentTravelDestinations,deploymentOptions} from './deployment.js?v=250';
 
 const headquartersActions=['rest','cyberSupport','counter','analyze','heal'];
 const fieldActions=['cyberSupport','equip','findSafehouse','fieldRest','hide'];

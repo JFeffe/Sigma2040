@@ -1,8 +1,8 @@
-import {isCooperative,visibleTeam} from './cooperative.js?v=249';
-import {availability} from './presentation.js?v=249';
-import {COUNTRY} from './data.js?v=249';
-import {team,travelInProgress,activeSightings} from './engine.js?v=249';
-import {esc,portraitSvg} from './ui.js?v=249';
+import {isCooperative,visibleTeam} from './cooperative.js?v=250';
+import {availability} from './presentation.js?v=250';
+import {COUNTRY} from './data.js?v=250';
+import {team,travelInProgress,activeSightings} from './engine.js?v=250';
+import {esc,portraitSvg} from './ui.js?v=250';
 export const OBSERVER_COLORS={FR:'#74b9ff',US:'#ffca70',CN:'#ff858d',IN:'#c7a0ff',RU:'#7cdec4',GB:'#f49dd6'};
 export const mapAgents=s=>s.multiplayer?.observer?s.agents.filter(a=>s.multiplayer.humanFactions.includes(a.faction)):visibleTeam(s);
 export const mapSightings=s=>s.multiplayer?.observer||isCooperative(s)?[]:activeSightings(s);

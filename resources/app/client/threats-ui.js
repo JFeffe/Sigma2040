@@ -1,10 +1,10 @@
-import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=249';
-import {attackDamage} from './engine.js?v=249';
-import {activeAttackDelays,attackDelayNotice} from './attack-delay-ui.js?v=249';
-import {threatCoverage,threatStatus,threatProtectionText} from './threat-status.js?v=249';
-import {COUNTRY} from './data.js?v=249';
-import {cityArt} from './visuals.js?v=249';
-import {campaignHeading,esc,flag,button,icon} from './ui.js?v=249';
+import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=250';
+import {attackDamage} from './engine.js?v=250';
+import {activeAttackDelays,attackDelayNotice} from './attack-delay-ui.js?v=250';
+import {threatCoverage,threatStatus,threatProtectionText} from './threat-status.js?v=250';
+import {COUNTRY} from './data.js?v=250';
+import {cityArt} from './visuals.js?v=250';
+import {campaignHeading,esc,flag,button,icon} from './ui.js?v=250';
 export function threatPanel(s){
  const status=threatStatus(s);
  const uncovered=new Set(status.uncovered.map(p=>p.id)),delays=activeAttackDelays(s);

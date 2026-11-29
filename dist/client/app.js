@@ -1,66 +1,66 @@
-import {gameLanguage,setGameLanguage,translateText,localizeContent,setLocalizedHTML} from './localization.js?v=249';
-import {mapCountries,countryOnMap,selectOperationMap} from './operation-map.js?v=249';
-import {focusChoice,mountChoiceControls} from './choice-controls.js?v=249';
-import {isCompactTutorial} from './tutorial-compact.js?v=249';
-import {dismissAttackDelays} from './attack-delay-ui.js?v=249';
-import {createGameWorkspace} from './workspace-windows.js?v=249';
-import {isNpcTutorial,tutorialGuaranteed,tutorialRiskNote} from './tutorial-mode.js?v=249';
-import {readPreference,writePreference} from './browser-preferences.js?v=249';
-import {tutorialPendingOrders,tutorialHint} from './tutorial-rules.js?v=249';
-import {isTutorial,createTutorialGame,tutorialObjective,tutorialMission,readTutorialProgress,saveTutorialProgress} from './tutorial.js?v=249';
-import {newGameMenu} from './new-game-menu.js?v=249';
-import {tutorialMenu,tutorialGuide,markTutorialControls} from './tutorial-ui.js?v=249';
-import {createMapAgentActivation} from './map-agent-activation.js?v=249';
-import {GAME_MODES,usesDraft,createDraft,selectParticipants,draftCountry,pickDraftAgent,advanceNpcDraft,reorderTeam} from './game-setup.js?v=249';
-import {draftScreen,draftCandidate} from './draft-ui.js?v=249';
-import {agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment} from './deployment.js?v=249';
-import {refreshCountryInquiry,handleInquiryCommand,handleInquiryChange} from './country-inquiry.js?v=249';
-import {setRecruitFilter,resetRecruitFilters,toggleRecruitSelection,recruitDetails} from './recruit-selection.js?v=249';
-import {aiDifficultyControl,AI_LEVELS} from './ai-difficulty.js?v=249';
+import {gameLanguage,setGameLanguage,translateText,localizeContent,setLocalizedHTML} from './localization.js?v=250';
+import {mapCountries,countryOnMap,selectOperationMap} from './operation-map.js?v=250';
+import {focusChoice,mountChoiceControls} from './choice-controls.js?v=250';
+import {isCompactTutorial} from './tutorial-compact.js?v=250';
+import {dismissAttackDelays} from './attack-delay-ui.js?v=250';
+import {createGameWorkspace} from './workspace-windows.js?v=250';
+import {isNpcTutorial,tutorialGuaranteed,tutorialRiskNote} from './tutorial-mode.js?v=250';
+import {readPreference,writePreference} from './browser-preferences.js?v=250';
+import {tutorialPendingOrders,tutorialHint} from './tutorial-rules.js?v=250';
+import {isTutorial,createTutorialGame,tutorialObjective,tutorialMission,readTutorialProgress,saveTutorialProgress} from './tutorial.js?v=250';
+import {newGameMenu} from './new-game-menu.js?v=250';
+import {tutorialMenu,tutorialGuide,markTutorialControls} from './tutorial-ui.js?v=250';
+import {createMapAgentActivation} from './map-agent-activation.js?v=250';
+import {GAME_MODES,usesDraft,createDraft,selectParticipants,draftCountry,pickDraftAgent,advanceNpcDraft,reorderTeam} from './game-setup.js?v=250';
+import {draftScreen,draftCandidate} from './draft-ui.js?v=250';
+import {agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment} from './deployment.js?v=250';
+import {refreshCountryInquiry,handleInquiryCommand,handleInquiryChange} from './country-inquiry.js?v=250';
+import {setRecruitFilter,resetRecruitFilters,toggleRecruitSelection,recruitDetails} from './recruit-selection.js?v=250';
+import {aiDifficultyControl,AI_LEVELS} from './ai-difficulty.js?v=250';
 let setupDifficulty='bb2',setupMode='regular',setupDraft=null,setupConfirmed=false,setupDraftCandidate=null,setupMap=null;
-import {selectOrderTarget} from './order-targets.js?v=249';
-import {patchNotesPage} from './patch-notes.js?v=249';
+import {selectOrderTarget} from './order-targets.js?v=250';
+import {patchNotesPage} from './patch-notes.js?v=250';
 let menuPage='home',multiplayerPage='';
-import './report-tooltips.js?v=249';
-import {createInquiryTracker} from './inquiry-notifications.js?v=249';
-import {campaignRules} from './campaign-rules.js?v=249';
-import {patchOrderDialog} from './order-dialog.js?v=249';
-import {setGraphicsQuality} from './graphics.js?v=249';
-import {changeDesktopDisplay,initDesktopDisplay} from './desktop-display.js?v=249';
-import {requestGameFrame} from './frame-clock.js?v=249';
-import {forgetLegacyCampaign,readCampaign} from './save-compat.js?v=249';
-import {canDeleteCampaignSlot,createBrowserCampaignStore,createCampaignSaves,firstFreeCampaignSlot,isCampaignSlot,latestCampaignSlot} from './campaign-slots.js?v=249';
-import {saveScreen,saveSlotPicker,saveConfirmation,saveDeletionConfirmation} from './save-ui.js?v=249';
-import {endingScreen,mountEnding} from './ending-ui.js?v=249';
-import {wikiPanel,wikiResults} from './wiki.js?v=249';
-import {sortTable} from './data-tables.js?v=249';
-import {startClock,elapsedMs,formatDuration,clockMarkup} from './campaign-clock.js?v=249';
-import {selectSupportSlot,selectSupportTarget,technologyCancellationMarkup} from './technology-ui.js?v=249';
-import {mountModuleDrag} from './module-drag.js?v=249';
-import {campaignSummary} from './campaign-stats.js?v=249';
-import {missionCards,missionRevealMarkup,revealDelay} from './mission-reveal.js?v=249';
-import {debriefFrameMarkup,updateDebriefFrame,startDebriefOpening,stopDebriefMotion,wipeDebriefPage} from './debrief-presentation.js?v=249';
-import {cooperationRules} from './cooperation.js?v=249';
-import {bindBackdropDismiss,confirmInGame} from './dialog-behavior.js?v=249';
-import {eventsGuide} from './events-ui.js?v=249';
-import {prestigeHistory} from './prestige.js?v=249';
-import {Multiplayer} from './multiplayer.js?v=249';
-import {mainMenu,optionPage,optionsNavigation,menuChromeMarkup,menuSkyMarkup,menuMotionReduced,mountMenuEarth,mountMenuIntro,slideMenuPage} from './main-menu.js?v=249';
-import {initMusic,setMusic,nextTrack} from './music.js?v=249';
-import {suspectProfile} from './fracture-profiles.js?v=249';
-import {investigationSnapshot,investigationHighlights,milestoneBanner} from './milestones.js?v=249';
-import {trackExperience,trackThreatCues,resetExperience,paintResourceFeedback,settingsMarkup,applyPreferences,updatePreference,playCue,preloadLogoCue,dismissNotices} from './experience.js?v=249';
-import {stageSignal,turnSignals,orderFeedback,paintSignals,clearSignals} from './feedback.js?v=249';
-import {diplomacyOutcome,selectGovernmentFavor} from './command-ui.js?v=249';
-import {proofTitle} from './intelligence.js?v=249';
-import {missionCostsMarkup,missionTimingMarkup,missionBoostLabel,forecastMarkup,caseBrief} from './operations-ui.js?v=249';
-import {agentMenuActions,locationActions,actionOptions,actionEffects,actionResources,actionUnavailable,countryOptions,progressMarkup} from './presentation.js?v=249';
-import {syncCameraTurn,createCamera,mountMap,focusCountry,renderMap} from './map.js?v=249';
-import {gameShell} from './shell.js?v=249';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,DEFAULT_TEAM_IDS,TALENTS,STAT_NAMES,ACTIONS,CELLS,TECH,regionalAgentProfile} from './data.js?v=249';
-import * as E from './engine.js?v=249';
-import {esc,icon,button,flag,nationalities,nationalityFlags,regionalBonusLabels,portrait,statlines,talents,brand,formatScore,countryOption,countrySelect} from './ui.js?v=249';
-import {setupScreen,makeScreens} from './screens.js?v=249';
+import './report-tooltips.js?v=250';
+import {createInquiryTracker} from './inquiry-notifications.js?v=250';
+import {campaignRules} from './campaign-rules.js?v=250';
+import {patchOrderDialog} from './order-dialog.js?v=250';
+import {setGraphicsQuality} from './graphics.js?v=250';
+import {changeDesktopDisplay,initDesktopDisplay} from './desktop-display.js?v=250';
+import {requestGameFrame} from './frame-clock.js?v=250';
+import {forgetLegacyCampaign,readCampaign} from './save-compat.js?v=250';
+import {canDeleteCampaignSlot,createBrowserCampaignStore,createCampaignSaves,firstFreeCampaignSlot,isCampaignSlot,latestCampaignSlot} from './campaign-slots.js?v=250';
+import {saveScreen,saveSlotPicker,saveConfirmation,saveDeletionConfirmation} from './save-ui.js?v=250';
+import {endingScreen,mountEnding} from './ending-ui.js?v=250';
+import {wikiPanel,wikiResults} from './wiki.js?v=250';
+import {sortTable} from './data-tables.js?v=250';
+import {startClock,elapsedMs,formatDuration,clockMarkup} from './campaign-clock.js?v=250';
+import {selectSupportSlot,selectSupportTarget,technologyCancellationMarkup} from './technology-ui.js?v=250';
+import {mountModuleDrag} from './module-drag.js?v=250';
+import {campaignSummary} from './campaign-stats.js?v=250';
+import {missionCards,missionRevealMarkup,revealDelay} from './mission-reveal.js?v=250';
+import {debriefFrameMarkup,updateDebriefFrame,startDebriefOpening,stopDebriefMotion,wipeDebriefPage} from './debrief-presentation.js?v=250';
+import {cooperationRules} from './cooperation.js?v=250';
+import {bindBackdropDismiss,confirmInGame} from './dialog-behavior.js?v=250';
+import {eventsGuide} from './events-ui.js?v=250';
+import {prestigeHistory} from './prestige.js?v=250';
+import {Multiplayer} from './multiplayer.js?v=250';
+import {mainMenu,optionPage,optionsNavigation,menuChromeMarkup,menuSkyMarkup,menuMotionReduced,mountMenuEarth,mountMenuIntro,slideMenuPage,wipeCampaignEntry} from './main-menu.js?v=250';
+import {initMusic,setMusic,nextTrack} from './music.js?v=250';
+import {suspectProfile} from './fracture-profiles.js?v=250';
+import {investigationSnapshot,investigationHighlights,milestoneBanner} from './milestones.js?v=250';
+import {trackExperience,trackThreatCues,resetExperience,paintResourceFeedback,settingsMarkup,applyPreferences,updatePreference,playCue,preloadLogoCue,dismissNotices} from './experience.js?v=250';
+import {stageSignal,turnSignals,orderFeedback,paintSignals,clearSignals} from './feedback.js?v=250';
+import {diplomacyOutcome,selectGovernmentFavor} from './command-ui.js?v=250';
+import {proofTitle} from './intelligence.js?v=250';
+import {missionCostsMarkup,missionTimingMarkup,missionBoostLabel,forecastMarkup,caseBrief} from './operations-ui.js?v=250';
+import {agentMenuActions,locationActions,actionOptions,actionEffects,actionResources,actionUnavailable,countryOptions,progressMarkup} from './presentation.js?v=250';
+import {syncCameraTurn,createCamera,mountMap,focusCountry,renderMap} from './map.js?v=250';
+import {gameShell} from './shell.js?v=250';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER as ROSTER,ROSTER as FULL_ROSTER,DEFAULT_TEAM_IDS,TALENTS,STAT_NAMES,ACTIONS,CELLS,TECH,regionalAgentProfile} from './data.js?v=250';
+import * as E from './engine.js?v=250';
+import {esc,icon,button,flag,nationalities,nationalityFlags,regionalBonusLabels,portrait,statlines,talents,brand,formatScore,countryOption,countrySelect} from './ui.js?v=250';
+import {setupScreen,makeScreens} from './screens.js?v=250';
 let inquiryStorage;try{inquiryStorage=localStorage;}catch{}
 const inquiryTracker=createInquiryTracker(inquiryStorage);
 const inquiryRoom=()=>isTutorial(state)?'tutorial:'+state.tutorial.mission:multiplayer.active?multiplayer.details?.id||'multi':'solo';
@@ -161,6 +161,7 @@ const multiplayer=new Multiplayer({
 const menuParents={options:'home',rules:'options',saves:'options','patch-notes':'options',
  'new-game':'home',setup:'new-game',multiplayer:'new-game',tutorials:'new-game',lobby:'home'};
 const menuHistory=[];
+const campaignEntryDuration={launch:800,resume:550};
 const menuFocus={
  home:'.main-menu [data-cmd="new"]',options:'#settingsTitle',rules:'.rules-page h1',
  saves:'#saveDialogTitle','patch-notes':'.patch-notes-page h1','new-game':'#newGameTitle',
@@ -204,13 +205,13 @@ function clearMenuView(){
  menuHistory.length=0;
 }
 
-async function navigateMenu(page,update,{focus}={}){
+async function navigateMenu(page,update,{focus,entryDuration=0}={}){
  if(menuNavigating)return;
  const previous=menuView;
  const from=previous?.page;
  const outgoing=previous?.content.firstElementChild;
  const direction=from&&page===previousMenuPage()?-1:1;
- const animate=(page||outgoing)&&page!==from&&Element.prototype.animate&&!menuMotionReduced();
+ const animate=(entryDuration||page||outgoing)&&page!==from&&Element.prototype.animate&&!menuMotionReduced();
  function wipe(panel,chrome,entering){
   const parts=[panel,chrome.back,chrome.build].filter(part=>!part.hidden);
   return Promise.all(parts.map(part=>slideMenuPage(part,entering,direction)));
@@ -225,16 +226,31 @@ async function navigateMenu(page,update,{focus}={}){
 
  menuNavigating=true;
  let changed=false;
+ function changePage(){
+  if(outgoing&&(menuView!==previous||from!==menuView.page))return false;
+  update();
+  changed=true;
+  return true;
+ }
  try{
   stopMenuIntro();
+  if(entryDuration){
+   const wasInert=app.inert;
+   app.inert=true;
+   const stopCue=playCue('campaign-entry');
+   try{await wipeCampaignEntry(changePage,entryDuration);}
+   finally{
+    app.inert=wasInert;
+    stopCue?.();
+   }
+   return;
+  }
   if(outgoing){
    previous.content.inert=true;
    previous.chrome.inert=true;
    await wipe(outgoing,previous,false);
-   if(menuView!==previous||from!==menuView.page)return;
   }
-  update();
-  changed=true;
+  if(!changePage())return;
   const incoming=menuView?.content.firstElementChild;
   if(incoming&&!menuMotionReduced()){
    menuView.content.inert=true;
@@ -321,7 +337,29 @@ function moduleDropFeedback(slot,scroll){
  }
  playCue('module-docked');
 }
-function render(){workspace?.refresh();refreshCountryInquiry();stopMap();stopHud();stopEnding();if(state){if(!countryOnMap(state,selectedCountry))selectedCountry=state.player;syncCameraTurn(camera,state,inquiryRoom());}if(multiplayer.active&&multiplayer.snapshot?.phase!=='playing'){multiplayer.panel();return;}if(menuOpen){document.body.classList.remove('map-open');renderMenuView(menuPage,menuMarkup());return;}document.body.classList.toggle('map-open',camera.expanded&&!setup&&view==='world');if(setup){const content=setupDraft?draftScreen(setupDraft,setupCountry,{agents:setupAgents,confirmed:setupConfirmed,candidate:setupDraftCandidate,controls:`<div class="setup-game-options">${aiDifficultyControl(setupDifficulty,false,false)}</div>`}):setupScreen(setupCountry,setupAgents,!!state,null,setupDifficulty,setupMode,setupMap?.countries??false,setupMap?.regionRules);renderMenuView('setup',content);return;}clearMenuView();if(!multiplayer.active&&!state.campaignClock){startClock(state,Date.now(),state.turn>1||!!state.ended);persist();}if(!isTutorial(state))trackExperience(state);trackThreatCues(state);if(view==='ending'&&state.ended){clearTimeout(showReveals.timer);revealSession=null;cinematic=null;modal.close();document.body.classList.remove('map-open');app.innerHTML=endingScreen(state,{tab:reportTab,country:reportCountry||state.player});localizeContent(app);stopEnding=mountEnding(app);return;}app.innerHTML=gameShell(state,view,(view==='archives'?`<header class="campaign-panel-heading archive-heading"><h1>${icon('people')} Statistiques des agents</h1><div class="archive-actions">${state.ended?button('Retour au bilan','ending'):''}${button('Journal des événements','nav','','data-id="journal"')}</div></header><div id="campaign-report">${campaignSummary(state,{country:reportCountry||state.player,tab:reportTab})}</div>`:view==='wiki'?wikiPanel(wikiCategory,wikiQuery,{closeable:true})+wikiUtilities():makeScreens(state,selectedCountry,selectedAgent,world,camera,workspace.readOnlyReason())[view]()),isTutorial(state)?saveWarning:campaignWriteError,view==='world'?'':renderMap(state,selectedCountry,world,camera),inquiryTracker.count(state,inquiryRoom()),inquiryTracker.dismissed(state,inquiryRoom()));
+function setRaceDisclosure(trigger,expanded){
+ trigger.setAttribute('aria-expanded',String(expanded));
+ document.getElementById(trigger.getAttribute('aria-controls')).hidden=!expanded;
+}
+app.addEventListener('click',event=>{
+ const row=event.target.closest('.diplomacy-race-row');
+ if(!row||event.target.closest('.diplomacy-government')||menuNavigating||saveCommandPending||finishTurn.pending)return;
+ const trigger=row.querySelector('.diplomacy-race-toggle');
+ const previous=row.parentElement.querySelector('.diplomacy-race-toggle[aria-expanded="true"]');
+ if(previous)setRaceDisclosure(previous,false);
+ if(previous!==trigger)setRaceDisclosure(trigger,true);
+});
+function render(){
+ const expandedStanding=view==='diplomacy'&&app.querySelector('.diplomacy-race-toggle[aria-expanded="true"]');
+ const focusedStanding=expandedStanding===document.activeElement;
+ workspace?.refresh();refreshCountryInquiry();stopMap();stopHud();stopEnding();if(state){if(!countryOnMap(state,selectedCountry))selectedCountry=state.player;syncCameraTurn(camera,state,inquiryRoom());}if(multiplayer.active&&multiplayer.snapshot?.phase!=='playing'){multiplayer.panel();return;}if(menuOpen){document.body.classList.remove('map-open');renderMenuView(menuPage,menuMarkup());return;}document.body.classList.toggle('map-open',camera.expanded&&!setup&&view==='world');if(setup){const content=setupDraft?draftScreen(setupDraft,setupCountry,{agents:setupAgents,confirmed:setupConfirmed,candidate:setupDraftCandidate,controls:`<div class="setup-game-options">${aiDifficultyControl(setupDifficulty,false,false)}</div>`}):setupScreen(setupCountry,setupAgents,!!state,null,setupDifficulty,setupMode,setupMap?.countries??false,setupMap?.regionRules);renderMenuView('setup',content);return;}clearMenuView();if(!multiplayer.active&&!state.campaignClock){startClock(state,Date.now(),state.turn>1||!!state.ended);persist();}if(!isTutorial(state))trackExperience(state);trackThreatCues(state);if(view==='ending'&&state.ended){clearTimeout(showReveals.timer);revealSession=null;cinematic=null;modal.close();document.body.classList.remove('map-open');app.innerHTML=endingScreen(state,{tab:reportTab,country:reportCountry||state.player});localizeContent(app);stopEnding=mountEnding(app);return;}app.innerHTML=gameShell(state,view,(view==='archives'?`<header class="campaign-panel-heading archive-heading"><h1>${icon('people')} Statistiques des agents</h1><div class="archive-actions">${state.ended?button('Retour au bilan','ending'):''}${button('Journal des événements','nav','','data-id="journal"')}</div></header><div id="campaign-report">${campaignSummary(state,{country:reportCountry||state.player,tab:reportTab})}</div>`:view==='wiki'?wikiPanel(wikiCategory,wikiQuery,{closeable:true})+wikiUtilities():makeScreens(state,selectedCountry,selectedAgent,world,camera,workspace.readOnlyReason())[view]()),isTutorial(state)?saveWarning:campaignWriteError,view==='world'?'':renderMap(state,selectedCountry,world,camera),inquiryTracker.count(state,inquiryRoom()),inquiryTracker.dismissed(state,inquiryRoom()));
+ if(expandedStanding){
+  const trigger=document.getElementById(expandedStanding.id);
+  if(trigger){
+   setRaceDisclosure(trigger,true);
+   if(focusedStanding)trigger.focus({preventScroll:true});
+  }
+ }
  if(navigationNear)app.querySelector('.deck-nav').setAttribute('data-pointer-near','');
  if(isTutorial(state)){app.querySelector('.immersive-deck').insertAdjacentHTML('beforeend',tutorialGuide(state,tutorialGuideCollapsed));markTutorialControls(app,state,{selectedCountry});}localizeContent(app);multiplayer.decorate();stopMap=mountMap(camera,()=>camera.panelOpen?selectedCountry:null,render);paintResourceFeedback();const header=app.querySelector('.deck-header'),deck=app.querySelector('.immersive-deck');const ticker=header.querySelector('.news-ticker');const status=app.querySelector('.mp-status'),fieldTeam=app.querySelector('.field-team'),objectiveStrip=app.querySelector('.objective-strip');const positionHud=()=>{const top=Math.ceil(Math.max(header.getBoundingClientRect().bottom,ticker?.getBoundingClientRect().bottom||0)+12);deck.style.setProperty('--mp-top',top+'px');const guide=app.querySelector('.tutorial-guide');if(guide)guide.style.top=top+'px';const hudTop=Math.max(top,status?Math.ceil(status.getBoundingClientRect().bottom)+12:0,guide?Math.ceil(guide.getBoundingClientRect().bottom)+10:0);deck.style.setProperty('--hud-top',hudTop+'px');
  syncNavigationProximity();
@@ -557,7 +595,7 @@ async function openSaveScreen(){
  }finally{openSaveScreen.pending=false;}
 }
 
-function activateCampaign(campaign){
+function activateCampaign(campaign,entryDuration=0){
  modal.close();
  return navigateMenu(null,()=>{
   workspace?.clear();resetExperience();clearSignals();
@@ -566,7 +604,7 @@ function activateCampaign(campaign){
   selectedAgent=null;selectedCountry=campaign.player;camera.k=1.65;focusCountry(camera,selectedCountry);
   campaignWriteError=false;
   if(campaign.ended)ending();else render();
- });
+ },{entryDuration});
 }
 
 async function saveOperation(operation,button,failure='La sauvegarde a changé ou n’a pas pu être enregistrée.'){
@@ -592,7 +630,7 @@ async function applySaveChoice({ campaign, action, slot, expected, recoveryRaw }
   throw error;
  }
  saveCandidate=null;
- await activateCampaign(campaign);
+ await activateCampaign(campaign,action==='new'?campaignEntryDuration.launch:0);
  if(action==='new')toast('Commandement établi. Le briefing est disponible depuis le bouton « ? ».');
  if(action==='restore')toast('Copie de récupération restaurée.');
 }
@@ -790,7 +828,12 @@ document.addEventListener('click',event=>{const el=event.target.closest('[data-c
   else if(menuView&&menuView.page!=='home')void showMenuPage(previousMenuPage());
   break;
  case 'main-menu':if(multiplayer.active){multiplayer.handle('mp-leave').catch(e=>toast(e.message));break;}if(isTutorial(state))leaveTutorial();showMainMenu();break;
- case 'continue-game':if(state)void navigateMenu(null,()=>{menuOpen=false;setup=false;if(state.ended)ending();else render();});break;
+ case 'continue-game':
+  if(state)void navigateMenu(null,()=>{
+   menuOpen=false;setup=false;
+   if(state.ended)ending();else render();
+  },{entryDuration:state.ended?0:campaignEntryDuration.resume});
+  break;
  case 'settings':case 'options':settingsTab='general';if(menuOpen)void showMenuPage('options');else help();break;
  case 'rules':void showMenuPage('rules');break;
  case 'save-menu':void openSaveScreen();break;
@@ -1017,7 +1060,7 @@ document.addEventListener('change',event=>{
 if(state?.ended&&event.target.id==='report-country'&&Object.hasOwn(state.factions,event.target.value)){reportCountry=event.target.value;setLocalizedHTML(document.getElementById('campaign-report'),campaignSummary(state,{country:reportCountry,tab:reportTab}));}});
 
 // Access the manual without changing campaign state or issuing an order.
-document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'&&!e.repeat&&!revealSession&&!cinematic&&state&&!setup&&!menuOpen&&!(multiplayer.active&&multiplayer.snapshot?.phase!=='playing')){e.preventDefault();toggleWiki();}});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.code==='Space'&&!e.repeat&&!revealSession&&!cinematic&&state&&!setup&&!menuOpen&&!menuNavigating&&!(multiplayer.active&&multiplayer.snapshot?.phase!=='playing')){e.preventDefault();toggleWiki();}});
 document.addEventListener('change',e=>{const id=e.target.dataset.timelineToggle;if(id)document.querySelectorAll('[data-timeline-team]').forEach(row=>{if(row.dataset.timelineTeam===id)row.hidden=!e.target.checked;});});
 
 document.addEventListener('change',event=>{

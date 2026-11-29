@@ -1,9 +1,9 @@
-import {countryOnMap} from './operation-map.js?v=249';
-import {createFloatingWindows} from './floating-windows.js?v=249';
-import {createCountryInquiryController} from './country-inquiry.js?v=249';
-import {countryOperationsMarkup,countryOperationModel,floatingAgentMarkup} from './country-operations.js?v=249';
-import {COUNTRY,ACTIONS} from './data.js?v=249';
-import {visibleTeam} from './cooperative.js?v=249';
+import {countryOnMap} from './operation-map.js?v=250';
+import {createFloatingWindows} from './floating-windows.js?v=250';
+import {createCountryInquiryController} from './country-inquiry.js?v=250';
+import {countryOperationsMarkup,countryOperationModel,floatingAgentMarkup} from './country-operations.js?v=250';
+import {COUNTRY,ACTIONS} from './data.js?v=250';
+import {visibleTeam} from './cooperative.js?v=250';
 
 // Match the case file footprint in the command view, with room for its three columns.
 export function caseWindowRect(vw,vh){

@@ -1,4 +1,4 @@
-import {renderRatio} from './graphics.js?v=249';
+import {renderRatio} from './graphics.js?v=250';
 
 const turn=2*Math.PI;
 let texturePromise,renderer,grayscale;
@@ -7,7 +7,7 @@ function loadRelief(){
   // Shaded Relief, Natural Earth 1:50m. The grayscale midpoint represents flat terrain.
   return texturePromise??=(async()=>{
     const image=new Image();
-    image.src='./assets/orbital-relief.webp?v=249';
+    image.src='./assets/orbital-relief.webp?v=250';
     await image.decode();
     return image;
   })().catch(error=>{texturePromise=null;throw error;});

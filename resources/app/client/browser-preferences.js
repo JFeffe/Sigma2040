@@ -1,4 +1,4 @@
-import {legacyStorageKey} from './storage-keys.js?v=249';
+import {legacyStorageKey} from './storage-keys.js?v=250';
 
 // Small UI preferences only; campaign saves never use this fallback store.
 const slot=Symbol.for('shadow-mandate-2040.browser-preferences');

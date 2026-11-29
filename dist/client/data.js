@@ -1,4 +1,4 @@
-import {ADDITIONAL_COUNTRIES,operationRegion} from './operation-regions.js?v=249';
+import {ADDITIONAL_COUNTRIES,operationRegion} from './operation-regions.js?v=250';
 
 export const COUNTRIES = [
  {id:'FR',iso:'FRA',name:'France',city:'Paris',pos:[2.35,48.86],power:true,perk:'Diplomatie',talent:'diplomatie',desc:'Des contacts solides. +10 aux demandes officielles.',coop:75},

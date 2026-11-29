@@ -6,6 +6,7 @@ const signal=frequencies=>frequencies.map((hz,index)=>tone(hz,index*.1,.15));
 const logoAsset=new URL('./assets/sfx/ligne-chiffree.mp3',import.meta.url);
 const logoLevel=.12; // Keep the opening cue under the music at the default volumes.
 const maxLogoDelay=.35;
+const campaignSweep={offset:1.4,duration:.5};
 
 const cues={
  transmission:signal([620,790]),
@@ -52,7 +53,7 @@ export function preloadLogoSound(){
  }catch{}
 }
 
-function playLogoSound(audio,volume){
+function playLogoSound(audio,volume,clip){
  if(audio.state==='suspended'&&globalThis.navigator?.userActivation?.hasBeenActive===false)return;
  const startedAt=performance.now();
  const ready=audio.state==='running'?null:audio.resume();
@@ -61,7 +62,7 @@ function playLogoSound(audio,volume){
   if(!buffer||stopped||audio.state!=='running'||globalThis.document?.hidden)return;
   // Keep the relay aligned with the title if decoding or resuming takes a moment.
   const offset=(performance.now()-startedAt)/1000;
-  if(offset>maxLogoDelay)return;
+  if(offset>maxLogoDelay||clip&&offset>=clip.duration)return;
   const source=audio.createBufferSource();
   const gain=audio.createGain();
   source.buffer=buffer;
@@ -73,7 +74,17 @@ function playLogoSound(audio,volume){
    source.disconnect();
    gain.disconnect();
   };
-  source.start(0,offset);
+  if(clip){
+   // Play the sweep from the menu recording with short fades at the cut points.
+   const now=audio.currentTime;
+   const duration=clip.duration-offset;
+   const level=gain.gain.value;
+   gain.gain.setValueAtTime(0,now);
+   gain.gain.linearRampToValueAtTime(level,now+Math.min(.018,duration/3));
+   gain.gain.setValueAtTime(level,now+duration-Math.min(.045,duration/3));
+   gain.gain.linearRampToValueAtTime(0,now+duration);
+   source.start(now,clip.offset+offset,duration);
+  }else source.start(0,offset);
   stopPlayback=()=>{
    if(audio.state!=='running'||globalThis.document?.hidden){source.stop();return;}
    const now=audio.currentTime,end=now+.045;
@@ -123,10 +134,11 @@ function playLayer(layer,start,volume){
 
 export function playSound(kind,volume){
  const layers=cues[kind];
- if(!layers&&kind!=='logo-intro')return;
+ const recorded=kind==='logo-intro'||kind==='campaign-entry';
+ if(!layers&&!recorded)return;
  try{
   if(!soundContext())return;
-  if(kind==='logo-intro')return playLogoSound(context,volume);
+  if(recorded)return playLogoSound(context,volume,kind==='campaign-entry'?campaignSweep:null);
   if(context.state==='suspended'){
    if(globalThis.navigator?.userActivation?.hasBeenActive===false)return;
    context.resume().catch(()=>{});

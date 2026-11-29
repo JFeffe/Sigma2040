@@ -1,11 +1,11 @@
-import {coopCellGoal,cellsDone} from './engine.js?v=249';
-import {isNpcTutorial} from './tutorial-mode.js?v=249';
-import {campaignRules} from './campaign-rules.js?v=249';
-import {COUNTRY} from './data.js?v=249';
-import {icon,button,esc,flag,formatScore} from './ui.js?v=249';
-import {campaignSummary,prestigeChart,contributionBreakdown} from './campaign-stats.js?v=249';
-import {clockMarkup} from './campaign-clock.js?v=249';
-import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=249';
+import {coopCellGoal,cellsDone} from './engine.js?v=250';
+import {isNpcTutorial} from './tutorial-mode.js?v=250';
+import {campaignRules} from './campaign-rules.js?v=250';
+import {COUNTRY} from './data.js?v=250';
+import {icon,button,esc,flag,formatScore} from './ui.js?v=250';
+import {campaignSummary,prestigeChart,contributionBreakdown} from './campaign-stats.js?v=250';
+import {clockMarkup} from './campaign-clock.js?v=250';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=250';
 export function endingScreen(s,options={}){
  const win=s.ended==='victory';
  const factions=Object.values(s.factions).sort((a,b)=>b.score-a.score);

@@ -36,6 +36,28 @@ html:has(#app>.menu-scene){overflow-x:clip;scrollbar-gutter:stable}
 .menu-panel nav .menu-help{font-size:14px;background:transparent;border-color:transparent;color:#b8c9d7;margin-top:8px}.menu-save{font-size:12px;color:#8a9db0;margin-top:15px}.main-menu .btn:disabled{opacity:.5}
 @media(max-width:700px){.menu-earth{width:150vw;height:150vw;right:-66vw;top:37%;opacity:.75}.menu-scene:after{background:linear-gradient(90deg,#040910e8,#040910a8 65%,#04091055)}.menu-panel{width:calc(100% - 48px);max-width:410px;margin:35px 24px 30px;padding:10px 0}.menu-brand{margin-bottom:40px}.menu-panel h1{font-size:clamp(21px,5.5vw,27px)}.menu-intro{font-size:15px;margin-bottom:27px}}
 @media(prefers-reduced-motion:reduce){.menu-panel nav .btn{transition:none}}
+
+.campaign-entry-wipe{
+ position:fixed;inset:0;width:100vw;z-index:10001;display:grid;grid-template-rows:1fr 1fr;
+ overflow:hidden;touch-action:none;
+}
+.campaign-entry-wipe>i{
+ position:relative;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#e5a1ab09 3px 4px),
+  linear-gradient(103deg,#171517 0%,#2b2226 68%,#4e2a35 100%);
+ border-inline:2px solid #d46779;border-block-end:1px solid #ad607060;
+ box-shadow:0 0 20px #10060c96;transform:translateX(-101%);
+}
+.campaign-entry-wipe>i+i{
+ background:repeating-linear-gradient(0deg,transparent 0 3px,#e5a1ab09 3px 4px),
+  linear-gradient(257deg,#171517 0%,#2b2226 68%,#4e2a35 100%);
+ transform:translateX(101%);
+}
+.campaign-entry-wipe>i::after{
+ content:'';position:absolute;width:48%;height:1px;inset-inline-start:13%;inset-block-start:35%;
+ background:linear-gradient(90deg,transparent,#c4788638,transparent);
+}
+.campaign-entry-wipe>i+i::after{inset-inline:auto 13%;inset-block-start:65%}
 .music-settings{margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid #ffffff24}.music-settings label{display:block;font-size:15px;margin:14px 0 9px}.music-settings input[type=range]{width:100%}.music-settings small{display:block;margin:12px 0;color:#b8b3be;line-height:1.5}.music-settings p{font-size:14px;line-height:1.5}.music-settings summary{cursor:pointer;font-size:14px}.settings-modal{width:580px;max-width:100%}.settings-modal h2{font-size:28px}.main-menu .btn:disabled{opacity:.4}
 #app:has(.main-menu[data-intro])>.menu-chrome,
 #app:has(.main-menu[data-intro="studio"],.main-menu[data-intro-static]) .menu-earth,
