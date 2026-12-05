@@ -1,4 +1,4 @@
-import {flag,icon} from './ui.js?v=251';
+import {flag,icon} from './ui.js?v=252';
 
 const controls=new WeakMap();
 

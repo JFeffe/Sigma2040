@@ -127,7 +127,7 @@ test('The burgundy orbital globe is the default and a saved classic view is rest
 
 test('Globe satellites and HQ open their slots and share the activity icon while occupied',()=>{
   const s=createGame('FR',['p0','p12','p13','p21'],42);
-  assert.match(headquartersMarker(s),/data-cmd="support-slot" data-id="hq" aria-label="Poste du QG · Disponible"/);
+  assert.match(headquartersMarker(s),/data-cmd="support-slot" data-id="hq" aria-label="HQ · Disponible"/);
   assert.doesNotMatch(headquartersMarker(s),/orbital-satellite-activity/);
   const relay=activateTech(s,'relay','FR',1);
   const ai=activateTech(s,'ai','FR','hq');

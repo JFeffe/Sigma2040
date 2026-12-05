@@ -1,5 +1,11 @@
 # Shadow Mandate 2040
 
+## Build 252 — Satellite and HQ labels
+
+**[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/e6a0d52727e1fc773afb1134cc150e071be93c77...build-252)
+
+Orders and support screens identify Satellite and HQ slots with their own icons. The Foreign Agents button turns red when selected and black when cleared, with a colored outline in both states.
+
 ## Build 251 — Field orders, agent draft and campaign regions
 
 **[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Download for Windows x64](https://github.com/JFeffe/Sigma2040/releases/download/build-251/Shadow-Mandate-2040-Windows-x64.zip) · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/724781bf424048adabd362f3c13bcb482939628a...build-251)

@@ -14,7 +14,7 @@
  --atlas-alert: #f4a4ac;
  --atlas-edge: #484848;
  --atlas-line: #3d3d3d;
- --atlas-agent-circuit: url('./assets/atlas-agent-circuit-edge.png?v=251') center / 100% 100% no-repeat,
+ --atlas-agent-circuit: url('./assets/atlas-agent-circuit-edge.png?v=252') center / 100% 100% no-repeat,
   linear-gradient(145deg,#262626,#191919 45%,#111111);
  --bg: var(--atlas-background);
  --panel: var(--atlas-panel);
@@ -412,6 +412,11 @@ dialog.workspace-window :is(input[type="text"],input[type="search"],input[type="
 .immersive-deck .field-team :is(.foreign-agent-toggle,.globe-appearance-toggle,.globe-region-toggle,.country-view-toggle):hover:not(:disabled) {
  border-color:var(--atlas-muted);
 }
+.immersive-deck .field-team :is(.globe-appearance-toggle,.foreign-agent-toggle)[aria-pressed="true"]:not(:disabled) {
+ border-color:#b96c80;
+ color:#ffd4de;
+ background:var(--atlas-grain),linear-gradient(160deg,#472831,#251a20);
+}
 .immersive-deck .field-team :is(.globe-region-toggle,.country-view-toggle)>.icon {width:19px;height:19px;}
 .immersive-deck .field-team .globe-region-toggle[aria-pressed="true"] {
  border-color:#c38d9f;background:#47303d;
@@ -419,10 +424,9 @@ dialog.workspace-window :is(input[type="text"],input[type="search"],input[type="
 .immersive-deck .field-team .country-view-toggle[data-country-view="all"] {color:#f4d39d;}
 .immersive-deck .field-team .country-view-toggle[data-country-view="countries"] {color:#a6a1ab;}
 .foreign-agent-border {
- display:none;position:absolute;inset:-1px;padding:1px;overflow:hidden;border-radius:inherit;pointer-events:none;
+ position:absolute;inset:-1px;padding:1px;overflow:hidden;border-radius:inherit;pointer-events:none;
  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
 }
-.foreign-agent-toggle[aria-pressed="true"]:not(:disabled)>.foreign-agent-border {display:block;}
 .foreign-agent-border::before {
  content:'';position:absolute;inset:-50%;
  background:conic-gradient(var(--atlas-mark),#f3ba73,#88e1d8,#89a6f0,var(--atlas-mark));
@@ -575,7 +579,7 @@ html[data-hide-info-bar] .news-ticker {display:none;}
  background:var(--atlas-inset);
 }
 .agent-profile-portrait:has(>.agent-cutout) {
- background:var(--atlas-inset) url('./assets/agent-full-background.png?v=251') center / cover no-repeat;
+ background:var(--atlas-inset) url('./assets/agent-full-background.png?v=252') center / cover no-repeat;
 }
 .agent-profile-portrait>.full-body {
  display:block;

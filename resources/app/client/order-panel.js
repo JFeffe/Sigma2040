@@ -1,5 +1,5 @@
-import {missionCostFigures} from './operations-ui.js?v=251';
-import {agentReadingLabel,esc,flag,portrait} from './ui.js?v=251';
+import {missionCostFigures} from './operations-ui.js?v=252';
+import {agentReadingLabel,esc,flag,portrait} from './ui.js?v=252';
 
 export function orderPanel(actions,detail){
  return `<div class="order-panel"><nav class="order-panel-actions" aria-label="Actions">${actions}</nav><div class="order-panel-detail">${detail}</div></div>`;

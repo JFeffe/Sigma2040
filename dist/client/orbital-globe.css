@@ -116,11 +116,6 @@
 .orbital-view .map-pin-v2.threatened .orbital-pin {stroke:#efa0a9}
 .orbital-view .map-pin-v2:is([data-globe-role="home"],[data-globe-role="power"]) .pin-ring {display:none}
 
-.immersive-deck .field-team .globe-appearance-toggle[aria-pressed="true"] {
-  border-color:#b96c80;
-  color:#ffd4de;
-  background:var(--atlas-grain),linear-gradient(160deg,#472831,#251a20);
-}
 .field-team .globe-appearance-toggle>.icon {width:20px;height:20px}
 
 .globe-stars {

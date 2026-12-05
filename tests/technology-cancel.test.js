@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as E from '../dist/client/engine.js';
-import {technologyPanel,selectSupportSlot} from '../dist/client/technology-ui.js';
+import {technologyPanel,selectSupportSlot,technologyCancellationMarkup} from '../dist/client/technology-ui.js';
+import {icon} from '../dist/client/ui.js';
 const fresh=()=>{const s=E.createGame('FR',['p0','p12','p13','p14'],42);s.humanFactions=Object.keys(s.factions);s.factions.FR.budget=20;return s;};
 const tick=s=>{s.event=null;E.advance(s);};
 function evidence(s){s.factions.FR.evidence.push({id:'s0-e0',verified:false,contested:false});s.agents[0].stats[0]=5;}
@@ -28,7 +29,9 @@ test('Legacy supports get durable ids and cancelled legacy sentries leave no gho
  const s=fresh(),f=s.factions.FR;delete f.defenseBase;delete f.techSerial;f.tech=[{type:'guard',country:'TR',until:5},{type:'ai',country:'FR',until:6}];f.defense.TR=5;const saved=E.validateSave(structuredClone(s));assert.ok(saved.factions.FR.tech.every(t=>t.id));E.cancelTech(saved,saved.factions.FR.tech[0].id);assert.equal(saved.factions.FR.defense.TR,undefined);E.validateSave(structuredClone(saved));
 });
 test('Console offers direct AI activation and retains cancellation of legacy sentries',()=>{
- const s=fresh();let html=technologyPanel(s);assert.match(html,/data-tech-drop/);assert.match(html,/Activer IA d’analyse · 2 crédits · Poste du QG/);
+ const s=fresh();let html=technologyPanel(s);assert.match(html,/data-tech-drop/);assert.match(html,/Activer IA d’analyse · 2 crédits · HQ/);
+ assert.ok(html.includes(`${icon('satellite')} <span>Satellite 1</span>`));
+ assert.ok(html.includes(`${icon('building')} <span>HQ</span>`));
  assert.match(html,/<template><div class="support-tooltip">\s*<h3>IA d’analyse<\/h3>[\s\S]*?\+10 aux nouvelles vérifications · plafond 90 %/);
  assert.doesNotMatch(html,/title="Pendant 3 tours, \+10 points aux nouvelles vérifications affectées au QG/);
  assert.doesNotMatch(html,/>Activer<\/button>/);
@@ -39,6 +42,9 @@ test('Console offers direct AI activation and retains cancellation of legacy sen
  const t=E.activateTech(s,'guard','TR',1);html=technologyPanel(s);
  assert.match(html,new RegExp('data-id="'+t.id+'"'));
  assert.match(html,/cancel-tech/);
+ const ai=E.activateTech(s,'ai');
+ assert.ok(technologyCancellationMarkup(s,t).includes(`${icon('satellite')} Le satellite sera libéré`));
+ assert.ok(technologyCancellationMarkup(s,ai).includes(`${icon('building')} La réservation du poste HQ`));
 });
 test('Cancelling digital support removes its bonus without cancelling independent missions and refunds its cost',()=>{
  const s=fresh(),a=s.agents[0],f=s.factions.FR;a.country='TR';a.stats=[5,5,5];a.talents=[];const base=E.options(s,a.id,'contacts').chance;f.cyberSupport.TR={from:1,until:3};E.assign(s,a.id,'contacts');assert.equal(a.task.chance,base+10);const budget=f.budget;E.cancelCyberSupport(s,'TR');assert.ok(a.task);assert.equal(a.task.chance,base);assert.equal(f.budget,budget+2);assert.equal(f.cyberSupport.TR,undefined);assert.throws(()=>E.cancelCyberSupport(s,'TR'));

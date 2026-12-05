@@ -1,7 +1,7 @@
-import {localizeContent,translateText} from './localization.js?v=251';
-import {playCue} from './experience.js?v=251';
-import {COUNTRY,ACTIONS} from './data.js?v=251';
-import {esc,portrait} from './ui.js?v=251';
+import {localizeContent,translateText} from './localization.js?v=252';
+import {playCue} from './experience.js?v=252';
+import {COUNTRY,ACTIONS} from './data.js?v=252';
+import {esc,portrait} from './ui.js?v=252';
 let signals=[];
 export function clearSignals(){signals=[];}
 export function stageSignal(a){signals=[{country:a.country,agentId:a.id,kind:'order',label:`${a.name} · ordre planifié`,until:Date.now()+6500}];}

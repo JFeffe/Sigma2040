@@ -1,6 +1,6 @@
-import {readStorageItem} from './storage-keys.js?v=251';
-import {mountRelief} from './orbital-relief.js?v=251';
-import {OPERATION_REGIONS,PLAYER_COUNTRY_COLOR} from './operation-regions.js?v=251';
+import {readStorageItem} from './storage-keys.js?v=252';
+import {mountRelief} from './orbital-relief.js?v=252';
+import {OPERATION_REGIONS,PLAYER_COUNTRY_COLOR} from './operation-regions.js?v=252';
 
 const appearanceKey='shadow-mandate-2040-globe-view';
 const radians=Math.PI/180;

@@ -8,6 +8,7 @@ import {inquiryActionInputs, inquiryCandidate} from '../dist/client/country-inqu
 import {actionResources} from '../dist/client/presentation.js';
 import {technologyPanel} from '../dist/client/technology-ui.js';
 import {actionRow, wikiPanel} from '../dist/client/wiki.js';
+import {icon} from '../dist/client/ui.js';
 
 const fresh = () => E.createGame('FR', ['p0', 'p12', 'p13', 'p14'], 42);
 const languageActions = {
@@ -69,11 +70,14 @@ test('Drone specialists can launch at full capacity and use zero slots in the en
  assert.equal(expert.error, null);
  assert.match(expert.explanations.join(' '), /Talents \+10/);
  assert.equal(expert.rawChance, regular.rawChance + 10);
- assert.match(actionResources('drone', ordinary), /Module · 1 place/);
- assert.match(actionResources('drone', specialist), /Aucun module requis · Drones/);
- assert.match(inquiryActionInputs('drone', inquiryCandidate(s, t, 'drone', specialist)), /Aucun module requis · Drones/);
- assert.match(countryOperationsMarkup(s, t.country, {group: 'access', type: 'drone', agent: specialist.id}), /Aucun module requis · Drones/);
- assert.match(wikiPanel('support'), /Avec Drones : 0 place/);
+ assert.ok(actionResources('drone', ordinary).includes(`${icon('satellite')} Satellite`));
+ assert.ok(actionResources('drone', specialist).includes(`${icon('satellite')} Aucun satellite requis · Drones`));
+ assert.match(inquiryActionInputs('drone', inquiryCandidate(s, t, 'drone', specialist)), /Aucun satellite requis · Drones/);
+ assert.match(countryOperationsMarkup(s, t.country, {group: 'access', type: 'drone', agent: specialist.id}), /Aucun satellite requis · Drones/);
+ const wiki = wikiPanel('support');
+ assert.match(wiki, /Le talent Drones dispense de réserver un satellite/);
+ assert.ok(wiki.includes(`${icon('satellite')} Satellite`));
+ assert.ok(wiki.includes(`${icon('building')} HQ`));
 
  E.assign(s, specialist.id, 'drone', t.id);
  assert.equal(E.getTechSlots(s, s.player), 3);

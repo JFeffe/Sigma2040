@@ -1,5 +1,5 @@
-import {COUNTRIES,COUNTRY} from './data.js?v=251';
-import {OPERATION_REGIONS,hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
+import {COUNTRIES,COUNTRY} from './data.js?v=252';
+import {OPERATION_REGIONS,hasRegionalRules,operationRegion} from './operation-regions.js?v=252';
 
 const fields=COUNTRIES.filter(c=>!c.power);
 const legacyFields=fields.filter(c=>!c.expansion).map(c=>c.id);

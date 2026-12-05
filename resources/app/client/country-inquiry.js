@@ -1,17 +1,17 @@
-import {localizeContent} from './localization.js?v=251';
-import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=251';
-import {isTutorial,tutorialHint} from './tutorial-rules.js?v=251';
-import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=251';
-import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=251';
-import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=251';
-import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=251';
-import * as E from './engine.js?v=251';
-import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=251';
-import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=251';
-import {suspectPortrait} from './fracture-profiles.js?v=251';
-import {operationSuccessMarkup,operationIncidentMarkup,missionBoostLabel} from './operations-ui.js?v=251';
-import {orderPanel,orderReadings,orderModifiers,orderAgentComparison} from './order-panel.js?v=251';
-import {deploymentOptions,deploymentPickerMarkup} from './deployment.js?v=251';
+import {localizeContent} from './localization.js?v=252';
+import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=252';
+import {isTutorial,tutorialHint} from './tutorial-rules.js?v=252';
+import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=252';
+import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=252';
+import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=252';
+import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=252';
+import * as E from './engine.js?v=252';
+import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=252';
+import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=252';
+import {suspectPortrait} from './fracture-profiles.js?v=252';
+import {operationSuccessMarkup,operationIncidentMarkup,missionBoostLabel} from './operations-ui.js?v=252';
+import {orderPanel,orderReadings,orderModifiers,orderAgentComparison} from './order-panel.js?v=252';
+import {deploymentOptions,deploymentPickerMarkup} from './deployment.js?v=252';
 
 const relevant=new Set(['contacts','collect','analyze','surveil','authorize','prepare','arrest','influence','intimidate','hack','drone']);
 // The dropdown owns the ordering. Never maintain a second ordered action list.

@@ -1,9 +1,9 @@
-import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=251';
-import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=251';
-import {tutorialHint,isTutorial,tutorialAgentPlan} from './tutorial-rules.js?v=251';
-import {TUTORIAL_MISSIONS,tutorialMission,tutorialObjective} from './tutorial.js?v=251';
-import {ACTIONS,COUNTRY} from './data.js?v=251';
-import {button,brand,esc,icon} from './ui.js?v=251';
+import {isNpcTutorial,tutorialRecruitment} from './tutorial-mode.js?v=252';
+import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=252';
+import {tutorialHint,isTutorial,tutorialAgentPlan} from './tutorial-rules.js?v=252';
+import {TUTORIAL_MISSIONS,tutorialMission,tutorialObjective} from './tutorial.js?v=252';
+import {ACTIONS,COUNTRY} from './data.js?v=252';
+import {button,brand,esc,icon} from './ui.js?v=252';
 const header=()=>`<header class="training-header">${brand()}<span class="training-label">ACADÉMIE / SHADOW MANDATE</span></header>`;
 const tutorialSummaries={
  basics:'Repérez les menaces, puis donnez votre premier ordre à IRIS.',

@@ -1,10 +1,10 @@
-import {mapCountries} from './operation-map.js?v=251';
-import {rescueTargets} from './cell-variants.js?v=251';
-import {investigationSteps,investigationProgressMarkup} from './investigation-steps.js?v=251';
-import {COUNTRY,ACTIONS} from './data.js?v=251';
-import {icon,esc,countryOption} from './ui.js?v=251';
-import {translateText} from './localization.js?v=251';
-import {evidenceFor,knownTargets,hasSafehouse,options,requiresModule,liaisonCountry} from './engine.js?v=251';
+import {mapCountries} from './operation-map.js?v=252';
+import {rescueTargets} from './cell-variants.js?v=252';
+import {investigationSteps,investigationProgressMarkup} from './investigation-steps.js?v=252';
+import {COUNTRY,ACTIONS} from './data.js?v=252';
+import {icon,esc,countryOption} from './ui.js?v=252';
+import {translateText} from './localization.js?v=252';
+import {evidenceFor,knownTargets,hasSafehouse,options,requiresModule,liaisonCountry} from './engine.js?v=252';
 const fieldOnly=new Set(['contacts','hide','influence','blackmail','drone','rescue']);
 export function locationActions(a,s=null){const home=a.country===a.faction,local=s?knownTargets(s,a.faction).some(t=>!t.arrested&&t.country===a.country):true;return Object.entries(ACTIONS).filter(([id,d])=>!d.disabled&&(home?!d.field&&!fieldOnly.has(id)&&(id!=='authorize'||!!s&&liaisonCountry(s,a.faction)):!d.home)&&(id!=='rescue'||!!s&&rescueTargets(s,a.faction).some(b=>b.country===a.country))&&(id!=='findSafehouse'||!!s||!a.safehouses?.includes(a.country))&&(!['collect','surveil','prepare','arrest','hack','intimidate'].includes(id)||local));}
 export const CONTEXT_ACTIONS=new Set(['collect','surveil','prepare','arrest','hack','intimidate','protect']);
@@ -54,15 +54,16 @@ export const ACTION_EFFECTS={
 };
 export function actionResourceBadges(type,agent){
  const research={contacts:1,hack:1,counter:2}[type]||0;
- let module='';
+ let satellite='';
  if(requiresModule(type,agent)){
-  module=`<span class="module-requirement" title="Un satellite réservé pendant la mission, libéré à la fin ou à l’annulation">${icon('module')} Module · 1 place${type==='drone'&&!agent?' (0 avec Drones)':''}</span>`;
+  const label=type==='drone'&&!agent?'Satellite (sauf avec Drones)':'Satellite';
+  satellite=`<span class="module-requirement" title="Un satellite réservé pendant la mission, libéré à la fin ou à l’annulation">${icon('satellite')} ${label}</span>`;
  }else if(type==='drone'){
-  module=`<span class="module-requirement">${icon('module')} Aucun module requis · Drones</span>`;
+  satellite=`<span class="module-requirement">${icon('satellite')} Aucun satellite requis · Drones</span>`;
  }
- return `${research?`<span class="research-requirement" data-research-label>${icon('research')} Recherche +${research}</span>`:''}${module}`;
+ return `${research?`<span class="research-requirement" data-research-label>${icon('research')} Recherche +${research}</span>`:''}${satellite}`;
 }
-export function actionResources(type,agent){const badges=actionResourceBadges(type,agent);return badges?`<div class="action-resources" aria-label="Recherche et Module">${badges}</div>`:'';}
+export function actionResources(type,agent){const badges=actionResourceBadges(type,agent);return badges?`<div class="action-resources" aria-label="Ressources de la mission">${badges}</div>`:'';}
 export function actionEffects(type){return ACTION_EFFECTS[type]?`<div class="action-effects" aria-label="Effets clés">${ACTION_EFFECTS[type].map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';}
 
 export function sortedCaseTargets(s){

@@ -1,4 +1,4 @@
-import {esc} from './ui.js?v=251';
+import {esc} from './ui.js?v=252';
 
 export function settingsSelect(id,label,options,value,extra=''){
  return `<label class="option-row" for="${id}">

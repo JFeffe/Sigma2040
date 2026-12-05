@@ -1,10 +1,10 @@
-import * as E from './engine.js?v=251';
-import {COUNTRY,TECH} from './data.js?v=251';
-import {icon,button,esc,campaignHeading,flag} from './ui.js?v=251';
+import * as E from './engine.js?v=252';
+import {COUNTRY,TECH} from './data.js?v=252';
+import {icon,button,esc,campaignHeading,flag} from './ui.js?v=252';
 
 const catalogs={satellite:['relay','filature','balayage'],hq:['ai','logistics','medical','liaison']};
 const agentMissions={
- drone:{name:'Reconnaissance par drone',icon:'drone',effect:'1 tour · 1 place satellite',note:'Talent Drones · 0 place'},
+ drone:{name:'Reconnaissance par drone',icon:'drone',effect:'1 tour',note:'Réserve un satellite sauf avec Drones'},
  protect:{name:'Protection d’infrastructure',icon:'shield',effect:'2 tours de préparation',note:'Réserve un satellite'}
 };
 const durationLabel={filature:'Jusqu’au départ',medical:'Prochain soin'};
@@ -33,8 +33,13 @@ export function selectSupportTarget(s,type,target){selectCampaign(s);targetSelec
 
 const credits=n=>n===1?'1 crédit':`${n} crédits`;
 const turns=n=>n===1?'1 tour':`${n} tours`;
-const slotName=slot=>slot==='hq'?'Poste du QG':`Satellite ${slot+1}`;
-const slotIcon=area=>area==='hq'?'terminal':'module';
+const slotName=slot=>slot==='hq'?'HQ':`Satellite ${slot+1}`;
+const slotIcon=area=>area==='hq'?'building':'satellite';
+
+export function supportReleaseMarkup(area){
+ const label=area==='hq'?'La réservation du poste HQ sera annulée.':'Le satellite sera libéré immédiatement.';
+ return `<p>${icon(slotIcon(area))} ${label}</p>`;
+}
 
 function activeModule(s,{a,kind,t}){
  const d=a?agentMissions[kind]:TECH[kind];
@@ -58,7 +63,7 @@ function cancelControl(s,{a,t,kind}){
 function supportSlot(s,occupants,slot){
  const area=slot==='hq'?'hq':'satellite',title=slotName(slot),selected=slot===selectedSlot,occupant=occupants[0];
  const slotData=`data-id="${slot}" aria-pressed="${selected}"`;
- const selector=button(title,'support-slot','console-slot-select',slotData);
+ const selector=button(`${icon(slotIcon(area))} <span>${title}</span>`,'support-slot','console-slot-select',slotData);
  const empty=button(`${icon(slotIcon(area))}<span>Libre</span>`,'support-slot','support-empty',`${slotData} aria-label="Choisir ${title}"`);
  return `<article class="console-slot ${occupant?'occupied':'free'}${selected?' is-selected':''}${occupants.length>1?' has-legacy-supports':''}" data-tech-slot="${slot}" data-tech-area="${area}"${occupant?'':` data-tech-drop="${slot}"`}>
   <div class="console-slot-heading">${selector}${occupant?cancelControl(s,occupant):''}</div>
@@ -113,7 +118,7 @@ function agentCard(id){
  return `<article class="module-card support-agent" style="--support-art:url('./assets/missions/${id}.webp')">
   <span class="support-agent-source">${icon('people')} Via la fiche de l’agent</span>
   <h4>${icon(mission.icon)} <span>${mission.name}</span></h4>
-  <p>${mission.effect}</p><small>${mission.note}</small>
+  <p>${mission.effect}</p><small>${icon('satellite')} ${mission.note}</small>
  </article>`;
 }
 function supportRow(s,area,slots,free,selected){
@@ -162,5 +167,5 @@ export function technologyCancellationMarkup(s,t){
   liaison:'L’ordre de mandat depuis le QG sera annulé. Un éventuel renfort planifié sera remboursé.'
  };
  const effect=t.type==='logistics'?`${affected.length?`<p>La désactivation annulera le voyage accéléré de ${affected.length} agent(s) :</p><ul class="cancel-travel-list">${affected.map(a=>`<li><strong>${esc(a.name)}</strong> · ${esc(COUNTRY[a.task.origin].name)} → ${esc(COUNTRY[a.task.target].name)}</li>`).join('')}</ul><p>Ces agents resteront dans leur pays de départ et seront disponibles pour un nouvel ordre.</p>`:'<p>Aucun voyage planifié ne dépend de ce module.</p>'}<p>Les nouveaux voyages ne recevront plus le bonus. Un voyage accéléré encore en cours retrouve sa durée normale.</p>`:`<p>${effects[t.type]}</p>`;
- return `<div class="simple-modal"><span class="eyebrow">ANNULER LE MODULE</span><h2>Arrêter ${esc(TECH[t.type].name)} ?</h2>${effect}<p><b>${E.techRefund(s,t)} crédit(s) seront remboursés.</b> ${sameTurn?'Annulation le tour d’activation.':'Le tour d’activation est passé.'} Le module sera immédiatement libéré.</p><div class="suspect-actions">${button('Conserver le module','close')}${button(affected.length?'Confirmer et annuler les voyages':'Arrêter le module','confirm-cancel-tech','primary','data-id="'+esc(t.id)+'"')}</div></div>`;
+ return `<div class="simple-modal"><span class="eyebrow">ANNULER LE MODULE</span><h2>Arrêter ${esc(TECH[t.type].name)} ?</h2>${effect}<p><b>${E.techRefund(s,t)} crédit(s) seront remboursés.</b> ${sameTurn?'Annulation le tour d’activation.':'Le tour d’activation est passé.'}</p>${supportReleaseMarkup(E.isHeadquartersSupport(t.type)?'hq':'satellite')}<div class="suspect-actions">${button('Conserver le module','close')}${button(affected.length?'Confirmer et annuler les voyages':'Arrêter le module','confirm-cancel-tech','primary','data-id="'+esc(t.id)+'"')}</div></div>`;
 }

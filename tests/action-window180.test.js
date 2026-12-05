@@ -30,7 +30,7 @@ test('Dossier shows the success effect above lean details and preserves the disc
   assert.ok(d.html().indexOf('inquiryMechanics')<d.html().indexOf('id="inquiryEffects"'));
   await handleInquiryCommand('inquiry-effects');d.body.scrollTop=125;await handleInquiryCommand('inquiry-agent',b.id);
   assert.match(buttonTag(d.html(),'inquiryEffects'),/aria-expanded="true"/);assert.equal(d.body.scrollTop,125);assert.doesNotMatch(d.html(),/Informatique · absent|decision-box/);
-  await handleInquiryCommand('inquiry-action','drone');assert.ok(d.html().includes(icon('module')));assert.match(d.html(),/Module · 1 place/);
+  await handleInquiryCommand('inquiry-action','drone');assert.ok(d.html().includes(`${icon('satellite')} Satellite`));
   assert.match(d.html().match(/<p id="inquiryMechanics"[^>]*>(.*?)<\/p>/s)[1],/suspects présents sont localisés/);
  }finally{d.restore();}
 });
@@ -126,8 +126,8 @@ test('Operation screen keeps slots, blocked reasons and cancellation while remov
  const html=makeScreens(s,s.player,null,[],{}).operations();
  assert.match(html,/Modules d’opération/);assert.ok(html.includes(icon('module')));
  assert.match(html,/0 \/ 2 satellites libres/);assert.match(html,/Poste occupé/);
- assert.match(html,/data-cmd="cancel"/);assert.match(html,/data-cmd="cancel-tech"/);assert.match(html,/Le poste du QG est occupé/);
+ assert.match(html,/data-cmd="cancel"/);assert.match(html,/data-cmd="cancel-tech"/);assert.match(html,/Le poste HQ est occupé/);
  assert.doesNotMatch(html,/Ordres de l’unité|opération\(s\) en cours|Les ordres se résolvent|CONFIRMER SUR LA CARTE|console-instructions|console-cancel-rule|console-orders/);
- for(const type of ['protect','drone'])assert.match(actionResources(type),/Module · 1 place/);
+ for(const type of ['protect','drone'])assert.ok(actionResources(type).includes(`${icon('satellite')} Satellite`));
  assert.match(actionResources('counter'),/Recherche \+2/);
 });

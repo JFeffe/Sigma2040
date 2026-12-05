@@ -1,8 +1,8 @@
-import {NPC_TUTORIALS,isNpcTutorial} from './tutorial-mode.js?v=251';
-import {npcTutorialObjective} from './tutorial-npc.js?v=251';
-import {AUTONOMY_TUTORIALS,autonomyObjective,autonomyOrderError} from './tutorial-autonomy.js?v=251';
+import {NPC_TUTORIALS,isNpcTutorial} from './tutorial-mode.js?v=252';
+import {npcTutorialObjective} from './tutorial-npc.js?v=252';
+import {AUTONOMY_TUTORIALS,autonomyObjective,autonomyOrderError} from './tutorial-autonomy.js?v=252';
 // Later lessons derive their progress from real game state and operation reports.
-import {ACTIONS,COUNTRY} from './data.js?v=251';
+import {ACTIONS,COUNTRY} from './data.js?v=252';
 export const ADVANCED_TUTORIALS=['countdown','longrange','hostile','stealth','digital','finale',...AUTONOMY_TUTORIALS,...NPC_TUTORIALS];
 export const tutorialTechAllowed=(s,type)=>isNpcTutorial(s)||['longrange','resources','autonomy'].includes(s?.tutorial?.mission)&&['logistics','relay'].includes(type);
 export const tutorialGovernmentAllowed=(s,type,country)=>{
@@ -57,7 +57,7 @@ export function advancedObjective(s){
    else if(!lei.weapon)add('p14','equip');
   }
   recovery();
-  return result('Coordonner Paris et Tokyo',`${orders.some(o=>o.type==='travel')?'Au même tour : IRIS et LEI rejoignent Tokyo avec la logistique ; BISHOP localise avec le relais. Chaque module est actif 2 tours et occupe une des 2 places.':'Préparation, mandat et équipement peuvent avancer ensemble ; l’arrestation suit dès que le dossier est prêt.'}${k.locationUntil>=s.turn?' Position valide jusqu’à fin T'+k.locationUntil+' ; la prolongation survit à l’expiration naturelle du relais.':''}`);
+  return result('Coordonner Paris et Tokyo',`${orders.some(o=>o.type==='travel')?'Au même tour : IRIS et LEI rejoignent Tokyo avec la logistique ; BISHOP localise avec le relais. La logistique occupe le poste HQ et le relais réserve un satellite. Les deux appuis sont actifs pendant deux tours.':'Préparation, mandat et équipement peuvent avancer ensemble ; l’arrestation suit dès que le dossier est prêt.'}${k.locationUntil>=s.turn?' Position valide jusqu’à fin T'+k.locationUntil+' ; la prolongation survit à l’expiration naturelle du relais.':''}`);
  }
  const succeeded=(type,id=null)=>reports.some(r=>r.type===type&&(!id||r.agentId===id)&&r.status==='RÉUSSITE'&&!r.withoutObject);
  if(mission==='stealth'){

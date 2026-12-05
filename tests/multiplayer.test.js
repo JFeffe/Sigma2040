@@ -19,7 +19,7 @@ test('Satellite and HQ modules activate in separate slots and keep them on resto
  assert.throws(()=>cmd(r,guest,'tech',{type:'ai',country,slot:1}),/invalide/);
  assert.throws(()=>cmd(r,guest,'tech',{type:'relay',country,slot:2}),/invalide/);
  cmd(r,guest,'tech',{type:'ai',country,slot:'hq'});
- assert.throws(()=>cmd(r,guest,'tech',{type:'logistics',country,slot:'hq'}),/poste du QG/);
+ assert.throws(()=>cmd(r,guest,'tech',{type:'logistics',country,slot:'hq'}),/poste HQ/);
  assert.equal(r.game.factions[country].budget,budget-4);
  const restored=restoreRoom(JSON.parse(JSON.stringify(r)));
  assert.equal(E.moduleSlots(restored.game,country)[1].t.id,occupied.t.id);

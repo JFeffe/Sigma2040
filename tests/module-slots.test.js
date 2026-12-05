@@ -14,7 +14,7 @@ test('Two satellite missions can run alongside one HQ support and retain their a
  const ai=E.activateTech(s,'ai','FR','hq');
  assert.equal(E.getTechSlots(s,'FR'),3);
  assert.throws(()=>E.activateTech(s,'relay'),/satellites sont occupés/);
- assert.throws(()=>E.activateTech(s,'logistics'),/poste du QG/);
+ assert.throws(()=>E.activateTech(s,'logistics'),/poste HQ/);
  const html=technologyPanel(s);
  assert.match(html,/Protection d’infrastructure/);
  assert.match(html,/Reconnaissance par drone/);
@@ -48,7 +48,7 @@ test('Legacy HQ supports keep their effects and free their former satellite plac
  assert.match(technologyPanel(loaded),/has-legacy-supports/);
  loaded.turn=3;
  assert.deepEqual(E.headquartersSupports(loaded).map(t=>t.type),['ai']);
- assert.throws(()=>E.activateTech(loaded,'logistics'),/poste du QG/);
+ assert.throws(()=>E.activateTech(loaded,'logistics'),/poste HQ/);
  E.cancelTech(loaded,ai.id);
  loaded.agents[0].country='DE';
  E.assign(loaded,'p0','protect');

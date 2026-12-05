@@ -1,7 +1,7 @@
-import {visiblePlots,visibleLogs} from './engine.js?v=251';
-import {COUNTRY} from './data.js?v=251';
-import {formatText,translateText} from './localization.js?v=251';
-import {esc} from './ui.js?v=251';
+import {visiblePlots,visibleLogs} from './engine.js?v=252';
+import {COUNTRY} from './data.js?v=252';
+import {formatText,translateText} from './localization.js?v=252';
+import {esc} from './ui.js?v=252';
 
 function alertItem(plot,turn){
  const turns=Math.max(0,plot.turn-turn+1);

@@ -1,15 +1,15 @@
-import * as E from './engine.js?v=251';
-import {ACTIONS,COUNTRY,STAT_NAMES,TALENTS} from './data.js?v=251';
-import {formatText} from './localization.js?v=251';
-import {button,esc,flag,icon,portrait,talentIcon,talentTooltip} from './ui.js?v=251';
-import {suspectPortrait} from './fracture-profiles.js?v=251';
-import {cellInfoBadge} from './cell-info.js?v=251';
-import {stepForAction} from './investigation-steps.js?v=251';
-import {proofTitle} from './intelligence.js?v=251';
-import {actionResourceBadges} from './presentation.js?v=251';
-import {MISSION_IMAGES} from './mission-reveal.js?v=251';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup} from './operations-ui.js?v=251';
-import {isTutorial,tutorialHint} from './tutorial-rules.js?v=251';
+import * as E from './engine.js?v=252';
+import {ACTIONS,COUNTRY,STAT_NAMES,TALENTS} from './data.js?v=252';
+import {formatText} from './localization.js?v=252';
+import {button,esc,flag,icon,portrait,talentIcon,talentTooltip} from './ui.js?v=252';
+import {suspectPortrait} from './fracture-profiles.js?v=252';
+import {cellInfoBadge} from './cell-info.js?v=252';
+import {stepForAction} from './investigation-steps.js?v=252';
+import {proofTitle} from './intelligence.js?v=252';
+import {actionResourceBadges} from './presentation.js?v=252';
+import {MISSION_IMAGES} from './mission-reveal.js?v=252';
+import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup} from './operations-ui.js?v=252';
+import {isTutorial,tutorialHint} from './tutorial-rules.js?v=252';
 
 const turns=n=>n+' '+(n===1?'tour':'tours');
 const stageName=step=>step.id==='access'?'Accès local':step.id==='validation'?'Vérification':step.short;

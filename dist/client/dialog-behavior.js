@@ -1,4 +1,4 @@
-import {gameLanguage,translateText} from './localization.js?v=251';
+import {gameLanguage,translateText} from './localization.js?v=252';
 
 let confirmationPending=false;
 export async function confirmInGame(message){

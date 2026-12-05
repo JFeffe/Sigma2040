@@ -1,8 +1,8 @@
-import {formatText,translateText} from './localization.js?v=251';
-import {settingsSelect} from './settings-controls.js?v=251';
-import {setOutputResolution} from './graphics.js?v=251';
-import {setGameFrameLimit} from './frame-clock.js?v=251';
-import {esc} from './ui.js?v=251';
+import {formatText,translateText} from './localization.js?v=252';
+import {settingsSelect} from './settings-controls.js?v=252';
+import {setOutputResolution} from './graphics.js?v=252';
+import {setGameFrameLimit} from './frame-clock.js?v=252';
+import {esc} from './ui.js?v=252';
 
 const bridge=globalThis.shadowMandateDisplay;
 const modes=[['windowed','Fenêtré'],['borderless','Sans bordure'],['fullscreen','Plein écran']];

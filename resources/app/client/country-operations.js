@@ -1,15 +1,15 @@
-import {agentProfileCard} from './personnel-ui.js?v=251';
-import * as E from './engine.js?v=251';
-import {COUNTRY,ACTIONS} from './data.js?v=251';
-import {actionResources} from './presentation.js?v=251';
-import {button,esc,icon,countryOption,countrySelect} from './ui.js?v=251';
-import {countryTargetButtons,countryThreatButtons} from './country-inquiry.js?v=251';
-import {countryOrderPicker,orderPanel,orderReadings,orderModifiers,orderAgentComparison} from './order-panel.js?v=251';
-import {operationSuccessMarkup,operationIncidentMarkup} from './operations-ui.js?v=251';
-import {countryArtHeader} from './country-signals.js?v=251';
-import {proofTitle} from './intelligence.js?v=251';
-import {countryOnMap,operationCountries} from './operation-map.js?v=251';
-import {agentTravelDestinations,deploymentOptions,deploymentPickerMarkup} from './deployment.js?v=251';
+import {agentProfileCard} from './personnel-ui.js?v=252';
+import * as E from './engine.js?v=252';
+import {COUNTRY,ACTIONS} from './data.js?v=252';
+import {actionResources} from './presentation.js?v=252';
+import {button,esc,icon,countryOption,countrySelect} from './ui.js?v=252';
+import {countryTargetButtons,countryThreatButtons} from './country-inquiry.js?v=252';
+import {countryOrderPicker,orderPanel,orderReadings,orderModifiers,orderAgentComparison} from './order-panel.js?v=252';
+import {operationSuccessMarkup,operationIncidentMarkup} from './operations-ui.js?v=252';
+import {countryArtHeader} from './country-signals.js?v=252';
+import {proofTitle} from './intelligence.js?v=252';
+import {countryOnMap,operationCountries} from './operation-map.js?v=252';
+import {agentTravelDestinations,deploymentOptions,deploymentPickerMarkup} from './deployment.js?v=252';
 
 const headquartersActions=['rest','cyberSupport','counter','analyze','heal'];
 const fieldActions=['cyberSupport','equip','findSafehouse','fieldRest','hide'];

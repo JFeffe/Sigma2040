@@ -1,13 +1,13 @@
-import {isCooperative,visibleTeam} from './cooperative.js?v=251';
-import * as E from './engine.js?v=251';
-import {ACTIONS,COUNTRY,ROSTER,STAT_NAMES} from './data.js?v=251';
-import {agentLocation} from './agent-location.js?v=251';
-import {agentReadings} from './agent-readings.js?v=251';
-import {fullBody} from './visuals.js?v=251';
-import {availability} from './presentation.js?v=251';
-import {statActions} from './recruit-selection.js?v=251';
-import {proofTitle} from './intelligence.js?v=251';
-import {campaignHeading,esc,icon,button,portrait,nationalityFlags,talentBadge,sortedTalents,weaponStatus,regionalBonusLabels} from './ui.js?v=251';
+import {isCooperative,visibleTeam} from './cooperative.js?v=252';
+import * as E from './engine.js?v=252';
+import {ACTIONS,COUNTRY,ROSTER,STAT_NAMES} from './data.js?v=252';
+import {agentLocation} from './agent-location.js?v=252';
+import {agentReadings} from './agent-readings.js?v=252';
+import {fullBody} from './visuals.js?v=252';
+import {availability} from './presentation.js?v=252';
+import {statActions} from './recruit-selection.js?v=252';
+import {proofTitle} from './intelligence.js?v=252';
+import {campaignHeading,esc,icon,button,portrait,nationalityFlags,talentBadge,sortedTalents,weaponStatus,regionalBonusLabels} from './ui.js?v=252';
 
 const statIcons=['scan','target','shield'];
 

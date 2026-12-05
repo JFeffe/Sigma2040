@@ -1,5 +1,5 @@
-import {dataTable} from './data-tables.js?v=251';
-import {COUNTRY,cellName,regularCells} from './data.js?v=251';
+import {dataTable} from './data-tables.js?v=252';
+import {COUNTRY,cellName,regularCells} from './data.js?v=252';
 export function enemyReport(s){
  if(s.gameMode!=='cooperative'||!s.ended)return '';
  const attacks=s.enemyAttacks||[],flights=s.enemyFlights||[],moves=s.enemyMoves||[];

@@ -1,6 +1,6 @@
-import {selectOperationMap} from './operation-map.js?v=251';
-import {hasRegionalRules} from './operation-regions.js?v=251';
-import {COUNTRIES,DISPLAY_ROSTER} from './data.js?v=251';
+import {selectOperationMap} from './operation-map.js?v=252';
+import {hasRegionalRules} from './operation-regions.js?v=252';
+import {COUNTRIES,DISPLAY_ROSTER} from './data.js?v=252';
 
 export const GAME_MODES=Object.freeze({regular:'Standard Normal',advanced:'Standard Avancé',cooperative:'Coop'});
 export const PARTICIPANT_COUNT=4;

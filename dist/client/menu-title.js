@@ -1,4 +1,4 @@
-import {BUILD_VERSION} from './build-version.js?v=251';
+import {BUILD_VERSION} from './build-version.js?v=252';
 
 const titlePrint=`./assets/menu-title-graphite.png?v=${BUILD_VERSION}`;
 const titleMetal=`./assets/brand-triangle.png?v=${BUILD_VERSION}`;

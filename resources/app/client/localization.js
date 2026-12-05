@@ -1,6 +1,6 @@
-import {readPreference,writePreference} from './browser-preferences.js?v=251';
-import {ENGLISH_MESSAGES} from './locale-en.js?v=251';
-import {RESEARCH_ICON_PATH,strokeIcon} from './game-icon.js?v=251';
+import {readPreference,writePreference} from './browser-preferences.js?v=252';
+import {ENGLISH_MESSAGES} from './locale-en.js?v=252';
+import {RESEARCH_ICON_PATH,strokeIcon} from './game-icon.js?v=252';
 
 const LANGUAGE_KEY='shadow-mandate-2040-language';
 const linkedLanguage=new URLSearchParams(globalThis.location?.search).get('lang');

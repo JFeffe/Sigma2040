@@ -1,21 +1,21 @@
-import {operationCountries} from './operation-map.js?v=251';
-import {isNpcTutorial} from './tutorial-mode.js?v=251';
-import {isTutorial,tutorialObjective} from './tutorial-rules.js?v=251';
-import {inquiryIndicator} from './inquiry-notifications.js?v=251';
-import {threatStatus} from './threat-status.js?v=251';
-import {campaignRules} from './campaign-rules.js?v=251';
-import {clockMarkup} from './campaign-clock.js?v=251';
-import {newsTicker} from './news.js?v=251';
-import {funding,moduleSlots,headquartersOccupants,governmentOptions,visiblePlots} from './engine.js?v=251';
-import {COUNTRY} from './data.js?v=251';
-import {icon,button,flag,brand,formatScore,esc} from './ui.js?v=251';
+import {operationCountries} from './operation-map.js?v=252';
+import {isNpcTutorial} from './tutorial-mode.js?v=252';
+import {isTutorial,tutorialObjective} from './tutorial-rules.js?v=252';
+import {inquiryIndicator} from './inquiry-notifications.js?v=252';
+import {threatStatus} from './threat-status.js?v=252';
+import {campaignRules} from './campaign-rules.js?v=252';
+import {clockMarkup} from './campaign-clock.js?v=252';
+import {newsTicker} from './news.js?v=252';
+import {funding,moduleSlots,headquartersOccupants,governmentOptions,visiblePlots} from './engine.js?v=252';
+import {COUNTRY} from './data.js?v=252';
+import {icon,button,flag,brand,formatScore,esc} from './ui.js?v=252';
 export function navigationAvailability(state,unreadInquiry=false,dismissed={}){
  if(state.ended||isTutorial(state)&&!isNpcTutorial(state))return {};
  const count=threatStatus(state).uncovered.length;
  const satellites=moduleSlots(state).filter(slot=>!slot).length,qg=!!headquartersOccupants(state).length;
  const free=satellites+Number(!qg);
  const government=!governmentOptions(state,'funding').error||!governmentOptions(state,'medical').error||operationCountries(state).some(c=>!governmentOptions(state,'diplomacy',c.id).error);
- const alerts={inquiry:inquiryIndicator(state,unreadInquiry),threats:count?{badge:String(count),label:`${count} menace${count>1?'s':''} non couverte${count>1?'s':''} par votre pays`,tone:'threats'}:null,operations:free?{badge:String(free),label:`${satellites} / 2 satellites libres · ${qg?'QG occupé':'QG libre'}`,tone:'modules'}:null,government:government?{badge:'!',label:'Au moins une faveur gouvernementale disponible',tone:'favors'}:null};
+ const alerts={inquiry:inquiryIndicator(state,unreadInquiry),threats:count?{badge:String(count),label:`${count} menace${count>1?'s':''} non couverte${count>1?'s':''} par votre pays`,tone:'threats'}:null,operations:free?{badge:String(free),label:`${satellites} / 2 satellites libres · ${qg?'HQ occupé':'HQ libre'}`,tone:'modules'}:null,government:government?{badge:'!',label:'Au moins une faveur gouvernementale disponible',tone:'favors'}:null};
  for(const id of Object.keys(alerts))if(dismissed[id]){if(id==='threats'&&alerts[id])alerts[id]={...alerts[id],quiet:true};else alerts[id]=null;};return alerts;
 }
 export function gameShell(state,view,content,saveWarning,background='',unreadInquiry=false,dismissed={}){

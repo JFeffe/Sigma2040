@@ -1,11 +1,11 @@
-import {formatText,translateText} from './localization.js?v=251';
-import {selectOperationMap,travelTurns} from './operation-map.js?v=251';
-import {hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
-import {COUNTRY,DISPLAY_ROSTER,TALENTS,regionalAgentProfile} from './data.js?v=251';
-import {draftCountry,draftRoundOrder} from './game-setup.js?v=251';
-import {brand,button,flag,esc,icon,nationalityFlags,portrait,regionalBonusLabels,talentIcon,talentTooltip,sortedTalents,talentBadge,territoryBadge} from './ui.js?v=251';
-import {recruitCard,recruitControls,recruitGrid,recruitStats,visibleRecruits} from './recruit-selection.js?v=251';
-import {teamBalanceMarkup} from './team-balance.js?v=251';
+import {formatText,translateText} from './localization.js?v=252';
+import {selectOperationMap,travelTurns} from './operation-map.js?v=252';
+import {hasRegionalRules,operationRegion} from './operation-regions.js?v=252';
+import {COUNTRY,DISPLAY_ROSTER,TALENTS,regionalAgentProfile} from './data.js?v=252';
+import {draftCountry,draftRoundOrder} from './game-setup.js?v=252';
+import {brand,button,flag,esc,icon,nationalityFlags,portrait,regionalBonusLabels,talentIcon,talentTooltip,sortedTalents,talentBadge,territoryBadge} from './ui.js?v=252';
+import {recruitCard,recruitControls,recruitGrid,recruitStats,visibleRecruits} from './recruit-selection.js?v=252';
+import {teamBalanceMarkup} from './team-balance.js?v=252';
 
 const roster=new Map(DISPLAY_ROSTER.map(agent=>[agent.id,agent]));
 

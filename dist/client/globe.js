@@ -1,19 +1,19 @@
-import {mapCountryName} from './globe-country-names.js?v=251';
-import {flightRoute} from './flight-routes.js?v=251';
-import {localizeContent,translateText} from './localization.js?v=251';
-import {mapCountries,countryOnMap,activeRegionalCountry} from './operation-map.js?v=251';
-import {hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
-import {countryRegionState,countryView,countryViewLabel,nextCountryView,globeRegionTags} from './globe-regions.js?v=251';
-import {renderRatio,terrainLimit} from './graphics.js?v=251';
-import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=251';
-import {readGlobeAppearance,toggleGlobeAppearance,orbitalGlobeBase,starField,polarMarkup,polarIce,reliefMarkup,radarMarkup,orbitalTracks,orbitalSatellites,mountOrbitalGlobe,supportActivityBadge} from './orbital-globe.js?v=251';
-import {COOPERATION} from './cooperation.js?v=251';
-import {paintSignals,signalSnapshot} from './feedback.js?v=251';
-import {domeRaw,limitDome} from './dome-projection.js?v=251';
-import {COUNTRY} from './data.js?v=251';
-import {team,knownTargets,visiblePlots,cyberStatus,hasSafehouse,travelInProgress,moduleSlots,headquartersOccupants} from './engine.js?v=251';
-import {icon,esc} from './ui.js?v=251';
-import {agentMapMarkers,mapAgents,mapSightings,OBSERVER_COLORS} from './map-markers.js?v=251';
+import {mapCountryName} from './globe-country-names.js?v=252';
+import {flightRoute} from './flight-routes.js?v=252';
+import {localizeContent,translateText} from './localization.js?v=252';
+import {mapCountries,countryOnMap,activeRegionalCountry} from './operation-map.js?v=252';
+import {hasRegionalRules,operationRegion} from './operation-regions.js?v=252';
+import {countryRegionState,countryView,countryViewLabel,nextCountryView,globeRegionTags} from './globe-regions.js?v=252';
+import {renderRatio,terrainLimit} from './graphics.js?v=252';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=252';
+import {readGlobeAppearance,toggleGlobeAppearance,orbitalGlobeBase,starField,polarMarkup,polarIce,reliefMarkup,radarMarkup,orbitalTracks,orbitalSatellites,mountOrbitalGlobe,supportActivityBadge} from './orbital-globe.js?v=252';
+import {COOPERATION} from './cooperation.js?v=252';
+import {paintSignals,signalSnapshot} from './feedback.js?v=252';
+import {domeRaw,limitDome} from './dome-projection.js?v=252';
+import {COUNTRY} from './data.js?v=252';
+import {team,knownTargets,visiblePlots,cyberStatus,hasSafehouse,travelInProgress,moduleSlots,headquartersOccupants} from './engine.js?v=252';
+import {icon,esc} from './ui.js?v=252';
+import {agentMapMarkers,mapAgents,mapSightings,OBSERVER_COLORS} from './map-markers.js?v=252';
 export const createCamera=()=>({lon:25,lat:18,k:1,mode:'globe',yaw:0,pitch:0,panX:0,panY:0,expanded:false,foreign:false,foreignAvailable:false,regionLabels:false,countryView:'active',appearance:readGlobeAppearance(),orbitalTime:0});
 export function constrain(c){
  const latLimit=usesOrbitalGlobe(c)?90:80;
@@ -33,7 +33,7 @@ const roleOnGlobe=(country,player)=>country.id===player?'home':country.power?'po
 const usesOrbitalGlobe=camera=>camera.appearance==='orbital'&&camera.mode!=='dome';
 export function headquartersMarker(s){
  const occupied=headquartersOccupants(s).length>0;
- const label=esc(translateText('Poste du QG')+' · '+translateText(occupied?'Occupé':'Disponible'));
+ const label=esc('HQ · '+translateText(occupied?'Occupé':'Disponible'));
  return `<g class="globe-hq-marker" role="button" tabindex="0" data-cmd="support-slot" data-id="hq" aria-label="${label}">
   <title>${label}</title><circle class="globe-hq-disc" r="11"/>${mapGlyph('building')}${occupied?supportActivityBadge(10,-10):''}
  </g>`;
