@@ -1,5 +1,6 @@
-import {readStorageItem} from './storage-keys.js?v=250';
-import {mountRelief} from './orbital-relief.js?v=250';
+import {readStorageItem} from './storage-keys.js?v=251';
+import {mountRelief} from './orbital-relief.js?v=251';
+import {OPERATION_REGIONS,PLAYER_COUNTRY_COLOR} from './operation-regions.js?v=251';
 
 const appearanceKey='shadow-mandate-2040-globe-view';
 const radians=Math.PI/180;
@@ -70,8 +71,8 @@ export function orbitPoint(orbit,angle,{x,y,radius}){
 const fillColors={
   ocean:['#23262e','#14171e','#090b11'],
   outside:['#404047','#292b30','#1c1e25'],
-  home:['#b8677d','#a34c63','#623245'],
-  power:['#657b98','#526987','#35475f'],
+  home:['#b8677d',PLAYER_COUNTRY_COLOR,'#623245'],
+  power:['#62636c','#4e4f57','#34353c'],
   operation:['#a28a5c','#8e784d','#5e4e33'],
   ice:['#a0afba','#8c9eaa','#526573']
 };
@@ -106,6 +107,9 @@ export const radarMarkup=`<g class="orbital-radar" aria-hidden="true">
 export const orbitalGlobeBase=`<defs>
   ${Object.entries(fillColors).map(([role,[light,mid,edge]])=>`<radialGradient id="orbital-${role}" class="orbital-fill" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="${light}"/><stop offset=".65" stop-color="${mid}"/><stop offset="1" stop-color="${edge}"/>
+  </radialGradient>`).join('')}
+  ${OPERATION_REGIONS.map(({id,color})=>`<radialGradient id="orbital-region-${id}" class="orbital-fill orbital-region-fill" gradientUnits="userSpaceOnUse" style="--region-color:${color}">
+    <stop offset="0"/><stop offset=".65"/><stop offset="1"/>
   </radialGradient>`).join('')}
   <clipPath id="orbital-outside-disc"><path clip-rule="evenodd"/></clipPath>
   <radialGradient id="orbital-scan-light" gradientUnits="userSpaceOnUse">

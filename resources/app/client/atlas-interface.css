@@ -14,7 +14,7 @@
  --atlas-alert: #f4a4ac;
  --atlas-edge: #484848;
  --atlas-line: #3d3d3d;
- --atlas-agent-circuit: url('./assets/atlas-agent-circuit-edge.png?v=250') center / 100% 100% no-repeat,
+ --atlas-agent-circuit: url('./assets/atlas-agent-circuit-edge.png?v=251') center / 100% 100% no-repeat,
   linear-gradient(145deg,#262626,#191919 45%,#111111);
  --bg: var(--atlas-background);
  --panel: var(--atlas-panel);
@@ -89,13 +89,13 @@ dialog.workspace-window :is(input[type="text"],input[type="search"],input[type="
 .setup-shell>header {
  background:var(--atlas-chrome);border-color:var(--atlas-edge);
 }
-.setup-columns>.briefing,.setup-shell :is(.operation-map-brief,.draft-candidate,.draft-team-agent,.draft-summary-agent,.draft-confirm-candidate) {
+.setup-columns>.briefing,.setup-shell :is(.operation-map-brief,.draft-candidate) {
  background:var(--atlas-card);border-color:var(--atlas-edge);
 }
-.setup-shell :is(.nation,.draft-agent-stats>div),.recruit-dossier-art {
+.setup-shell .nation,.recruit-dossier-art {
  background:var(--atlas-card);border-color:var(--atlas-edge);
 }
-.setup-shell .recruit-front>.recruit-select::before {
+.setup-shell .recruit-profile::before {
  grid-column:2;margin:0 8px 5px 4px;border-bottom:1px solid #ffffff1c;
  background:radial-gradient(ellipse at 8% 12%,#ac32431a,transparent 75%);
 }
@@ -473,15 +473,10 @@ html[data-hide-info-bar] .news-ticker {display:none;}
  background:var(--atlas-card);border-color:var(--atlas-line);
 }
 #modal.order-modal {width:min(520px,calc(100vw - 24px));}
-.deployment-picker .deployment-agent {
- background:var(--atlas-card);border-color:var(--atlas-edge);border-radius:var(--atlas-control-radius);
- color:var(--atlas-ink);
-}
-.deployment-picker .deployment-agent span {color:var(--atlas-muted);}
-.deployment-picker .deployment-agent:hover:not(.unavailable) {border-color:var(--atlas-mark);}
-.deployment-picker .deployment-agent:has(input:checked) {
- background:var(--atlas-selected);border-color:var(--atlas-action-edge);
-}
+.deployment-row:hover:not(:has(input:disabled,.order-agent-choice:disabled)){background:var(--atlas-hover)}
+.deployment-row:has(input:checked,.order-agent-choice[aria-pressed=true]){background:var(--atlas-selected);box-shadow:inset 2px 0 var(--atlas-mark)}
+.deployment-row .reading-red{color:#f48c93}
+.deployment-row .reading-green{color:#79dba4}
 .deployment-picker>p {color:var(--atlas-muted);}
 #modal.order-modal .express-order-estimate strong {color:var(--atlas-accent);}
 #modal.order-modal .order-form .mission-boost-toggle,
@@ -513,7 +508,7 @@ html[data-hide-info-bar] .news-ticker {display:none;}
 }
 .map-dossier .country-operation-button.btn:not(:disabled):hover,
 .country-operations .country-operation-button.btn:not(:disabled):hover {border-color:#858585;filter:brightness(1.08);}
-.country-inquiry .dossier-sheet,.country-operations-heading.dossier-sheet,.case-overview-card .dossier-sheet {
+.country-inquiry .dossier-sheet,.case-overview-card .dossier-sheet {
  background:var(--atlas-grain),repeating-linear-gradient(0deg,transparent 0 19px,#6c5d4116 19px 20px),linear-gradient(112deg,#f5ecd6,#e0d2b6);
  border-color:#b8a47c;border-radius:10px;
 }
@@ -580,7 +575,7 @@ html[data-hide-info-bar] .news-ticker {display:none;}
  background:var(--atlas-inset);
 }
 .agent-profile-portrait:has(>.agent-cutout) {
- background:var(--atlas-inset) url('./assets/agent-full-background.png?v=250') center / cover no-repeat;
+ background:var(--atlas-inset) url('./assets/agent-full-background.png?v=251') center / cover no-repeat;
 }
 .agent-profile-portrait>.full-body {
  display:block;
@@ -606,7 +601,7 @@ html[data-hide-info-bar] .news-ticker {display:none;}
 .agent-profile-card .agent-profile-facts>* {
  flex:none;
 }
-.agent-profile-heading {
+.agent-profile-heading,.country-operations-heading .country-action-place h2 {
  min-width:0;
  padding-inline-start:8px;
  border-inline-start:2px solid var(--atlas-mark);
@@ -911,4 +906,104 @@ html[data-hide-info-bar] .news-ticker {display:none;}
 @media(max-width:760px) {
  .data-table tbody tr {border-color:var(--atlas-line);}
  .report-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+/* Detailed orders opened from the globe. The map sidebars have their own layout. */
+.order-workspace {container:orders / inline-size;}
+.country-operations-heading {
+ --action-image-width:42px;--action-image-height:48px;
+ padding:9px 12px;border:1px solid var(--atlas-edge);border-radius:12px;
+ background:var(--atlas-agent-circuit);box-shadow:var(--atlas-card-shadow);
+}
+.country-operations-heading .country-art-header {align-items:center;gap:10px;}
+.country-operations-heading .country-action-place {gap:5px;}
+.country-operations-heading .country-action-place h2 {font:700 21px/1.15 var(--atlas-display);color:var(--atlas-ink);}
+.order-panel {
+ display:grid;grid-template-columns:minmax(145px,28%) minmax(0,1fr);
+ gap:12px;align-items:start;
+}
+.order-panel-actions,.order-panel-detail {min-width:0;}
+.order-panel-actions {
+ display:grid;gap:5px;align-content:start;
+ border-inline-end:1px solid var(--atlas-line);padding-inline-end:10px;
+}
+.order-workspace .order-panel-actions .country-operation-types {
+ grid-template-columns:minmax(0,1fr);padding:0;border:0;background:none;
+}
+.order-workspace .order-panel-actions .country-deployment {justify-self:stretch;}
+.order-workspace .order-panel-actions .btn {
+ display:flex;width:100%;min-height:35px;justify-content:flex-start;align-items:center;
+ gap:7px;margin:0;padding:6px 8px;text-align:left;white-space:normal;line-height:1.25;
+ border:1px solid var(--atlas-line);border-radius:5px;background:var(--atlas-card);color:var(--atlas-ink);
+}
+.order-workspace .order-panel-actions .btn:is([aria-selected=true],[aria-pressed=true]) {
+ background:var(--atlas-selected);border-color:var(--atlas-mark);box-shadow:inset 3px 0 var(--atlas-mark);
+}
+.order-panel-actions .btn:is(:disabled,[title]) {color:var(--atlas-muted);}
+.order-panel-actions .btn .icon {flex:none;width:15px;height:15px;}
+.country-access-orders>summary {padding:7px 2px;color:var(--atlas-muted);font-size:12px;cursor:pointer;}
+.order-workspace .order-panel-detail>.operation-card {margin:0;padding:10px;min-width:0;}
+.order-workspace .deployment-heading h3{display:flex;align-items:center;gap:6px}
+.order-workspace .deployment-heading .icon{width:18px;height:18px}
+.order-workspace .operation-card>h3,.order-workspace .deployment-heading :is(h2,h3) {
+ margin:0 0 3px;font-size:18px;line-height:1.2;color:var(--atlas-ink);
+}
+.order-local-threats {display:flex;flex-wrap:wrap;gap:4px;margin:5px 0 8px;}
+.order-local-threats .country-threat-button.btn {flex:0 1 auto;padding:3px 7px;min-height:30px;}
+.order-local-threats .country-threat-button>span {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;}
+.order-workspace .order-panel footer {
+ display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:6px;padding:8px 0 0;border-top:1px solid var(--atlas-line);
+}
+.order-readings {
+ flex:0 0 100%;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+ gap:4px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;
+}
+.order-readings>div {display:grid;justify-items:center;align-content:start;gap:3px;min-width:0;}
+.order-readings>div>strong {font-size:11px;color:var(--atlas-muted);}
+.order-readings .inquiry-outcomes,.order-readings .inquiry-outcomes>span {
+ display:block;white-space:normal;line-height:1.2;
+}
+.order-readings .reading-red {color:#f48c93;}
+.order-readings .reading-green {color:#79dba4;}
+.order-workspace .order-panel footer .mission-boost-control {flex-basis:100%;}
+.order-panel .mission-confirm-control {margin-inline-start:auto;}
+.order-panel .deployment-picker>p,.order-panel .inquiry-description {font-size:13px;line-height:1.45;}
+.order-agent-heading {margin-bottom:7px;}
+.order-agent-heading .agent-profile-card {grid-template: auto / 90px minmax(0,1fr);block-size:auto;min-height:148px;}
+.order-agent-heading .agent-profile-portrait {position:absolute;inset:0;padding:5px 3px;}
+.order-agent-heading .agent-profile-facts {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name status" "place readings" "traits traits";
+ align-content:center;align-items:center;gap:8px 12px;padding:10px 12px;
+}
+.order-agent-heading .agent-profile-heading {grid-area:name;}
+.order-agent-heading .floating-agent-status {grid-area:status;justify-content:flex-end;}
+.order-agent-heading .agent-deployment {grid-area:place;}
+.order-agent-heading .floating-agent-readings {grid-area:readings;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;}
+.order-agent-heading .agent-reading {display:inline-flex;align-items:center;gap:4px;padding:0;border:0;}
+.order-profile-traits {grid-area:traits;display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;}
+.order-profile-traits .floating-agent-stats {grid-template-columns:repeat(3,minmax(36px,1fr));}
+.order-profile-traits .talents {margin:0;padding:0;border:0;}
+.order-workspace.threat-inquiry .inquiry-body>.inquiry-description {margin:0 0 8px;}
+@container orders (max-width:560px) {
+ .country-operations .order-panel {grid-template-columns:minmax(88px,27%) minmax(0,1fr);gap:6px;}
+ .country-operations .order-panel-actions {padding-inline-end:5px;}
+ .country-operations .order-panel-actions .btn {gap:4px;padding:5px 4px;overflow-wrap:anywhere;}
+ .country-operations .order-panel-detail>.operation-card {grid-template-columns:minmax(0,1fr);padding:7px;}
+ .threat-inquiry .order-panel {grid-template-columns:minmax(0,1fr);gap:8px;}
+ .threat-inquiry .order-panel-actions {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;
+  border-inline-end:0;border-bottom:1px solid var(--atlas-line);padding:0 0 7px;
+ }
+}
+@container orders (max-width:460px) {
+ .country-operations .order-readings {
+  grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(min(100%,65px),1fr));row-gap:7px;
+ }
+ .order-agent-heading .agent-profile-card {grid-template-columns:73px minmax(0,1fr);}
+ .order-agent-heading .agent-profile-facts {grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name status" "place place" "readings readings" "traits traits";gap:5px;padding:7px;}
+ .order-agent-heading .floating-agent-readings {justify-content:flex-start;}
+}
+@container crew (max-width:245px) {
+ .country-operations .deployment-comparison .deployment-row {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .country-operations .deployment-comparison.short-order .deployment-metric:last-child {grid-column:1/-1;}
 }

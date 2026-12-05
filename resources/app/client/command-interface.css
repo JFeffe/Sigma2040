@@ -268,6 +268,16 @@
 .report-rich-tooltip :is(p>strong,p>b) {color:var(--atlas-ink);}
 .report-rich-tooltip ul {margin:6px 0 0;padding-inline-start:18px;color:var(--atlas-muted);}
 .report-rich-tooltip li+li {margin-top:3px;}
+.report-rich-tooltip .stat-tooltip-actions {list-style:disc outside;}
+.report-rich-tooltip .stat-tooltip-actions li::marker {color:var(--atlas-mark);}
+.report-rich-tooltip>.stat-tooltip-title {display:flex;align-items:center;gap:7px;}
+.stat-tooltip-title>.icon {width:17px;height:17px;flex:none;color:var(--atlas-accent);}
+.report-rich-tooltip:has(.origin-bonus-tooltip) {width:max-content;padding:8px 10px;}
+.origin-bonus-tooltip {display:grid;gap:4px;}
+:is(.origin-nationalities,.recruit-stat,.draft-agent-talents>span,.draft-summary-talents .talents>span)[data-rich-tooltip]{cursor:help;}
+:is(.origin-nationalities,.recruit-stat,.draft-agent-talents>span,.draft-summary-talents .talents>span)[data-rich-tooltip]:focus-visible {
+ outline:2px solid var(--atlas-alert);outline-offset:2px;
+}
 .report-rich-tooltip:has(.support-tooltip){width:min(274px,calc(100vw - 24px));padding:9px 11px}
 .support-tooltip ul{font-size:13px}
 .report-rich-tooltip .support-tooltip-meta{
@@ -1325,9 +1335,6 @@ dialog:is(.country-operations-window,.country-inquiry-modal,.order-modal),#modal
  font:italic 700 16px/1 var(--brand-display);letter-spacing:.075em;text-transform:uppercase;
 }
 .country-operations{container-type:inline-size}
-.country-operations-heading.dossier-sheet{padding:8px 10px}
-.country-operations-heading.dossier-sheet .country-action-place h2,
-.country-operations-heading.dossier-sheet .country-action-place h2 small{color:#2b2b2b}
 .case-inquiry .inquiry-step-rail{display:flex;flex-wrap:wrap;gap:3px 8px;margin:0 0 7px}
 .case-inquiry .inquiry-step-rail .inquiry-step.btn{
  flex-direction:row;gap:3px;min-height:29px;padding:3px 2px;border:0;border-bottom:2px solid transparent;font-size:11px;

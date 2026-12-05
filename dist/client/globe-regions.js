@@ -1,8 +1,8 @@
-import {COUNTRY} from './data.js?v=250';
-import {translateText} from './localization.js?v=250';
-import {activeRegionalCountry} from './operation-map.js?v=250';
-import {OPERATION_REGIONS,operationRegion} from './operation-regions.js?v=250';
-import {esc,icon} from './ui.js?v=250';
+import {COUNTRY} from './data.js?v=251';
+import {translateText} from './localization.js?v=251';
+import {activeRegionalCountry} from './operation-map.js?v=251';
+import {hasRegionalRules,operationRegion,operationRegions} from './operation-regions.js?v=251';
+import {esc,icon} from './ui.js?v=251';
 
 const views=['all','active','countries'];
 const viewNames={
@@ -16,7 +16,7 @@ export const nextCountryView=view=>views[(views.indexOf(view)+1)%views.length];
 export const countryViewLabel=view=>translateText('Vue des pays')+' · '+translateText(viewNames[view]);
 
 export function countryRegionState(s,id){
- const region=s.regionRules===1?operationRegion(id):null;
+ const region=hasRegionalRules(s.regionRules)?operationRegion(id,s.regionRules):null;
  if(!region)return null;
  const active=activeRegionalCountry(s,region);
  return {region,kind:active===id?'active':active?'variant':'inactive'};
@@ -29,12 +29,12 @@ export function regionViewButtons(camera){
 }
 
 export function globeRegionTags(s){
- if(s.regionRules!==1)return '';
- return OPERATION_REGIONS.map(region=>{
+ if(!hasRegionalRules(s.regionRules))return '';
+ return operationRegions(s.regionRules).map(region=>{
   const active=activeRegionalCountry(s,region);
   const name=esc(translateText(region.name));
   const detail=esc(translateText(active?COUNTRY[active].name:'Hors campagne'));
-  return `<g class="globe-region-tag" data-region-id="${region.id}" data-region-state="${active?'active':'inactive'}" aria-label="${name} · ${detail}" style="display:none">
+  return `<g class="globe-region-tag" data-region-id="${region.id}" data-region-state="${active?'active':'inactive'}" aria-label="${name} · ${detail}" style="--region-color:${region.color};display:none">
    <path class="globe-region-leader"/><g class="globe-region-tag-box"><rect rx="5"/><text x="8" y="13">${name}</text><text class="globe-region-tag-status" x="8" y="27">${detail}</text></g>
   </g>`;
  }).join('');

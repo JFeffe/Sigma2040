@@ -1,5 +1,5 @@
-import {COUNTER_EXPOSURE_THRESHOLD,exposureLevel,exposureLabel,exposurePenalty} from './exposure.js?v=250';
-import {agentReadingLabel,esc,levelBars} from './ui.js?v=250';
+import {COUNTER_EXPOSURE_THRESHOLD,exposureLevel,exposureLabel,exposurePenalty} from './exposure.js?v=251';
+import {agentReadingLabel,esc,levelBars} from './ui.js?v=251';
 
 const signed=value=>value<0?'−'+Math.abs(value):value>0?'+'+value:String(value);
 const energyTiers=[

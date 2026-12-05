@@ -3,12 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { copyWindowsRuntime } from './windows-runtime.mjs';
+import { copyWindowsApp, copyWindowsRuntime } from './windows-runtime.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const source = path.join(root, 'resources', 'app');
 const release = path.join(root, 'release');
-const runtimeFiles = ['package.json', 'main.cjs', 'preload.cjs', 'display-window.cjs', 'campaign-store.cjs', 'icon.png'];
 const productName = 'Shadow Mandate';
 const executable = productName + '.exe';
 
@@ -70,19 +69,13 @@ const metadata = JSON.parse(fs.readFileSync(path.join(source, 'package.json'), '
 if (!/^\d+$/.test(BUILD_VERSION) || metadata.version !== '0.' + BUILD_VERSION + '.0' || metadata.main !== 'main.cjs') {
   throw new Error('The PC package and its client build number must match.');
 }
-for (const file of runtimeFiles) fs.accessSync(path.join(source, file));
 
 fs.mkdirSync(release, { recursive: true });
 const destination = fs.mkdtempSync(path.join(release, 'steam-windows-x64-' + BUILD_VERSION + '-'));
 const content = path.join(destination, 'content');
 const app = path.join(content, 'resources', 'app');
 const electronVersion = copyWindowsRuntime(content, productName);
-fs.mkdirSync(app, { recursive: true });
-for (const file of runtimeFiles) fs.copyFileSync(path.join(source, file), path.join(app, file));
-fs.cpSync(path.join(source, 'client'), path.join(app, 'client'), {
-  recursive: true,
-  filter: filename => !path.basename(filename).startsWith('.') && path.basename(filename).toLowerCase() !== 'thumbs.db',
-});
+copyWindowsApp(source, app);
 fs.copyFileSync(path.join(root, 'LISEZ-MOI.txt'), path.join(content, 'LISEZ-MOI.txt'));
 
 const scripts = path.join(destination, 'scripts');

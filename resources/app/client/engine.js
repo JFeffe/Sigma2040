@@ -1,33 +1,33 @@
-import {incidentRates,incidentDescription} from './incident-rules.js?v=250';
-import {isNpcTutorial,tutorialGuaranteed,tutorialRecruitment,tutorialParticipants} from './tutorial-mode.js?v=250';
-import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=250';
-import {isTutorial,tutorialOrderError,tutorialObjective} from './tutorial-rules.js?v=250';
-import {normalizePrestige} from './score-rules.js?v=250';
-import {protectionShare} from './balance-rules.js?v=250';
-import {planBB2Faction} from './bot-brillant-2.js?v=250';
-import {planBB1Faction} from './bot-brillant-1.js?v=250';
-import {operationIds,operationCountries,mapCountries,countryOnMap,validOperationMap,selectOperationMap,travelTurns} from './operation-map.js?v=250';
-import {operationRegion} from './operation-regions.js?v=250';
+import {incidentRates,incidentDescription} from './incident-rules.js?v=251';
+import {isNpcTutorial,tutorialGuaranteed,tutorialRecruitment,tutorialParticipants} from './tutorial-mode.js?v=251';
+import {tutorialTechAllowed,tutorialGovernmentAllowed,tutorialCanWait} from './tutorial-advanced.js?v=251';
+import {isTutorial,tutorialOrderError,tutorialObjective} from './tutorial-rules.js?v=251';
+import {normalizePrestige} from './score-rules.js?v=251';
+import {protectionShare} from './balance-rules.js?v=251';
+import {planBB2Faction} from './bot-brillant-2.js?v=251';
+import {planBB1Faction} from './bot-brillant-1.js?v=251';
+import {operationIds,operationCountries,mapCountries,countryOnMap,validOperationMap,selectOperationMap,travelTurns} from './operation-map.js?v=251';
+import {hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
 export {travelTurns};
-import {isCooperative,usesSharedCoop,bindCooperativeIntel} from './cooperative.js?v=250';
-import {GAME_MODES,selectParticipants,usesDraft,participantCount} from './game-setup.js?v=250';
-import {CRIMINAL_POOL,selectCriminals} from './criminal-roster.js?v=250';
-import {balanceThreatCountries} from './threat-placement.js?v=250';
-import {AI_LEVELS,aiLevel,normalizeAI} from './ai-difficulty.js?v=250';
-import {COUNTER_EXPOSURE_THRESHOLD,exposurePenalty} from './exposure.js?v=250';
-export {exposurePenalty,exposureLabel,activeSightings} from './exposure.js?v=250';
-import {selectCells,variantPlots,plotDamage,activeCaptives,rescueTargets,captureLiaison,captivityTick,validateCellVariants} from './cell-variants.js?v=250';
-export {rescueTargets} from './cell-variants.js?v=250';
-import {cellName,namedCells,campaignSuspects,regularCells,architectEvidenceThreshold,PLAN_B_BONUS,isHeadquartersSupport} from './data.js?v=250';
+import {isCooperative,usesSharedCoop,bindCooperativeIntel} from './cooperative.js?v=251';
+import {GAME_MODES,selectParticipants,usesDraft,participantCount} from './game-setup.js?v=251';
+import {CRIMINAL_POOL,selectCriminals} from './criminal-roster.js?v=251';
+import {balanceThreatCountries} from './threat-placement.js?v=251';
+import {AI_LEVELS,aiLevel,normalizeAI} from './ai-difficulty.js?v=251';
+import {COUNTER_EXPOSURE_THRESHOLD,exposurePenalty} from './exposure.js?v=251';
+export {exposurePenalty,exposureLabel,activeSightings} from './exposure.js?v=251';
+import {selectCells,variantPlots,plotDamage,activeCaptives,rescueTargets,captureLiaison,captivityTick,validateCellVariants} from './cell-variants.js?v=251';
+export {rescueTargets} from './cell-variants.js?v=251';
+import {cellName,namedCells,campaignSuspects,regularCells,architectEvidenceThreshold,PLAN_B_BONUS,isHeadquartersSupport} from './data.js?v=251';
 export {isHeadquartersSupport};
-import {campaignRules} from './campaign-rules.js?v=250';
-import {stopClock} from './campaign-clock.js?v=250';
-import {recordOperation,recordSupport,recordAgentCondition,validateCampaignDetails} from './campaign-stats.js?v=250';
-import {COOPERATION,initialCooperation,randomizedCooperation,legacyCooperation,cooperationInfo} from './cooperation.js?v=250';
-import {placeSuspects,restoreSecondaryCountries} from './placement.js?v=250';
-import {initFracture,observeFracture,observeProtection,tickFracture,validateFracture,threatAnnounced} from './fracture.js?v=250';
-import {caseFor,proofTitle,OUTCOMES} from './intelligence.js?v=250';
-import {STAT_NAMES,COUNTRIES,COUNTRY,ROSTER,DISPLAY_ROSTER,ACTIONS,WEAPON_ACTIONS,WEAPON_BONUS,SUSPECTS,TECH,TALENTS,LEGACY_TALENTS,DOCTRINE_ACTIONS,NATIONAL_BONUSES_ENABLED,regionalAgentProfile,agentOriginIds} from './data.js?v=250';
+import {campaignRules} from './campaign-rules.js?v=251';
+import {stopClock} from './campaign-clock.js?v=251';
+import {recordOperation,recordSupport,recordAgentCondition,validateCampaignDetails} from './campaign-stats.js?v=251';
+import {COOPERATION,initialCooperation,randomizedCooperation,legacyCooperation,cooperationInfo} from './cooperation.js?v=251';
+import {placeSuspects,restoreSecondaryCountries} from './placement.js?v=251';
+import {initFracture,observeFracture,observeProtection,tickFracture,validateFracture,threatAnnounced} from './fracture.js?v=251';
+import {caseFor,proofTitle,OUTCOMES} from './intelligence.js?v=251';
+import {STAT_NAMES,COUNTRIES,COUNTRY,ROSTER,DISPLAY_ROSTER,ACTIONS,WEAPON_ACTIONS,WEAPON_BONUS,SUSPECTS,TECH,TALENTS,LEGACY_TALENTS,DOCTRINE_ACTIONS,NATIONAL_BONUSES_ENABLED,regionalAgentProfile,agentOriginIds} from './data.js?v=251';
 export const VERSION=1;
 export const ECONOMY=Object.freeze({initial:6,income:2,boostCost:6,boostPoints:10});
 export const funding=f=>({income:f.confidence<10?0:f.confidence>=50?3:ECONOMY.income});
@@ -113,7 +113,7 @@ export function createGame(home,ids,seed=Date.now(),aiDifficulty='bb2',settings=
  const s={pressureRules:1,campaignStats:{partial:false,detailsPartial:false,factions:{},agents:{},support:{}},turnActivities:[],cooperationRules:1,version:VERSION,agentRules:1,operationsRules:3,economyRules:1,equipmentRules:2,seed:seed>>>0,rng:seed>>>0,turn:1,player:home,crisis:12,ended:null,factions:{},agents:[],suspects:SUSPECTS.map(t=>({...t,arrested:false})),proofs:[],plots:[],logs:[],logId:0,prestigeLedger:[],credited:{},event:null,eventsSeen:[],recruitments:[],nextAgent:1};
  if(settings){s.participantRules=1;s.gameMode=mode;}
  if(settings?.operationMap===true){
-  if(settings.regionRules===1&&mode!=='cooperative')s.regionRules=1;
+  if(hasRegionalRules(settings.regionRules)&&mode!=='cooperative')s.regionRules=settings.regionRules;
   s.operationCountries=selectOperationMap(participants,settings.mapSeed??seed,mode,s.regionRules);
  }
  const fields=operationCountries(s);
@@ -487,7 +487,7 @@ export function techRefund(s,t){
 export function cyberSupportRefund(support){return support.cost??Math.max(0,Math.round((support.until-support.from+1)/3))*2;}
 function nationalityBonusLabel(a,country){
  const origins=agentOriginIds(a);
- const region=a.regionRules===1?operationRegion(country):null;
+ const region=hasRegionalRules(a.regionRules)?operationRegion(country,a.regionRules):null;
  if(region)return origins.some(id=>region.countries.includes(id))?'Bonus régional +5':null;
  return origins.includes(country)?'Nationalité locale +5':null;
 }
@@ -681,7 +681,7 @@ export function validateSave(s,{allowTutorial=false}={}){
  if(s.participantRules!==undefined&&s.participantRules!==1)bad();
  if(!s.factions||Object.keys(s.factions).length!==(isTutorial(s)?tutorialParticipants(s.tutorial.mission).length:s.participantRules===1?participantCount(s.gameMode):6)||powers.some(id=>!allPowers.includes(id))||!powers.includes(s.player))bad();
  if(s.gameMode!==undefined&&!Object.hasOwn(GAME_MODES,s.gameMode)||usesDraft(s.gameMode)&&s.participantRules!==1)bad();
- if(s.regionRules!==undefined&&(s.regionRules!==1||!s.operationCountries))bad();
+ if(s.regionRules!==undefined&&(!hasRegionalRules(s.regionRules)||!s.operationCountries))bad();
  if(s.operationCountries!==undefined){
   if(s.participantRules!==1||isTutorial(s)||!validOperationMap(powers,s.operationCountries,s.gameMode,s.regionRules))bad();
   const active=s.operationCountries;
@@ -743,7 +743,7 @@ export function validateSave(s,{allowTutorial=false}={}){
  for(const a of s.agents){
   if(a.nationalities!==undefined&&(!Array.isArray(a.nationalities)||a.nationalities.length>Object.keys(COUNTRY).length||new Set(a.nationalities).size!==a.nationalities.length||a.nationalities.some(c=>!COUNTRY[c])))bad();
   if(a.regionRules!==undefined&&a.regionRules!==s.regionRules)bad();
-  if(s.regionRules===1)a.regionRules=1;
+  if(hasRegionalRules(s.regionRules))a.regionRules=s.regionRules;
   if(s.agentRules!==1){
    let original=ROSTER.find(r=>r.id===a.id);
    if(!original&&/^([A-Z]{2})-[0-3]$/.test(a.id)){const [f,i]=a.id.split('-');original=ROSTER[(Number(i)*3+COUNTRIES.findIndex(c=>c.id===f))%12];}
@@ -764,7 +764,7 @@ export function validateSave(s,{allowTutorial=false}={}){
   if(a.task&&a.task.energyRules!==2){a.task.fatigue=missionFatigue(a,a.task.type);a.task.energyRules=2;}
   normalizePassportBonus(a,a.task);
   delete a.cover; // Retire le champ des anciennes sauvegardes.
-  a.nationalities=[...new Set([...(a.nationalities||[]),...(s.regionRules===1||((a.templateId||a.id)==='p21')?agentOriginIds(a):[]),a.faction])];
+  a.nationalities=[...new Set([...(a.nationalities||[]),...(hasRegionalRules(s.regionRules)||((a.templateId||a.id)==='p21')?agentOriginIds(a):[]),a.faction])];
   if(a.talents.includes('secours'))a.talents=a.talents.map(t=>t==='secours'?'planB':t);
   if(a.planBExpires!==undefined&&(!a.talents.includes('planB')||!Number.isInteger(a.planBExpires)||!number(a.planBExpires,3,s.turn+2)))bad();
   if(a.task?.planBonus!==undefined&&(![5,PLAN_B_BONUS].includes(a.task.planBonus)||!a.talents.includes('planB')||!Number.isInteger(a.planBExpires)||!a.task.chanceInputs))bad();

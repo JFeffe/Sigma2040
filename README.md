@@ -1,5 +1,11 @@
 # Shadow Mandate 2040
 
+## Build 251 — Field orders, agent draft and campaign regions
+
+**[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Download for Windows x64](https://github.com/JFeffe/Sigma2040/releases/download/build-251/Shadow-Mandate-2040-Windows-x64.zip) · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/724781bf424048adabd362f3c13bcb482939628a...build-251)
+
+Choose an action from the left-hand menu and compare agents before giving an order. Follow draft picks as they happen, review your final lineup and explore the updated regional country pools. Existing campaigns keep their original maps.
+
 ## Build 250 — Burgundy shutters and victory-point breakdowns
 
 **[Play Shadow Mandate 2040](https://sigma-2040.docile-hero-2836.chatgpt.site/?lang=en)** · [Compare on GitHub](https://github.com/JFeffe/Sigma2040/compare/a18de27b3c76b4bd7aa34182e010c5b6529fee90...build-250)

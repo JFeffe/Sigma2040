@@ -1,4 +1,4 @@
-import {localizeContent,setLocalizedHTML,translateText} from './localization.js?v=250';
+import {localizeContent,setLocalizedHTML,translateText} from './localization.js?v=251';
 
 const tooltipId='report-rich-tooltip';
 const tooltipTrigger='[data-rich-tooltip],[data-info-tooltip],[data-country-tooltip]';

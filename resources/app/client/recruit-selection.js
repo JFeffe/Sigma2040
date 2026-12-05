@@ -1,6 +1,6 @@
-import {DISPLAY_ROSTER,STAT_NAMES,TALENTS,ACTIONS,regionalAgentProfile} from './data.js?v=250';
-import {esc,icon,nationalityFlags,talentBadge,talentDescription,talentIcon,portrait,sortedTalents,regionalBonusLabels} from './ui.js?v=250';
-import {fullBody} from './visuals.js?v=250';
+import {DISPLAY_ROSTER,STAT_NAMES,TALENTS,ACTIONS,regionalAgentProfile} from './data.js?v=251';
+import {esc,icon,nationalityFlags,talentBadge,talentDescription,talentIcon,portrait,sortedTalents,regionalBonusLabels} from './ui.js?v=251';
+import {fullBody} from './visuals.js?v=251';
 const maxTalents=3;
 const talentOptions=Object.keys(TALENTS).filter(id=>id!=='chef');
 const defaultFilters=()=>({sort:'default',talents:new Set(),availableOnly:false});
@@ -48,9 +48,16 @@ export function recruitGrid(cards){
  return `<div class="recruit-grid">${cards.join('')||'<p class="notice recruit-empty" role="status">Aucun agent ne correspond aux filtres.</p>'}</div>`;
 }
 export function statActions(index){return Object.values(ACTIONS).filter(a=>!a.disabled&&!a.safe&&a.stat===index).map(a=>a.name);}
-export function statHelp(index){return `${STAT_NAMES[index]} :\n${statActions(index).map(n=>'• '+n).join('\n')}`;}
+const statIcons=['scan','target','shield'];
+function statTooltip(index){
+ const actions=statActions(index).map(name=>`<li>${esc(name)}</li>`).join('');
+ return `<template><strong class="stat-tooltip-title">${icon(statIcons[index])} <span>${STAT_NAMES[index]}</span></strong><ul class="stat-tooltip-actions">${actions}</ul>${index===2?'<p>Départage les arrestations simultanées à chances égales sur une même cible.</p>':''}</template>`;
+}
+export function recruitStats(a,{showScale=false}={}){
+ return `<div class="recruit-stat-tiles">${a.stats.map((value,index)=>`<span class="recruit-stat stat-${index}" data-rich-tooltip><span class="recruit-stat-label">${icon(statIcons[index])}<span>${STAT_NAMES[index]}</span></span><strong>${value}${showScale?'<small>/10</small>':''}</strong>${statTooltip(index)}</span>`).join('')}</div>`;
+}
 export function recruitPortrait(a){return fullBody(a);}
-export function recruitProfile(a,activeCountries){return `<div class="recruit-body">${recruitPortrait(a)}</div><div class="recruit-info"><div class="recruit-name"><h3>${esc(a.name)}</h3><div class="recruit-role"><span>${esc(a.role)}</span>${nationalityFlags(a)}</div>${regionalBonusLabels(a,activeCountries)}</div><div class="recruit-stat-tiles">${a.stats.map((n,i)=>`<span class="recruit-stat stat-${i}" data-rich-tooltip><span class="recruit-stat-label">${icon(['scan','target','shield'][i])}<span>${STAT_NAMES[i]}</span></span><strong>${n}</strong><template><strong>${STAT_NAMES[i]}</strong><ul>${statActions(i).map(name=>`<li>${esc(name)}</li>`).join('')}</ul>${i===2?'<p>Départage les arrestations simultanées à chances égales sur une même cible.</p>':''}</template></span>`).join('')}</div><div class="recruit-talent-grid">${sortedTalents(a).map(talentBadge).join('')}</div></div>`;}
+export function recruitProfile(a,activeCountries){return `<div class="recruit-body">${recruitPortrait(a)}</div><div class="recruit-info"><div class="recruit-name"><h3>${esc(a.name)}</h3><div class="recruit-role"><span>${esc(a.role)}</span>${nationalityFlags(a)}</div>${regionalBonusLabels(a,activeCountries)}</div>${recruitStats(a)}<div class="recruit-talent-grid">${sortedTalents(a).map(talentBadge).join('')}</div></div>`;}
 
 export function recruitSlots(ids,mode='solo'){
  const next=slots[mode].map(id=>ids.includes(id)?id:null);
@@ -64,16 +71,24 @@ export function toggleRecruitSelection(ids,id,mode='solo'){
  slots[mode]=next;return next.filter(Boolean);
 }
 export function selectedRecruitSlots(ids,mode='solo'){
- return `<div class="selected-recruits" aria-label="Votre unité, premier emplacement réservé au chef">${recruitSlots(ids,mode).map((id,i)=>{const a=DISPLAY_ROSTER.find(a=>a.id===id);return `<div class="selected-recruit-slot ${a?'occupied':''}" aria-label="${a?esc(a.name):'Emplacement libre'}${i===0?' · Chef':''}">${a?portrait(a)+`<button class="recruit-remove" data-cmd="${mode==='multi'?'mp-select':'select-recruit'}" data-id="${a.id}" aria-label="Retirer ${esc(a.name)} de l’unité" title="Retirer ${esc(a.name)}">${icon('close')}</button>`:''}${i===0?`<span class="recruit-chief" title="Chef · Coordination : +5 aux coéquipiers dans le même pays" aria-label="Chef · Coordination : +5 aux coéquipiers dans le même pays">${icon('crown')}</span>`:''}</div>`;}).join('')}</div>`;
+ const command=mode==='multi'?'mp-select':'select-recruit';
+ const slots=recruitSlots(ids,mode).map((id,i)=>{
+  const agent=DISPLAY_ROSTER.find(a=>a.id===id);
+  const leader=i===0?`<span class="recruit-chief" title="Chef · Coordination : +5 aux coéquipiers dans le même pays">${icon('crown')} <span>Chef</span></span>`:'';
+  if(!agent)return `<li class="selected-recruit-slot empty"><span class="selected-recruit-placeholder">${icon('plus')}</span><div><small>À choisir</small>${leader}</div></li>`;
+  return `<li class="selected-recruit-slot occupied">${portrait(agent)}<div class="selected-recruit-name"><strong>${esc(agent.name)}</strong>${leader}</div><button type="button" class="recruit-remove" data-cmd="${command}" data-id="${agent.id}" aria-label="Retirer ${esc(agent.name)} de l’unité" title="Retirer ${esc(agent.name)}">${icon('close')}</button></li>`;
+ });
+ return `<ul class="selected-recruits" aria-label="Votre unité, premier emplacement réservé au chef">${slots.join('')}</ul>`;
 }
 export function recruitCard(a,ids,mode='solo',options={}){
  a=regionalAgentProfile(a,options.regionRules);
  const selected=ids.includes(a.id),cmd=options.cmd||(mode==='multi'?'mp-select':'select-recruit');
  const label=options.preview?'Prévisualiser':selected?'Désélectionner':'Sélectionner';
  return `<article class="recruit-card ${selected?'selected':''}" data-recruit-id="${a.id}" data-recruit-mode="${mode}"><div class="recruit-front">
-  <button type="button" class="recruit-select" ${options.disabled?'disabled':''} data-cmd="${cmd}" data-id="${a.id}" aria-label="${label} ${esc(a.name)}" aria-pressed="${selected}">${recruitProfile(a,options.operationCountries||undefined)}</button>
+  <button type="button" class="recruit-select" ${options.disabled?'disabled':''} data-cmd="${cmd}" data-id="${a.id}" aria-label="${label} ${esc(a.name)}" aria-pressed="${selected}"></button>
+  <div class="recruit-profile">${recruitProfile(a,options.operationCountries||undefined)}</div>
   <button type="button" class="recruit-details" data-cmd="recruit-details" data-id="${a.id}" aria-label="Dossier de ${esc(a.name)}">${icon('help')}</button>
  </div></article>`;
 }
 
-export function recruitDetails(id,regionRules){const original=DISPLAY_ROSTER.find(a=>a.id===id);if(!original)return '';const a=regionalAgentProfile(original,regionRules);return `<article class="recruit-dossier"><div class="recruit-dossier-art">${recruitPortrait(a)}</div><div class="recruit-dossier-info"><header><h2>${esc(a.name)}</h2><p>${esc(a.role)} ${nationalityFlags(a)}</p>${regionalBonusLabels(a)}</header><div class="recruit-dossier-stats">${a.stats.map((n,i)=>`<div>${icon(['scan','target','shield'][i])}<span>${STAT_NAMES[i]}</span><strong>${n}</strong></div>`).join('')}</div><section><h3>Talents</h3>${sortedTalents(a).map(t=>`<div class="recruit-dossier-talent">${talentIcon(t)}<div><strong>${esc(TALENTS[t][0])}</strong>${talentDescription(t)}</div></div>`).join('')}</section><section class="recruit-dossier-lore"><h3>Parcours</h3><p>${esc(a.bio)}</p></section></div></article>`;}
+export function recruitDetails(id,regionRules){const original=DISPLAY_ROSTER.find(a=>a.id===id);if(!original)return '';const a=regionalAgentProfile(original,regionRules);return `<article class="recruit-dossier"><div class="recruit-dossier-art">${recruitPortrait(a)}</div><div class="recruit-dossier-info"><header><h2>${esc(a.name)}</h2><p>${esc(a.role)} ${nationalityFlags(a)}</p>${regionalBonusLabels(a)}</header>${recruitStats(a)}<section><h3>Talents</h3>${sortedTalents(a).map(t=>`<div class="recruit-dossier-talent">${talentIcon(t)}<div><strong>${esc(TALENTS[t][0])}</strong>${talentDescription(t)}</div></div>`).join('')}</section><section class="recruit-dossier-lore"><h3>Parcours</h3><p>${esc(a.bio)}</p></section></div></article>`;}

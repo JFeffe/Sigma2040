@@ -13,8 +13,23 @@ test('Draft preview adds the candidate to displayed totals while leaving picks, 
  const id=availableDraftAgents(d)[0].id,a=DISPLAY_ROSTER.find(a=>a.id===id),before=JSON.stringify(d),owned=d.teams.FR.map(id=>DISPLAY_ROSTER.find(a=>a.id===id));
  const html=draftScreen(d,'FR',{candidate:id});
  assert.equal(JSON.stringify(d),before);assert.match(html,/draft-country-preview/);assert.match(html,/1 \/ 4 agents repêchés/);assert.match(html,/À confirmer/);assert.match(html,/data-cmd="solo-draft-confirm"/);assert.doesNotMatch(html,/data-cmd="solo-draft-pick"/);
+ assert.ok(html.indexOf('draft-summary-roster')<html.indexOf('recruit-controls'));
+ assert.match(html.slice(html.indexOf('class="draft-countries"'),html.indexOf('class="draft-selection"')),/draft-country-preview[^]*?assets\/portrait-thumbs\//);
  for(let i=0;i<3;i++){const base=owned.reduce((n,b)=>n+b.stats[i],0);assert.ok(html.includes(`${base} → </span>${base+a.stats[i]}/40`));}
  assert.equal(draftCandidate(d,'FR',d.picks[0].id),null);assert.equal(draftCandidate(d,'US',id),null);assert.equal(draftCandidate(null,'FR',id),null);
+});
+
+test('Final draft uses the game’s stat tiles and marks only the selected leader',()=>{
+ const d=advanceNpcDraft(createDraft(['FR'],193));
+ while(draftCountry(d)){
+  pickDraftAgent(d,'FR',availableDraftAgents(d)[0].id);
+  advanceNpcDraft(d);
+ }
+ const html=draftScreen(d,'FR',{agents:[...d.teams.FR].reverse()});
+ assert.equal((html.match(/class="draft-team-agent is-chief"/g)||[]).length,1);
+ assert.match(html,/Coordination \+5/);
+ assert.doesNotMatch(html,/Agent [234]|Le premier agent est votre chef/);
+ assert.equal((html.match(/class="stat-tooltip-actions"/g)||[]).length,12);
 });
 
 test('Actual multiplayer preview can be changed without sending a pick; only confirmation reserves an agent',async()=>{

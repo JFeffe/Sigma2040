@@ -1,5 +1,5 @@
-import {localizeContent,translateText} from './localization.js?v=250';
-import {readPreference,writePreference} from './browser-preferences.js?v=250';
+import {localizeContent,translateText} from './localization.js?v=251';
+import {readPreference,writePreference} from './browser-preferences.js?v=251';
 // Non-modal windows live outside #app so rendering the globe never destroys them.
 export function clampWindowPosition(x,y,width,height,viewportWidth,viewportHeight){
  return {x:Math.max(8,Math.min(x,Math.max(8,viewportWidth-width-8))),y:Math.max(8,Math.min(y,Math.max(8,viewportHeight-height-8)))};
@@ -19,15 +19,17 @@ export function createFloatingWindows(doc=document,win=window){
  let savedLayouts={};try{savedLayouts=JSON.parse(readPreference('shadow-mandate-window-layouts-v210','{}'))||{};}catch{}
  const valid=p=>p&&['x','y','width'].every(k=>Number.isFinite(p[k]))&&p.width>=200;
  const remember=r=>{
-  if(r.defaultRect&&!r.customRect)return;
-  const p={x:r.x,y:r.y,width:r.width,...(r.defaultRect?{customRect:true,height:r.height}:{autoHeight:true})};
+  if(!r.customRect)return;
+  const p={x:r.x,y:r.y,width:r.width,customRect:true,...(r.defaultRect?{height:r.height}:{autoHeight:true})};
   savedLayouts[r.key]=p;savedLayouts[r.key.split(':')[0]]=p;
   writePreference('shadow-mandate-window-layouts-v210',JSON.stringify(savedLayouts));
  };
  function keepInView(r,bottom){
   if(r.el.hidden)return;
   const {width,height}=r.el.getBoundingClientRect();
-  const p=clampWindowPosition(r.x,bottom===undefined?r.y:bottom-height,width,height,win.innerWidth,win.innerHeight);
+  const x=r.customRect?r.x:(win.innerWidth-width)/2;
+  const y=r.customRect?(bottom===undefined?r.y:bottom-height):(win.innerHeight-height)/2;
+  const p=clampWindowPosition(x,y,width,height,win.innerWidth,win.innerHeight);
   r.x=p.x;r.y=p.y;r.el.style.left=p.x+'px';r.el.style.top=p.y+'px';
  }
  function place(r,bottom){
@@ -61,18 +63,19 @@ export function createFloatingWindows(doc=document,win=window){
    closeButton.setAttribute('aria-label',translateText('Fermer '+title));
   };
   updateLabels();
-  const saved=[savedLayouts[key],savedLayouts[key.split(':')[0]]].find(p=>
-   valid(p)&&(!defaultRect||(p.customRect&&Number.isFinite(p.height)&&p.height>0)));
-  const defaultWidth=[].concat(previousWidth).includes(saved?.width)?width:saved?.width??width;
-  const r={key,el,header,width:defaultWidth,heightLimit:null,defaultRect,customRect:!!saved?.customRect,height:saved?.height,
-   x:saved?.x??Math.max(12,win.innerWidth-defaultWidth-30-records.size*24),y:saved?.y??110+records.size*28};
+  const previous=savedLayouts[key],family=savedLayouts[key.split(':')[0]];
+  const saved=valid(previous)&&previous.customRect&&(!defaultRect||(Number.isFinite(previous.height)&&previous.height>0))?previous:null;
+  const previousSize=[previous,family].find(valid)?.width;
+  const defaultWidth=[].concat(previousWidth).includes(previousSize)?width:previousSize??width;
+  const r={key,el,header,width:defaultWidth,heightLimit:null,defaultRect,customRect:!!saved,height:saved?.height,
+   x:saved?.x??0,y:saved?.y??0};
   records.set(key,r);
   el.show();place(r);front(r);resizeObserver.observe(el);
   closeButton.addEventListener('click',()=>{close(key);onClose?.();});el.addEventListener('pointerdown',()=>front(r));
   el.addEventListener('cancel',e=>{e.preventDefault();close(key);onClose?.();});
   let drag=null;
   const down=e=>{if(e.button!==0||e.target.closest('button'))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.x,top:r.y};header.setPointerCapture(e.pointerId);e.preventDefault();};
-  const move=e=>{if(!drag||e.pointerId!==drag.id)return;r.customRect=true;r.x=drag.left+e.clientX-drag.x;r.y=drag.top+e.clientY-drag.y;place(r);};
+  const move=e=>{if(!drag||e.pointerId!==drag.id)return;if(e.clientX===drag.x&&e.clientY===drag.y&&!r.customRect)return;r.customRect=true;r.x=drag.left+e.clientX-drag.x;r.y=drag.top+e.clientY-drag.y;place(r);};
   const up=()=>{if(drag)remember(r);drag=null;};header.addEventListener('pointerdown',down);header.addEventListener('pointermove',move);header.addEventListener('pointerup',up);header.addEventListener('lostpointercapture',up);
   header.addEventListener('keydown',e=>{if(e.target!==header||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const step=e.shiftKey?40:10;r.customRect=true;r.x+=e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0;r.y+=e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0;place(r);remember(r);});
   for(const edge of ['n','s','e','w','ne','nw','se','sw']){
@@ -81,8 +84,8 @@ export function createFloatingWindows(doc=document,win=window){
    handle.addEventListener('pointermove',e=>{
     if(!sizing||sizing.id!==e.pointerId)return;
     const {rect,x,y}=sizing,next=resizeWindowRect(rect,edge,e.clientX-x,e.clientY-y,win.innerWidth,win.innerHeight);
-    r.x=next.x;r.y=next.y;r.width=next.width;
-    if(r.defaultRect){r.customRect=true;r.height=next.height;}
+    r.customRect=true;r.x=next.x;r.y=next.y;r.width=next.width;
+    if(r.defaultRect)r.height=next.height;
     r.heightLimit=edge.includes('n')||edge.includes('s')?next.height:null;
     place(r,edge.includes('n')?rect.y+rect.height:undefined);
    });

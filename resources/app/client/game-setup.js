@@ -1,5 +1,6 @@
-import {selectOperationMap} from './operation-map.js?v=250';
-import {COUNTRIES,DISPLAY_ROSTER} from './data.js?v=250';
+import {selectOperationMap} from './operation-map.js?v=251';
+import {hasRegionalRules} from './operation-regions.js?v=251';
+import {COUNTRIES,DISPLAY_ROSTER} from './data.js?v=251';
 
 export const GAME_MODES=Object.freeze({regular:'Standard Normal',advanced:'Standard Avancé',cooperative:'Coop'});
 export const PARTICIPANT_COUNT=4;
@@ -18,10 +19,10 @@ export function selectParticipants(humans,seed=Date.now(),mode='regular'){
 export function createDraft(humans,seed=Date.now(),mode='advanced',regionRules){
  const countries=selectParticipants(humans,seed,mode),s={rng:(seed^0xbb67ae85)>>>0};
  const order=shuffle(countries,s);
- return {version:1,...(mode==='cooperative'?{mode}:regionRules===1?{regionRules:1}:{}),seed:seed>>>0,rng:s.rng,humans:[...humans],countries,order,teams:Object.fromEntries(countries.map(c=>[c,[]])),picks:[]};
+ return {version:1,...(mode==='cooperative'?{mode}:hasRegionalRules(regionRules)?{regionRules}:{}),seed:seed>>>0,rng:s.rng,humans:[...humans],countries,order,teams:Object.fromEntries(countries.map(c=>[c,[]])),picks:[]};
 }
-export function draftRoundOrder(d){
- const round=Math.floor(d.picks.length/d.order.length);
+export function draftRoundOrder(d,pickIndex=d.picks.length){
+ const round=Math.floor(pickIndex/d.order.length);
  return round%2?[...d.order].reverse():d.order;
 }
 export function draftCountry(d){
@@ -47,13 +48,13 @@ export function validateDraft(d){
  const count=participantCount(d?.mode);
  const integer=n=>Number.isInteger(n)&&n>=0&&n<=4294967295;
  if(!d||d.version!==1||!integer(d.seed)||!integer(d.rng)||!validHumans(d.humans)||d.humans.length>count||d.mode!==undefined&&d.mode!=='cooperative'||!Array.isArray(d.countries)||d.countries.length!==count||new Set(d.countries).size!==count||d.countries.some(c=>!powers.includes(c))||d.humans.some(c=>!d.countries.includes(c))||!Array.isArray(d.order)||d.order.length!==count||new Set(d.order).size!==count||d.order.some(c=>!d.countries.includes(c))||!Array.isArray(d.picks)||d.picks.length>count*4||!d.teams||Object.keys(d.teams).length!==count||Object.keys(d.teams).some(c=>!d.countries.includes(c)))fail();
- if(d.regionRules!==undefined&&(d.regionRules!==1||d.mode==='cooperative'))fail();
+ if(d.regionRules!==undefined&&(!hasRegionalRules(d.regionRules)||d.mode==='cooperative'))fail();
  const teams=Object.fromEntries(d.countries.map(c=>[c,[]])),seen=new Set();
  for(let i=0;i<d.picks.length;i++){const p=d.picks[i],slot=i%count,country=d.order[Math.floor(i/count)%2?count-1-slot:slot];if(!p||p.country!==country||seen.has(p.id)||!DISPLAY_ROSTER.some(a=>a.id===p.id))fail();seen.add(p.id);teams[country].push(p.id);}
  for(const c of d.countries)if(!Array.isArray(d.teams[c])||d.teams[c].join(',')!==teams[c].join(','))fail();
  return d;
 }
-export function publicDraft(d){if(!d)return null;const {version,mode,regionRules,humans,countries,order,teams,picks}=d;return structuredClone({version,...(mode?{mode}:{}),...(regionRules===1?{regionRules:1}:{}),humans,countries,order,teams,picks,operationCountries:selectOperationMap(countries,d.seed,mode,regionRules)});}
+export function publicDraft(d){if(!d)return null;const {version,mode,regionRules,humans,countries,order,teams,picks}=d;return structuredClone({version,...(mode?{mode}:{}),...(hasRegionalRules(regionRules)?{regionRules}:{}),humans,countries,order,teams,picks,operationCountries:selectOperationMap(countries,d.seed,mode,regionRules)});}
 export function sameTeam(ids,owned){return Array.isArray(ids)&&ids.length===4&&new Set(ids).size===4&&owned?.length===4&&ids.every(id=>owned.includes(id));}
 export function reorderTeam(ids,id,direction){
  const out=[...ids],i=out.indexOf(id);if(i<0)return out;

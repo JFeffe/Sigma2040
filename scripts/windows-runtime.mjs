@@ -5,6 +5,17 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 
+export function copyWindowsApp(source, destination) {
+  fs.mkdirSync(destination, { recursive: true });
+  for (const file of ['package.json', 'main.cjs', 'preload.cjs', 'display-window.cjs', 'campaign-store.cjs', 'icon.png']) {
+    fs.copyFileSync(path.join(source, file), path.join(destination, file));
+  }
+  fs.cpSync(path.join(source, 'client'), path.join(destination, 'client'), {
+    recursive: true,
+    filter: file => !path.basename(file).startsWith('.') && path.basename(file).toLowerCase() !== 'thumbs.db',
+  });
+}
+
 export function copyWindowsRuntime(destination, productName) {
   if (process.platform !== 'win32' || process.arch !== 'x64') {
     throw new Error('Run this build with x64 Node.js on Windows.');

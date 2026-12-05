@@ -1,15 +1,17 @@
-import {localizeContent} from './localization.js?v=250';
-import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=250';
-import {isTutorial,tutorialHint} from './tutorial-rules.js?v=250';
-import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=250';
-import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=250';
-import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=250';
-import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=250';
-import * as E from './engine.js?v=250';
-import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=250';
-import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=250';
-import {suspectPortrait} from './fracture-profiles.js?v=250';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup,missionBoostLabel} from './operations-ui.js?v=250';
+import {localizeContent} from './localization.js?v=251';
+import {cellInfoBadge,captiveMarkup} from './cell-info.js?v=251';
+import {isTutorial,tutorialHint} from './tutorial-rules.js?v=251';
+import {INVESTIGATION_STEPS,INVESTIGATION_SUBSTEPS,investigationSteps,stepForAction} from './investigation-steps.js?v=251';
+import {casePortfolioMarkup,portfolioOrders} from './inquiry-portfolio.js?v=251';
+import {threatCoverage,threatProtectionText,coveringFactions} from './threat-status.js?v=251';
+import {ACTIONS,COUNTRY,cellName,STAT_NAMES,TALENTS} from './data.js?v=251';
+import * as E from './engine.js?v=251';
+import {ACTION_GROUPS,actionResourceBadges} from './presentation.js?v=251';
+import {esc,icon,button,flag,portrait,talentTooltip} from './ui.js?v=251';
+import {suspectPortrait} from './fracture-profiles.js?v=251';
+import {operationSuccessMarkup,operationIncidentMarkup,missionBoostLabel} from './operations-ui.js?v=251';
+import {orderPanel,orderReadings,orderModifiers,orderAgentComparison} from './order-panel.js?v=251';
+import {deploymentOptions,deploymentPickerMarkup} from './deployment.js?v=251';
 
 const relevant=new Set(['contacts','collect','analyze','surveil','authorize','prepare','arrest','influence','intimidate','hack','drone']);
 // The dropdown owns the ordering. Never maintain a second ordered action list.
@@ -175,30 +177,29 @@ function threatMarkup(s,{t,type,rows,selected,plot},locked,boostReason){
   ${button(`${icon('chevron')} Détails`,'inquiry-effects','inquiry-effects',`id="inquiryEffects" aria-expanded="${!!selection.effectsOpen}" aria-controls="${briefingId}"`)}
   <div id="${briefingId}" class="mission-briefing-content" ${selection.effectsOpen?'':'hidden'}>
    ${protection.planned?`<p>${esc(protection.planned)}</p>`:''}
-   ${resources?`<p class="operation-resources">${resources}</p>`:''}
+   <p>${esc(ACTIONS[type].desc)}</p>${orderModifiers(selected)}
    ${operationIncidentMarkup(s,type,selected)}
   </div>
  </div>`;
  const feedback=selection.message||locked||(rows.length?blocked:'');
- const footer=`<footer class="inquiry-footer"><p class="inquiry-feedback" role="status">${esc(feedback)}</p>${boost}
+ const footer=`<footer class="inquiry-footer">${orderReadings(s,type,[selected])}<p class="inquiry-feedback" role="status">${esc(feedback)}</p>${boost}
   <div class="mission-confirm-control">${button(`${icon('check')} ${selected?'Confirmer avec '+esc(selected.a.name):'Confirmer'}`,'inquiry-confirm','primary wide',blocked?'disabled':'')}</div>
  </footer>`;
- return `<section class="country-inquiry threat-inquiry">${heading}
- <div class="inquiry-body">${isTutorial(s)?`<details class="tutorial-inquiry-note"><summary>Filigrane · Instructions de formation</summary><p translate="no">${esc(tutorialHint(s))}</p></details>`:''}
- <section class="inquiry-operation operation-card">
+ const move=api.movement?.(),canDeploy=['travel','sneak'].some(mode=>deploymentOptions(s,mode,t.country).some(o=>!o.error));
+ const rail=button(icon('shield')+esc(ACTIONS.protect.name),'workspace-protect','small',`aria-pressed="${!move}"`)
+  +button(icon('plane')+'Déployer un agent','workspace-deploy','small',`data-id="${t.country}" aria-pressed="${!!move}" ${locked||!canDeploy?'disabled':''}`);
+ const summary=`<p class="inquiry-description">+${E.attackDamage(s,plot)} crise si non protégée · ${coverage.covered?'Protection de votre pays jusqu’à fin T'+coverage.until+'.':otherCoverage.length?'Couverte par une autre équipe':protection.planned?protection.attack:'Menace non couverte'}</p>`;
+ const detail=move?deploymentPickerMarkup(s,move.type,move.target,move.ids,{...move,scope:'threat-'+t.id,plot,locked,message:api.movementMessage?.()}):`<section class="inquiry-operation operation-card">
  <h3 class="inquiry-single-action" id="inquiryActionTitle" data-action="${type}" tabindex="-1">${esc(ACTIONS[type].name)}</h3>
- <p class="inquiry-description">+${E.attackDamage(s,plot)} crise si non protégée · ${coverage.covered?'Protection de votre pays jusqu’à fin T'+coverage.until+'.':otherCoverage.length?'Couverte par une autre équipe':protection.planned?protection.attack:'Menace non couverte'}</p>
  ${operationSuccessMarkup(type,'inquiryMechanics')}
  ${selected?`<p class="inquiry-warning"><span>Fin de préparation : T${s.turn+selected.o.duration-1}</span>${s.turn+selected.o.duration-1>plot.turn?' · Trop tard pour cette attaque.':plot.turn>s.turn+selected.o.duration+2?' · Protection expirée avant cette attaque si lancée maintenant.':' · Protection à temps en cas de réussite.'}</p>`:''}
  ${rows.length>1?'<div class="mission-compare-heading"><strong>Comparer les agents</strong></div>':''}
- <div class="inquiry-agents">${rows.length?rows.map(r=>{
-  const status=r.reason||(r.a.status==='injured'?'Blessé':'');
-  const odds=!r.reason?`<span class="inquiry-agent-numbers mission-candidate-readings"><b>${r.o.chance} %</b><small class="${rows.length>1?'sr-only':'case-chance-label'}">de réussite</small>${rows.length>1?missionTimingMarkup(r.a,type,r.o):''}</span>`:'';
-  return `<div class="inquiry-agent-row ${r.reason?'is-blocked':''}">${button(portrait(r.a),'inquiry-open-agent','inquiry-agent-portrait',`data-id="${r.a.id}" aria-label="Consulter la fiche de ${esc(r.a.name)}"`)}${button(`<span><strong>${esc(r.a.name)}</strong>${status?`<small>${esc(status)}</small>`:''}</span>${odds}`,'inquiry-agent',`inquiry-agent ${r.reason?'is-blocked':''}`,`id="inquiry-agent-${esc(r.a.id)}" data-id="${r.a.id}" aria-pressed="${selected?.a.id===r.a.id}" ${r.reason||locked?'disabled':''}`)}</div>`;
- }).join(''):'<p class="inquiry-empty">Aucun agent de votre équipe présent dans ce pays.</p>'}</div>
- ${operationReadingsMarkup(s,type,selected)}
- ${footer}</section>
- ${details}${missions}</div></section>`;
+ ${rows.length?orderAgentComparison(s,type,rows,{label:'Agents disponibles sur place',prefix:'inquiry-threat-agent-'+t.id,selected:selected?.a.id??null,locked,selectCommand:'inquiry-agent',profileCommand:'inquiry-open-agent'}):'<p class="inquiry-empty">Aucun agent de votre équipe présent dans ce pays.</p>'}
+ ${resources?`<p class="operation-resources">${resources}</p>`:''}
+ ${details}${missions}${footer}</section>`;
+ return `<section class="country-inquiry threat-inquiry order-workspace">${heading}
+ <div class="inquiry-body">${isTutorial(s)?`<details class="tutorial-inquiry-note"><summary>Filigrane · Instructions de formation</summary><p translate="no">${esc(tutorialHint(s))}</p></details>`:''}
+ ${summary}${orderPanel(rail,detail)}</div></section>`;
 }
 async function handleInquiryCommand(cmd,id){
  if(cmd==='country-inquiry'||cmd==='country-threat'){openCountryInquiry(id,cmd==='country-threat');return;}

@@ -1,9 +1,9 @@
-import {ACTIONS,COUNTRY} from './data.js?v=250';
-import {proofTitle} from './intelligence.js?v=250';
-import {formatText,translateText} from './localization.js?v=250';
-import {COMPACT_IDS,isCompactTutorial,compactObjective} from './tutorial-compact.js?v=250';
-import {isNpcTutorial,tutorialGuaranteed} from './tutorial-mode.js?v=250';
-import {advancedObjective,advancedOrderError,advancedHint,ADVANCED_TUTORIALS} from './tutorial-advanced.js?v=250';
+import {ACTIONS,COUNTRY} from './data.js?v=251';
+import {proofTitle} from './intelligence.js?v=251';
+import {formatText,translateText} from './localization.js?v=251';
+import {COMPACT_IDS,isCompactTutorial,compactObjective} from './tutorial-compact.js?v=251';
+import {isNpcTutorial,tutorialGuaranteed} from './tutorial-mode.js?v=251';
+import {advancedObjective,advancedOrderError,advancedHint,ADVANCED_TUTORIALS} from './tutorial-advanced.js?v=251';
 // Training is a separate, explicitly scripted mode. No campaign uses these rules.
 export const TUTORIAL_IDS=Object.freeze([...COMPACT_IDS,'contact','evidence','arrest',...ADVANCED_TUTORIALS]);
 export const isTutorial=s=>s?.tutorial?.version===1&&TUTORIAL_IDS.includes(s.tutorial.mission);

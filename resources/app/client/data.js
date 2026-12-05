@@ -1,4 +1,4 @@
-import {ADDITIONAL_COUNTRIES,operationRegion} from './operation-regions.js?v=250';
+import {ADDITIONAL_COUNTRIES,hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
 
 export const COUNTRIES = [
  {id:'FR',iso:'FRA',name:'France',city:'Paris',pos:[2.35,48.86],power:true,perk:'Diplomatie',talent:'diplomatie',desc:'Des contacts solides. +10 aux demandes officielles.',coop:75},
@@ -86,12 +86,12 @@ const regionalIdentities={
  p30:{nationalities:['IN','EG'],bio:'Indienne et égyptienne, elle a préparé des évacuations au Moyen-Orient. Elle prévoit les itinéraires, les réserves et les solutions de repli. Patiente et directe, elle prépare son équipe à tenir jusqu’au retour.'}
 };
 export function regionalAgentProfile(agent,regionRules){
- if(regionRules!==1)return agent;
- return {...agent,...regionalIdentities[agent.templateId||agent.id],regionRules:1};
+ if(!hasRegionalRules(regionRules))return agent;
+ return {...agent,...regionalIdentities[agent.templateId||agent.id],regionRules};
 }
 export function agentOriginIds(agent){
  const id=agent.templateId||agent.id;
- return (agent.regionRules===1?regionalIdentities[id]?.nationalities:undefined)??ROSTER.find(a=>a.id===id)?.nationalities??[];
+ return (hasRegionalRules(agent.regionRules)?regionalIdentities[id]?.nationalities:undefined)??ROSTER.find(a=>a.id===id)?.nationalities??[];
 }
 export const ACTIONS={
  travel:{name:'Voyager sous passeport',icon:'plane',stat:2,duration:1,cost:0,fatigue:6,talents:[],safe:true,desc:'Départ sans arme. +10 points d’exposition de base à l’arrivée, signalée dans les renseignements du pays et en Diplomatie (nom, pays, tour), sans portrait sur le globe ; la mission reste secrète. Au retour au QG, votre arme de service est récupérée.'},

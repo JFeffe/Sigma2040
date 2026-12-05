@@ -1,8 +1,8 @@
-import {COUNTRY} from './data.js?v=250';
-import {mapCountries} from './operation-map.js?v=250';
-import * as E from './engine.js?v=250';
-import {button,esc,flag,icon,portrait,countryOption,countrySelect} from './ui.js?v=250';
-import {missionCostReadings} from './operations-ui.js?v=250';
+import {ACTIONS,COUNTRY} from './data.js?v=251';
+import {mapCountries} from './operation-map.js?v=251';
+import * as E from './engine.js?v=251';
+import {button,esc,flag,icon,portrait,countryOption,countrySelect} from './ui.js?v=251';
+import {agentComparison,countryOrderPicker,orderReadings} from './order-panel.js?v=251';
 
 export function deploymentOptions(s,type,target){
  return E.team(s).filter(a=>!['dead','retired'].includes(a.status)).map(a=>({agent:a,...E.options(s,a.id,type,target)}));
@@ -15,21 +15,39 @@ export function agentTravelDestinations(s,id){
  }));
 }
 
-function deploymentMode(type){
- return `<label class="deployment-mode">Mode de déplacement<select id="deploymentMode" aria-describedby="deploymentModeHelp"><option value="travel" ${type==='travel'?'selected':''}>Avec passeport</option><option value="sneak" ${type==='sneak'?'selected':''}>Passage clandestin</option></select></label>`;
+function deploymentMode(type,prefix){
+ return `<label class="deployment-mode"><span class="sr-only">Mode de déplacement</span><select data-move-field="type" id="${prefix}deploymentMode" aria-describedby="${prefix}deploymentModeHelp"><option value="travel" data-choice-icon="plane" ${type==='travel'?'selected':''}>Avec passeport</option><option value="sneak" data-choice-icon="ghost" ${type==='sneak'?'selected':''}>Passage clandestin</option></select></label>`;
+}
+
+export function movementSelection(s,country,agent=null){
+ if(!agent)return {type:'travel',target:country,ids:[],canChooseDestination:false};
+ const choice=agentTravelDestinations(s,agent).find(row=>!row.travel.error||!row.sneak.error);
+ return {type:choice?.travel.error?'sneak':'travel',target:choice?.country.id,ids:[agent],canChooseDestination:true};
 }
 
 export function agentTravelPickerMarkup(s,id){
- const choice=agentTravelDestinations(s,id).find(row=>!row.travel.error||!row.sneak.error);
- return deploymentPickerMarkup(s,choice?.travel.error?'sneak':'travel',choice?.country.id,[id],{canChooseDestination:true});
+ const move=movementSelection(s,null,id);
+ return deploymentPickerMarkup(s,move.type,move.target,move.ids,move);
 }
 
-function destinationPicker(s,countries,target){
+export function updateMovement(s,move,input){
+ const field=input.dataset.moveField;
+ if(field==='type'&&['travel','sneak'].includes(input.value))move.type=input.value;
+ else if(field==='target'&&move.canChooseDestination)move.target=input.value;
+ else if(field!=='agent')return false;
+ const checked=[...input.closest('.deployment-picker').querySelectorAll('input:checked')].map(el=>el.value);
+ move.ids=deploymentOptions(s,move.type,move.target).filter(o=>!o.error&&checked.includes(o.agent.id)).map(o=>o.agent.id);
+ return true;
+}
+
+function destinationPicker(s,countries,selected,prefix){
+ const target=selected?.id;
  const options=countries.map(country=>{
   const reachable=['travel','sneak'].some(mode=>deploymentOptions(s,mode,country.id).some(row=>!row.error));
   return countryOption(country.id,`${country.name} · ${country.city}`,{selected:country.id===target,disabled:!reachable});
  }).join('');
- return `<label class="deployment-mode">Destination${countrySelect((target?'':'<option value="" selected disabled>—</option>')+options,'id="deploymentDestination"')}</label>`;
+ const choices=countrySelect((target?'':'<option value="" selected disabled>—</option>')+options,`id="${prefix}deploymentDestination" data-move-field="target" aria-label="Destination"`);
+ return countryOrderPicker('Destination',selected,choices);
 }
 
 function fixedDestination(country){
@@ -38,24 +56,45 @@ function fixedDestination(country){
  </div></div>`;
 }
 
-export function deploymentPickerMarkup(s,type,target,selectedIds=[],{canChooseDestination=false}={}){
+export function deploymentPickerMarkup(s,type,target,selectedIds=[],{canChooseDestination=false,scope='',plot=null,locked='',message=''}={}){
  const countries=mapCountries(s).filter(c=>!c.power||c.id===s.player);
  const country=countries.find(c=>c.id===target);
  target=country?.id;
- const rows=target?deploymentOptions(s,type,target):[],available=rows.some(o=>!o.error),selected=new Set(rows.filter(o=>!o.error&&selectedIds.includes(o.agent.id)).map(o=>o.agent.id)),count=selected.size;
- const destination=canChooseDestination?destinationPicker(s,countries,target):fixedDestination(country);
+ const rows=target?deploymentOptions(s,type,target):[],available=rows.some(o=>!o.error);
+ const selectedRows=rows.filter(o=>!o.error&&selectedIds.includes(o.agent.id));
+ const selected=new Set(selectedRows.map(o=>o.agent.id));
+ const prefix=scope?esc(scope)+'-':'';
+ const destination=canChooseDestination?destinationPicker(s,countries,country,prefix):fixedDestination(country);
+ const origins=new Set(rows.map(row=>row.agent.country));
+ const origin=origins.size===1?COUNTRY[rows[0].agent.country]:null;
  const modeHelp=type==='travel'?'Départ sans arme. Arrivée signalée et +10 points d’exposition de base. Réussite automatique.':'Arme conservée. Réussite : exposition remise à zéro. Échec : voyage raté, exposition accrue et risque de blessure ou de capture.';
- return `<div class="simple-modal deployment-picker" data-deployment-type="${esc(type)}" data-deployment-target="${esc(target)}"${canChooseDestination?' data-deployment-editable':''}>
-  <span class="eyebrow">DÉPLOIEMENT</span><h2 id="deploymentDialogTitle">Choisir un agent</h2>
-  <div class="deployment-fields">${destination}${deploymentMode(type)}</div>
-  <p id="deploymentModeHelp">${modeHelp}</p>
-  <fieldset class="deployment-agents"><legend class="sr-only">Agents à déployer</legend>
-   ${rows.map(o=>{const {agent:a,error,duration,chance}=o;return `<label class="agent-picker deployment-agent ${error?'unavailable':''}"><input type="checkbox" name="deployAgent" value="${esc(a.id)}" ${error?'disabled':''} aria-label="Déployer ${esc(a.name)}" aria-describedby="deploy-${esc(a.id)}" ${selected.has(a.id)?'checked':''}>${portrait(a)}<div><strong>${esc(a.name)}</strong><span id="deploy-${esc(a.id)}">${esc(COUNTRY[a.country].city)} · ${error?esc(error):`${duration} ${duration===1?'tour':'tours'} · ${chance} % de réussite`}</span>${error?'':`<span class="floating-agent-readings readings-compact">${missionCostReadings(s,a,type,o)}</span>`}</div></label>`;}).join('')}
-  </fieldset>
+ const earliest=plot&&selectedRows.length?s.turn+Math.min(...selectedRows.map(o=>o.duration))-1:null;
+ const protection=earliest===null?null:earliest+ACTIONS.protect.duration;
+ const timing=earliest===null?'':`<p class="inquiry-warning"><span>Arrivée au plus tôt fin T${earliest}</span> · <span>Protection au plus tôt fin T${protection}</span>${protection>plot.turn?' · Trop tard pour cette attaque.':''}</p>`;
+ return `<div class="${scope?'operation-card':'simple-modal'} deployment-picker" data-deployment-type="${esc(type)}" data-deployment-target="${esc(target)}"${canChooseDestination?' data-deployment-editable':''}>
+  ${scope?'':'<span class="eyebrow">DÉPLOIEMENT</span>'}<header class="deployment-heading"><h2 id="${prefix}deploymentDialogTitle" tabindex="-1">${icon('plane')} ${scope?(canChooseDestination?'Voyager':'Déployer un agent'):'Choisir un agent'}</h2>
+   ${origin?`<span class="deployment-origin">${flag(origin.id)} <span>Départ</span> · <span>${esc(origin.city)}</span></span>`:''}
+  </header>
+  <div class="deployment-fields">${destination}${deploymentMode(type,prefix)}</div>
+  <p id="${prefix}deploymentModeHelp">${modeHelp}</p>
+  ${agentComparison(s,type,rows.map(o=>({a:o.agent,o,reason:o.error})),{
+   label:'Agents à déployer',prefix:prefix+'deploy',multiple:true,identity:({a,reason},id)=>
+    `<input type="checkbox" data-move-field="agent" name="${scope?'moveAgent':'deployAgent'}" value="${esc(a.id)}" ${reason||locked?'disabled':''} aria-label="Déployer ${esc(a.name)}" aria-describedby="${origin?'':id+'-origin '}${id}" ${selected.has(a.id)?'checked':''}>${portrait(a)}
+     <span><strong>${esc(a.name)}</strong>${origin?'':`<small id="${id}-origin">${esc(COUNTRY[a.country].city)}</small>`}</span>`
+  })}
   ${available?'':'<p class="notice warning">Aucun agent disponible pour cette destination.</p>'}
-  <div class="deployment-confirm"><p id="deploymentCount" role="status">${count} agent${count>1?'s':''} sélectionné${count>1?'s':''}</p>${button(count?`Déployer ${count} agent${count>1?'s':''}`:'Déployer les agents','confirm-deployment','primary wide',count?'':'disabled')}</div>
+  ${timing}<footer class="deployment-confirm">${deploymentConfirmation(s,type,selectedRows,{scope,locked,message})}</footer>
  </div>`;
 }
+
+export function deploymentConfirmation(s,type,selectedRows,{scope='',locked='',message=''}={}){
+ const count=selectedRows.length,suffix=count>1?'s':'';
+ const feedback=message||locked||`${count} agent${suffix} sélectionné${suffix}`;
+ return orderReadings(s,type,selectedRows.map(o=>({a:o.agent,o})))
+  +`<p id="${scope?esc(scope)+'-':''}deploymentCount" role="status">${esc(feedback)}</p>`
+  +button(count?`Déployer ${count} agent${suffix}`:'Déployer les agents',scope?'workspace-confirm-movement':'confirm-deployment','primary wide',count&&!locked?'':'disabled');
+}
+
 // Validate the whole group before staging any order. Travel has no shared
 // resource cost; each agent keeps the engine's own duration and modifiers.
 export function assignDeployment(s,ids,type,target){

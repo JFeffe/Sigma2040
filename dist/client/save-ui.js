@@ -1,8 +1,8 @@
-import { COUNTRY } from './data.js?v=250';
-import { GAME_MODES } from './game-setup.js?v=250';
-import { formatText, gameLanguage } from './localization.js?v=250';
-import { canDeleteCampaignSlot, firstFreeCampaignSlot } from './campaign-slots.js?v=250';
-import { button, esc, flag } from './ui.js?v=250';
+import { COUNTRY } from './data.js?v=251';
+import { GAME_MODES } from './game-setup.js?v=251';
+import { formatText, gameLanguage } from './localization.js?v=251';
+import { canDeleteCampaignSlot, firstFreeCampaignSlot } from './campaign-slots.js?v=251';
+import { button, esc, flag } from './ui.js?v=251';
 
 const statusText = {
   missing: 'Emplacement libre',

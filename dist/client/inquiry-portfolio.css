@@ -5,11 +5,10 @@
 }
 #modal.country-inquiry-modal:has(>.case-portfolio) {
  --case-width:min(max(70.5vw,900px),calc(100vw - 16px));
- width:var(--case-width);max-width:calc(100vw - 16px);margin:0;
- inset:6.1dvh auto auto max(8px,calc((100vw - var(--case-width)) * .467));
+ width:var(--case-width);max-width:calc(100vw - 16px);
 }
 @media(max-width:759px){
- #modal.country-inquiry-modal:has(>.case-portfolio){inset:8px auto auto 8px;height:calc(100dvh - 16px)}
+ #modal.country-inquiry-modal:has(>.case-portfolio){height:calc(100dvh - 16px)}
 }
 .workspace-window>.case-portfolio,#modal>.case-portfolio {
  flex:1 1 auto;min-height:0;max-height:100%;color:var(--atlas-ink);background:var(--atlas-panel);

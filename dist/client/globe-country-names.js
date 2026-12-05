@@ -1,4 +1,4 @@
-import {gameLanguage} from './localization.js?v=250';
+import {gameLanguage} from './localization.js?v=251';
 
 // The map uses Natural Earth IDs. Intl.DisplayNames expects two-letter region codes.
 const regions={

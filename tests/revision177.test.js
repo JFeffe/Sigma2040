@@ -43,11 +43,13 @@ test('The compact investigation rail shows selection and completion without lock
  assert.match(html,/data-id="proofs" aria-pressed="true"/);
 });
 
-test('Selected agent retains country navigation while country popup omits the removed case and threat summary',()=>{
+test('Country orders link visible local threats and keep dossiers in their dedicated window',()=>{
  const s=fresh(),t=E.knownTargets(s)[0],a=E.team(s)[0];a.country=t.country;
  const before=JSON.stringify(s),html=countryOperationsMarkup(s,a.country);
  assert.match(floatingAgentMarkup(s,a.id),/data-cmd="workspace-country"/);
- assert.doesNotMatch(html,/data-cmd="country-inquiry"|data-cmd="country-threat"|Dossiers et menaces du pays/);
+ assert.doesNotMatch(html,/data-cmd="country-inquiry"|Dossiers et menaces du pays/);
+ const links=[...html.matchAll(/data-cmd="country-threat" data-id="([^"]+)"/g)].map(match=>match[1]);
+ assert.deepEqual(links.sort(),E.visiblePlots(s).filter(p=>p.country===a.country).map(p=>p.id).sort());
  assert.equal(JSON.stringify(s),before);
 });
 

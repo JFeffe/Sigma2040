@@ -29,16 +29,34 @@ test('Country popup keeps deployment next to the action tabs and agent flags by 
  const agent=floatingAgentMarkup(s,a.id);assert.doesNotMatch(agent,/Nat\./);assert.match(agent,/<h2>[^<]+ <span class="agent-nationality">/);assert.match(agent,/Nationalité :/);assert.match(agent,/Pays actuel/);
 });
 
+test('HQ orders use the travel comparison and forecast recovery within each agent’s current limits',()=>{
+ const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),[a,b]=E.team(s);
+ a.fatigue=39;a.exposure=7;b.fatigue=0;b.exposure=0;
+ for(const type of ['rest','cyberSupport','counter']){
+  const html=countryOperationsMarkup(s,'FR',{type,agent:a.id});
+  const grid=html.match(/<fieldset class="deployment-comparison[^]*?<\/fieldset>/)?.[0];
+  assert.ok(grid);
+  assert.ok(grid.includes('>Énergie<')&&grid.includes('>Exposition<'));
+  assert.ok(grid.includes(`data-id="${a.id}" aria-pressed="true"`));
+  assert.doesNotMatch(grid,/Crédits/);
+  if(type==='rest'){
+   assert.doesNotMatch(grid,/1 tour|>Durée</);
+   const cells=id=>grid.split(`id="country-actions-FR-field-agent-${id}">`)[1].split('</div>')[0];
+   assert.match(cells(a.id),/\+39<\/b>[^]*−7<\/b>/);
+   assert.doesNotMatch(cells(b.id),/reading-(red|green)/);
+  }
+ }
+});
 test('Territory comparison displays each agent’s forecast and leaves confirmation outside the briefing',()=>{
  const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),[a,b]=E.team(s);
  for(const agent of [a,b]){agent.country='TR';agent.weapon=false;}
  a.stats[2]=8;b.stats[2]=5;b.talents=['endurance'];
  const html=countryOperationsMarkup(s,'TR',{type:'equip',agent:b.id});
  for(const agent of [a,b]){
-  const o=E.options(s,agent.id,'equip'),row=html.match(new RegExp(`<button[^>]*data-cmd="workspace-agent"[^>]*data-id="${agent.id}"[^>]*>[\\s\\S]*?<\\/button>`))?.[0];
+  const o=E.options(s,agent.id,'equip'),row=html.split('<div class="deployment-row">').slice(1).find(part=>part.includes(`data-cmd="workspace-agent" data-id="${agent.id}"`))?.split('</fieldset>')[0];
   assert.ok(row);
-  assert.ok(row.includes(`${o.chance} %</b>`));
-  assert.ok(row.includes(`${o.duration} tour</small>`));
+  assert.ok(row.includes(`${o.chance} %</span>`));
+  assert.doesNotMatch(row,/deployment-metric-label">Durée/);
   assert.ok(row.includes(`−${o.fatigue*o.duration}</b>`));
   assert.ok(row.includes(`aria-pressed="${agent===b}"`));
  }
@@ -162,6 +180,21 @@ test('The agent menu opens the same local comparison and preselects the originat
  assert.ok(countryOperationModel(s,'DE',{type:'equip',agent:'invalid'}).selected);
 });
 
+test('Order windows keep their origin while switching between movement, field and access actions',()=>{
+ const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),[actor,hq]=E.team(s);
+ actor.country='DE';
+ for(const origin of [null,actor.id]){
+  const html=countryOperationsMarkup(s,'DE',{origin,type:'cyberSupport',agent:actor.id});
+  const nav=html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/)[1];
+  assert.equal(nav.match(/data-cmd="([^"]+)"/)[1],origin?'workspace-travel':'workspace-deploy');
+  assert.equal(nav.includes('data-id="protect"'),!!origin);
+  assert.match(nav,/country-access-orders[\s\S]*data-id="drone"/);
+  assert.match(html,new RegExp('data-cmd="workspace-agent"[^>]+data-id="'+hq.id+'"'));
+  assert.doesNotMatch(html,new RegExp('data-cmd="workspace-agent"[^>]+data-id="'+actor.id+'"'));
+  if(origin)assert.ok(html.includes(actor.name)&&html.includes('Berlin'));
+ }
+});
+
 test('Country order tabs expose the selected benefit, actual reinforcement gain and paid cost',()=>{
  const s=E.createGame('FR',DEFAULT_TEAM_IDS,218),a=E.team(s)[0],f=s.factions.FR;
  a.country='TR';a.weapon=false;a.stats[2]=5;
@@ -171,15 +204,16 @@ test('Country order tabs expose the selected benefit, actual reinforcement gain 
  let html=countryOperationsMarkup(s,'TR',selection);
  assert.match(html,/data-id="equip"[^>]*role="tab"[^>]*aria-selected="true"/);
  assert.match(html,/role="tabpanel" aria-labelledby="country-actions-TR-field-equip"/);
- assert.ok(html.indexOf('operation-success')<html.indexOf('country-operation-agents'));
+ assert.ok(html.indexOf('operation-success')<html.indexOf('deployment-comparison'));
  assert.ok(html.includes(`+${gain} points`));
- assert.match(html,/country-credit-cost"><strong>Crédits<\/strong><b>6<\/b>/);
+ assert.doesNotMatch(html,/country-credit-cost/);
+ assert.ok(html.includes(`class="country-boost-price">${E.ECONOMY.boostCost} crédits`));
  assert.match(html,/data-cmd="workspace-boost"[^>]*aria-pressed="true"/);
  f.budget=2;
  html=countryOperationsMarkup(s,'TR',selection);
  assert.equal(selection.boost,false);
  assert.match(html,/Renfort indisponible[^]*Crédits insuffisants[^]*Solde : 2 crédits/);
  assert.match(html,/data-cmd="workspace-boost"[^>]*disabled[^>]*aria-describedby/);
- assert.match(html,/country-credit-cost"><strong>Crédits<\/strong><b>0<\/b>/);
+ assert.doesNotMatch(html,/country-credit-cost/);
  assert.doesNotMatch(html,/data-cmd="workspace-confirm"[^>]*disabled/);
 });

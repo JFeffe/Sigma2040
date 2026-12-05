@@ -4,20 +4,57 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import * as E from '../dist/client/engine.js';
 import {DEFAULT_TEAM_IDS,COUNTRY} from '../dist/client/data.js';
-import {agentTravelDestinations,agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment} from '../dist/client/deployment.js';
+import {agentTravelDestinations,agentTravelPickerMarkup,deploymentPickerMarkup,assignDeployment,movementSelection,updateMovement} from '../dist/client/deployment.js';
 const fresh=()=>E.createConfiguredGame('FR',DEFAULT_TEAM_IDS,227);
+test('Group forecasts use the selected agents, mode and destination, including the protection deadline',()=>{
+ const s=fresh(),[a,b]=E.team(s);b.country='TR';b.talents=['infiltration'];a.talents=[];
+ const move=movementSelection(s,'JP');move.ids=[a.id,b.id];
+ const change=(key,value)=>updateMovement(s,move,{dataset:{moveField:key},value,closest:()=>({querySelectorAll:()=>move.ids.map(value=>({value}))})});
+ change('type','sneak');
+ const plot={turn:s.turn},html=deploymentPickerMarkup(s,move.type,move.target,move.ids,{...move,scope:'threat-test',plot});
+ const arrival=s.turn+Math.min(...move.ids.map(id=>E.options(s,id,'sneak','JP').duration))-1;
+ assert.ok(html.includes('Arrivée au plus tôt fin T'+arrival));
+ assert.ok(html.includes('Trop tard pour cette attaque.'));
+ assert.match(html,/class="order-readings"[^]*Par agent/);
+ assert.doesNotMatch(html,/data-move-field="target"/);
+ const travel=movementSelection(s,'FR',a.id);
+ assert.deepEqual(travel.ids,[a.id]);assert.equal(travel.canChooseDestination,true);
+ b.country='JP';
+ travel.ids.push(b.id);
+ updateMovement(s,travel,{dataset:{moveField:'target'},value:'JP',closest:()=>({querySelectorAll:()=>travel.ids.map(value=>({value}))})});
+ assert.deepEqual(travel.ids,[a.id]);
+});
 test('Country deployment keeps the destination fixed and recalculates eligible agents for each travel mode',()=>{
  const s=fresh(),[a,b]=E.team(s);b.status='captured';const before=JSON.stringify(s);
  for(const type of ['travel','sneak']){
   const html=deploymentPickerMarkup(s,type,'JP',[a.id,b.id]);const plan=E.options(s,a.id,type,'JP');
   assert.match(html,/deployment-destination-value[\s\S]*<strong>Japon<\/strong>/);
   assert.doesNotMatch(html,/id="deploymentDestination"|data-deployment-editable/);
-  assert.match(html,new RegExp(`value="${type}" selected`));assert.match(html,new RegExp(`${plan.duration} ${plan.duration===1?'tour':'tours'} · ${plan.chance} %`));
+  assert.match(html,new RegExp(`<option value="${type}"[^>]* selected`));
+  const values=html.match(new RegExp(`id="deploy-${a.id}">([\\s\\S]*?)</label>`))[1];
+  assert.ok(values.includes(`>Durée</small>${plan.duration} ${plan.duration===1?'tour':'tours'}`));
+  assert.ok(values.includes(`>Réussite</small>${plan.chance} %`));
   assert.ok(html.includes(`<b class="reading-red">−${plan.fatigue*plan.duration}</b>`));
   const inputs=[...html.matchAll(/<input[^>]+>/g)].map(m=>m[0]);assert.match(inputs.find(i=>i.includes(`value="${a.id}"`)),/checked/);assert.doesNotMatch(inputs.find(i=>i.includes(`value="${b.id}"`)),/checked/);
   assert.match(html,/<option value="sneak"[^>]*>Passage clandestin<\/option>/);
   assert.match(html,/1 agent sélectionné/);assert.match(html,/Déployer 1 agent/);assert.equal(JSON.stringify(s),before);
  }
+});
+test('New Delhi travel compares each agent against the same route while preserving different exposure costs',()=>{
+ const s=E.createConfiguredGame('IN',['p15','p0','p27','p20'],12345,'bb2',{
+  participants:['IN','US','FR','CN'],gameMode:'regular',regionRules:2,mapSeed:6722
+ });
+ const render=()=>deploymentPickerMarkup(s,'travel','AR',['p20','p27'],{canChooseDestination:true,scope:'travel'});
+ const html=render();
+ assert.match(html,/<details class="deployment-route"><summary>[^]*?Argentine[^]*?Buenos Aires<\/span><\/summary>/);
+ assert.match(html,/deployment-origin[^]*?New Delhi/);
+ assert.match(html,/id="travel-deploy-p20">[^]*?Exposition<\/small>[^]*?>\+10<\/b>/);
+ assert.match(html,/id="travel-deploy-p27">[^]*?Exposition<\/small>[^]*?>\+8<\/b>/);
+ assert.match(html,/<footer[^]*?Par agent/);
+ E.team(s)[0].country='TR';
+ const mixed=render();
+ assert.doesNotMatch(mixed,/class="deployment-origin"/);
+ assert.match(mixed,/<strong>APÉRO<\/strong><small id="travel-deploy-p15-origin">Ankara<\/small>/);
 });
 test('Changing the dropdown rerenders the same destination with the selected agents',()=>{
  const source=readFileSync(new URL('../dist/client/app.js',import.meta.url),'utf8');const handler=source.slice(source.indexOf(" if(event.target.id==='deploymentMode'||"),source.indexOf(" if(event.target.name==='deployAgent')"));

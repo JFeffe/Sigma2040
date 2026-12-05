@@ -1,16 +1,17 @@
-import {localizeContent,translateText} from './localization.js?v=250';
-import {legacyStorageKey,readStorageItem} from './storage-keys.js?v=250';
-import {confirmInGame} from './dialog-behavior.js?v=250';
-import {resetRecruitFilters,toggleRecruitSelection} from './recruit-selection.js?v=250';
-import {GAME_MODES,reorderTeam} from './game-setup.js?v=250';
-import {draftScreen,draftCandidate} from './draft-ui.js?v=250';
-import {aiDifficultyControl} from './ai-difficulty.js?v=250';
-import {OBSERVER_COLORS} from './map-markers.js?v=250';
-import {setupScreen} from './screens.js?v=250';
-import {PROTOCOL,playingMembers,newRoom,joinRoom,disconnect,execute,roomView,restoreRoom} from './multiplayer-core.js?v=250';
-import {RelayPeer} from './relay.js?v=250';
-import {COUNTRIES,COUNTRY,DISPLAY_ROSTER,DEFAULT_TEAM_IDS} from './data.js?v=250';
-import {brand,esc,button,flag,portrait,statlines,talents,nationalities,countryOption,countrySelect} from './ui.js?v=250';
+import {localizeContent,translateText} from './localization.js?v=251';
+import {legacyStorageKey,readStorageItem} from './storage-keys.js?v=251';
+import {confirmInGame} from './dialog-behavior.js?v=251';
+import {resetRecruitFilters,toggleRecruitSelection} from './recruit-selection.js?v=251';
+import {GAME_MODES,reorderTeam} from './game-setup.js?v=251';
+import {CURRENT_REGION_RULES} from './operation-regions.js?v=251';
+import {draftScreen,draftCandidate} from './draft-ui.js?v=251';
+import {aiDifficultyControl} from './ai-difficulty.js?v=251';
+import {OBSERVER_COLORS} from './map-markers.js?v=251';
+import {setupScreen} from './screens.js?v=251';
+import {PROTOCOL,playingMembers,newRoom,joinRoom,disconnect,execute,roomView,restoreRoom} from './multiplayer-core.js?v=251';
+import {RelayPeer} from './relay.js?v=251';
+import {COUNTRIES,COUNTRY,DISPLAY_ROSTER,DEFAULT_TEAM_IDS} from './data.js?v=251';
+import {brand,esc,button,flag,portrait,statlines,talents,nationalities,countryOption,countrySelect} from './ui.js?v=251';
 const ACTIVE='shadow-mandate-active-multiplayer';
 const SAVE='shadow-mandate-2040-multiplayer-v1',BACKUP='shadow-mandate-2040-multiplayer-before-free-actions-v82';
 const PUBLIC_GAME_URL='https://sigma-2040.docile-hero-2836.chatgpt.site/';
@@ -102,14 +103,24 @@ export class Multiplayer{
   this.peer.on('recovered',()=>{if(epoch!==this.epoch)return;this.status='';if(this.host)this.publish();else this.hooks.render();if(document.querySelector('dialog[open] #mpLobby'))this.panel();});
   this.panel();
  }
- async create(name,country,gameMode='regular'){if(this.hasSave()&&!await confirmInGame('Créer ce salon remplacera la sauvegarde multijoueur hébergée sur cet appareil. Continuer ?'))return;return this.connect(newRoom(uid(),uid(),uid(),name,country,gameMode,1),null,name);}
+ async create(name,country,gameMode='regular'){if(this.hasSave()&&!await confirmInGame('Créer ce salon remplacera la sauvegarde multijoueur hébergée sur cet appareil. Continuer ?'))return;return this.connect(newRoom(uid(),uid(),uid(),name,country,gameMode,CURRENT_REGION_RULES),null,name);}
  resume(raw=null){const original=raw?JSON.stringify(raw):readStorageItem(localStorage,SAVE),parsed=JSON.parse(original),room=restoreRoom(parsed);if(parsed.protocol===1&&!readStorageItem(localStorage,BACKUP))localStorage.setItem(BACKUP,original);return this.connect(room,null,room.members.find(m=>m.host).name);}
- connectGuest(){if(!this.active||this.host||this.connection?.open||this.connecting)return;this.connecting=true;this.status='Connexion à l’hôte…';const conn=this.peer.connect('shadow-mandate-2040-'+this.details.id,{reliable:true,serialization:'binary'});this.connection=conn;const epoch=this.epoch;this.lastHost=Date.now();conn.on('open',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;conn.send({kind:'hello',protocol:PROTOCOL,invite:this.details.invite,token:this.token,name:this.name});});conn.on('data',data=>{if(epoch!==this.epoch||this.connection!==conn)return;this.lastHost=Date.now();if(data?.kind==='snapshot'){this.status='';this.receive(data.value);}else if(data?.kind==='ack'){this.finishPending(data);}else if(data?.kind==='error'){this.hooks.toast(data.message);this.status=data.message;this.refreshPanel();}else if(data?.kind==='pong'){}else if(data?.kind==='removed'){this.leave();this.hooks.toast('Votre pays a été confié à un PNJ par l’hôte.');}});conn.on('close',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Hôte déconnecté — la partie est en pause.';this.hooks.render();});conn.on('error',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Liaison avec l’hôte impossible. Réessayez depuis un autre réseau.';this.refreshPanel();});setTimeout(()=>{if(epoch===this.epoch&&this.connection===conn&&!conn.open){this.connecting=false;this.retryPaused=true;conn.close();this.status='La liaison avec l’hôte n’a pas abouti. Vérifiez qu’il est connecté ; certains réseaux peuvent bloquer la connexion.';this.refreshPanel();}},25000).unref?.();}
+ connectGuest(){if(!this.active||this.host||this.connection?.open||this.connecting)return;this.connecting=true;this.status='Connexion à l’hôte…';const conn=this.peer.connect('shadow-mandate-2040-'+this.details.id,{reliable:true,serialization:'binary'});this.connection=conn;const epoch=this.epoch;this.lastHost=Date.now();conn.on('open',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;conn.send({kind:'hello',protocol:PROTOCOL,regionRules:CURRENT_REGION_RULES,invite:this.details.invite,token:this.token,name:this.name});});conn.on('data',data=>{if(epoch!==this.epoch||this.connection!==conn)return;this.lastHost=Date.now();if(data?.kind==='snapshot'){this.status='';this.receive(data.value);}else if(data?.kind==='ack'){this.finishPending(data);}else if(data?.kind==='error'){this.hooks.toast(data.message);this.status=data.message;this.refreshPanel();}else if(data?.kind==='pong'){}else if(data?.kind==='removed'){this.leave();this.hooks.toast('Votre pays a été confié à un PNJ par l’hôte.');}});conn.on('close',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Hôte déconnecté — la partie est en pause.';this.hooks.render();});conn.on('error',()=>{if(epoch!==this.epoch||this.connection!==conn)return;this.connecting=false;this.status='Liaison avec l’hôte impossible. Réessayez depuis un autre réseau.';this.refreshPanel();});setTimeout(()=>{if(epoch===this.epoch&&this.connection===conn&&!conn.open){this.connecting=false;this.retryPaused=true;conn.close();this.status='La liaison avec l’hôte n’a pas abouti. Vérifiez qu’il est connecté ; certains réseaux peuvent bloquer la connexion.';this.refreshPanel();}},25000).unref?.();}
  attachHost(conn){let token=null,last=Date.now();const epoch=this.epoch;conn.on('data',data=>{
   if(epoch!==this.epoch||!this.room||!data||typeof data!=='object')return;
   try{
    if(JSON.stringify(data).length>20000)throw Error('Message trop volumineux.');
-   if(!token){if(data.kind!=='hello'||data.protocol!==PROTOCOL)throw Error('Version incompatible. Rechargez le jeu.');const member=joinRoom(this.room,data);token=member.token;const old=this.links.get(token);if(old?.conn!==conn)old?.conn.close();this.links.set(token,{conn,last:Date.now()});this.publish();return;}
+   if(!token){
+    const needsCurrentRegions=this.room.regionRules===CURRENT_REGION_RULES;
+    if(data.kind!=='hello'||data.protocol!==PROTOCOL||(needsCurrentRegions&&data.regionRules!==CURRENT_REGION_RULES))throw Error('Version incompatible. Rechargez le jeu.');
+    const member=joinRoom(this.room,data);
+    token=member.token;
+    const old=this.links.get(token);
+    if(old?.conn!==conn)old?.conn.close();
+    this.links.set(token,{conn,last:Date.now()});
+    this.publish();
+    return;
+   }
    const link=this.links.get(token);if(link?.conn!==conn)return;link.last=Date.now();last=link.last;
    if(data.kind==='ping'){const member=this.room.members.find(m=>m.token===token);if(member&&!member.connected){member.connected=true;member.ready=false;this.room.revision++;this.publish();}conn.send({kind:'pong'});return;}
    const member=this.room.members.find(m=>m.token===token);if(!member)throw Error('Place indisponible.');
@@ -131,7 +142,11 @@ export class Multiplayer{
  refreshPanel(){if(this.snapshot?.phase==='playing'){this.hooks.render();if(document.querySelector('dialog[open] #mpLobby'))this.panel();}else this.panel();}
  panel(){
   if(!this.active){this.entry();return;}
-  const s=this.snapshot,me=this.me;
+  const snapshot=this.snapshot,me=this.me;
+  const drafting=snapshot?.draft&&['draft','teams'].includes(snapshot.phase);
+  const opening=this.draftRoom===snapshot?.id&&this.draftPhase==='lobby';
+  const frame=drafting?this.hooks.presentDraft?.(snapshot.draft,snapshot.id,opening):null;
+  const s=frame?.announcement?{...snapshot,draft:frame.draft,phase:'draft'}:snapshot;
   const code=`${this.details.id}.${this.details.invite}`;
   const invitationUrl=new URL(PUBLIC_GAME_URL);
   invitationUrl.hash='shadow-mandate='+code;
@@ -200,7 +215,7 @@ export class Multiplayer{
    </section>
   </section>`;
   let html;
-  if(s?.draft&&['draft','teams'].includes(s.phase))html=draftScreen(s.draft,me?.observer?null:me?.country,{multi:true,header:top,agents:selected,confirmed:me?.confirmed,editable:!!me&&!me.observer&&editable,candidate:this.draftCandidate});
+  if(drafting)html=draftScreen(s.draft,me?.observer?null:me?.country,{multi:true,header:top,agents:selected,confirmed:me?.confirmed,editable:!!me&&!me.observer&&editable,candidate:this.draftCandidate,announcement:frame?.announcement});
   else if((lobby||s?.phase==='teams')&&me&&!me.observer)html=setupScreen(me.country,selected,false,{header:top,chooseMap:countryStep,locked:!lobby,taken:s.members.filter(m=>m.country!==me.country).map(m=>m.country)},s.aiDifficulty,s.gameMode,s.operationCountries,s.regionRules);
   else if(pregame)html=`<main class="mp-observer-lobby">${top}</main>`;
   if(html){if(this.hooks.lobby)this.hooks.lobby(html);else this.hooks.modal(html);return;}
@@ -227,7 +242,10 @@ export class Multiplayer{
   case 'mp-entry-host':this.entry('host');break;
   case 'mp-confirm-country':await this.command('confirm-country');break;
   case 'mp-begin-draft':await this.command(this.snapshot?.gameMode==='regular'?'begin-map':'begin-draft');break;
-  case 'mp-draft-preview':if(!this.pending&&draftCandidate(this.snapshot?.draft,this.me?.country,id)){this.draftCandidate=id;this.panel();}break;
+  case 'mp-draft-preview':if(!this.pending&&draftCandidate(this.snapshot?.draft,this.me?.country,id)){
+   this.draftCandidate=id;this.panel();
+   $('[data-cmd="mp-draft-confirm"]')?.focus();
+  }break;
   case 'mp-draft-confirm':if(!this.pending&&draftCandidate(this.snapshot?.draft,this.me?.country,this.draftCandidate)){await this.command('draft-pick',{id:this.draftCandidate});this.draftCandidate=null;}break;
   case 'mp-draft-chief':case 'mp-draft-before':case 'mp-draft-after':if(this.snapshot?.phase==='teams'&&!this.observer){if(this.me.confirmed)await this.command('unconfirm');this.draft=reorderTeam(this.draft,id,cmd.split('-').at(-1));this.panel();}break;
   case 'mp-country':await this.command('country',{country:id});break;

@@ -1,8 +1,8 @@
-import {locationActions} from './presentation.js?v=250';
-import * as E from './engine.js?v=250';
-import {operationIds} from './operation-map.js?v=250';
-import {ACTIONS} from './data.js?v=250';
-import {button,esc,icon} from './ui.js?v=250';
+import {locationActions} from './presentation.js?v=251';
+import * as E from './engine.js?v=251';
+import {operationIds} from './operation-map.js?v=251';
+import {ACTIONS} from './data.js?v=251';
+import {button,esc,icon} from './ui.js?v=251';
 export function quickAction(s,a){
  if(!a||a.task||['captured','dead','retired'].includes(a.status)||s.ended)return null;
  const candidates=[],add=(type,target,reason)=>candidates.push({type,target,reason});

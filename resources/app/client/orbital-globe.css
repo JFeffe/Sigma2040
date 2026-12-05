@@ -45,12 +45,12 @@
 }
 .orbital-view .globe-country[data-globe-role="power"] {
   --orbital-land:url(#orbital-power);
-  stroke:#a5b6cf;
-  stroke-opacity:.52;
+  stroke:#a3a3ac;
+  stroke-opacity:.61;
 }
 .orbital-view .globe-country[data-globe-role="operation"] {
   --orbital-land:url(#orbital-operation);
-  stroke:#d5c39e;
+  stroke:var(--region-color,#d5c39e);
   stroke-opacity:.58;
 }
 .orbital-view .globe-country.strategic:is(.chosen,:hover) {
@@ -60,6 +60,11 @@
   stroke-width:1.45;
 }
 .orbital-view .globe-country.strategic:hover {filter:brightness(1.17)}
+.orbital-region-fill>stop:nth-child(1) {stop-color:color-mix(in srgb,var(--region-color) 76%,#52505b)}
+.orbital-region-fill>stop:nth-child(2) {stop-color:color-mix(in srgb,var(--region-color) 64%,#35333d)}
+.orbital-region-fill>stop:nth-child(3) {stop-color:color-mix(in srgb,var(--region-color) 42%,#22212b)}
+.cartography:not(.orbital-view) .globe-country[data-globe-role="home"] {fill:#a34c63bd;stroke:#efaebf}
+.cartography:not(.orbital-view) .globe-country[data-globe-role="power"] {fill:#52535ac2;stroke:#a3a3ac}
 
 .orbital-view :is(.orbital-tracks,.orbital-satellites,.orbital-radar,.orbital-relief,.radar-echo,.orbital-travel,.orbital-pin) {
   display:block;
@@ -106,6 +111,7 @@
 .orbital-travel .covert {--route-color:#d489a1}
 .orbital-view .orbital-pin {fill:#14151a;stroke:#c3d2e4;stroke-width:1.2}
 .orbital-view .map-pin-v2[data-globe-role="home"] .orbital-pin {fill:#a34c63;stroke:#f8c4d2}
+.orbital-view .map-pin-v2[data-globe-role="power"] .orbital-pin {fill:#52535a;stroke:#dedee5}
 .orbital-view .map-pin-v2:is(.chosen,.threatened) .orbital-pin {stroke:#fff0f5}
 .orbital-view .map-pin-v2.threatened .orbital-pin {stroke:#efa0a9}
 .orbital-view .map-pin-v2:is([data-globe-role="home"],[data-globe-role="power"]) .pin-ring {display:none}
@@ -146,34 +152,35 @@
 .globe-region-outlines {pointer-events:none}
 .globe-region-outlines path {
   stroke-linejoin:round;
+  stroke:var(--region-color);
   vector-effect:non-scaling-stroke;
 }
 .globe-region-outlines [data-region-state="active"] {
-  fill:#d6ab6516;
-  stroke:#f7d5a0;
+  fill:color-mix(in srgb,var(--region-color) 62%,transparent);
   stroke-width:1.45;
 }
+.orbital-view .globe-region-outlines [data-region-state="active"] {fill:none}
 .globe-region-outlines [data-region-state="variant"] {
-  fill:#b18b582c;
-  stroke:#c8a272;
+  fill:color-mix(in srgb,var(--region-color) 23%,transparent);
+  stroke-opacity:.78;
   stroke-width:1.15;
   stroke-dasharray:3 3;
 }
 .globe-region-outlines [data-region-state="inactive"] {
-  fill:#a589ae32;
-  stroke:#b1a0bd;
+  fill:color-mix(in srgb,var(--region-color) 14%,transparent);
+  stroke-opacity:.55;
   stroke-width:1.05;
   stroke-dasharray:3 3;
 }
 .cartography[data-country-view="active"] .globe-region-outlines [data-region-state="inactive"],
 .cartography[data-country-view="countries"] .globe-region-outlines path:not([data-region-state="active"]) {display:none}
 .globe-region-tag {pointer-events:none}
-.globe-region-tag rect {fill:#251f2a;stroke:#85758d;stroke-width:1}
-.globe-region-tag[data-region-state="active"] rect {fill:#32271f;stroke:#ae855e}
+.globe-region-tag rect {fill:color-mix(in srgb,var(--region-color) 12%,#221c28);stroke:var(--region-color);stroke-width:1;stroke-opacity:.54}
+.globe-region-tag[data-region-state="active"] rect {stroke-opacity:.84}
 .globe-region-tag text {fill:#f4ebf3;font:600 11px/1 "Segoe UI",sans-serif;pointer-events:none}
-.globe-region-tag .globe-region-tag-status {fill:#cbbdce;font-weight:400}
-.globe-region-tag[data-region-state="active"] .globe-region-tag-status {fill:#f2cb90}
-.globe-region-leader {fill:none;stroke:#b7a5b9;stroke-width:.7;pointer-events:none}
+.globe-region-tag .globe-region-tag-status {fill:var(--region-color);font-weight:400}
+.globe-region-tag[data-region-state="inactive"] .globe-region-tag-status {opacity:.85}
+.globe-region-leader {fill:none;stroke:var(--region-color);stroke-opacity:.7;stroke-width:.7;pointer-events:none}
 
 .globe-hq-marker {cursor:pointer;pointer-events:all}
 .globe-hq-marker .globe-hq-disc {fill:#271721;stroke:#d0a0b2;stroke-width:1.15}
@@ -184,19 +191,18 @@
 .agent-regional-bonuses {display:flex;flex-wrap:wrap;gap:3px 6px}
 .floating-agent-gear>.weapon-status {align-self:start}
 .floating-agent-gear>.agent-regional-bonuses {flex:1 1 0;min-inline-size:0}
-.agent-regional-bonus {
+.territory-badge {
   display:inline-flex;
   align-items:center;
   gap:4px;
   padding:1px 4px;
   border-radius:3px;
-  background:#9e765632;
-  color:#f2d6a5;
+  background:color-mix(in srgb,var(--region-color) 18%,transparent);
+  color:var(--region-color);
   font:500 11px/1.35 "Segoe UI",sans-serif;
 }
-.agent-regional-bonus.is-inactive {color:#c0b3c2;background:#a28ca019}
-.operation-map-brief .operation-region-brief-entry > span:nth-child(2) {display:grid;gap:2px}
-.operation-region-brief-entry small {font-size:11px;color:#cabdca}
+.territory-badge.is-inactive {background:color-mix(in srgb,var(--region-color) 9%,transparent)}
+.operation-map-brief .operation-region-brief-entry > span:nth-child(2) {display:grid;justify-items:start;gap:2px}
 .operation-region-eta {margin-inline-start:auto;color:#edcc9b;font-size:11px}
 .city-art.city-art-regional {background:radial-gradient(ellipse at 63% 26%,#654050,#221b29 62%,#17151e)}
 .city-art-regional > .city-flag-art {

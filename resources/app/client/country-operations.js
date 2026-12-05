@@ -1,14 +1,15 @@
-import {agentProfileCard} from './personnel-ui.js?v=250';
-import * as E from './engine.js?v=250';
-import {COUNTRY,ACTIONS} from './data.js?v=250';
-import {actionResources} from './presentation.js?v=250';
-import {button,esc,icon,portrait,countryOption,countrySelect} from './ui.js?v=250';
-import {countryTargetButtons} from './country-inquiry.js?v=250';
-import {operationReadingsMarkup,operationSuccessMarkup,operationIncidentMarkup,missionTimingMarkup} from './operations-ui.js?v=250';
-import {countryArtHeader} from './country-signals.js?v=250';
-import {proofTitle} from './intelligence.js?v=250';
-import {countryOnMap,operationCountries} from './operation-map.js?v=250';
-import {agentTravelDestinations,deploymentOptions} from './deployment.js?v=250';
+import {agentProfileCard} from './personnel-ui.js?v=251';
+import * as E from './engine.js?v=251';
+import {COUNTRY,ACTIONS} from './data.js?v=251';
+import {actionResources} from './presentation.js?v=251';
+import {button,esc,icon,countryOption,countrySelect} from './ui.js?v=251';
+import {countryTargetButtons,countryThreatButtons} from './country-inquiry.js?v=251';
+import {countryOrderPicker,orderPanel,orderReadings,orderModifiers,orderAgentComparison} from './order-panel.js?v=251';
+import {operationSuccessMarkup,operationIncidentMarkup} from './operations-ui.js?v=251';
+import {countryArtHeader} from './country-signals.js?v=251';
+import {proofTitle} from './intelligence.js?v=251';
+import {countryOnMap,operationCountries} from './operation-map.js?v=251';
+import {agentTravelDestinations,deploymentOptions,deploymentPickerMarkup} from './deployment.js?v=251';
 
 const headquartersActions=['rest','cyberSupport','counter','analyze','heal'];
 const fieldActions=['cyberSupport','equip','findSafehouse','fieldRest','hide'];
@@ -91,8 +92,13 @@ export function countrySidebarActions(s,country,locked='',agent=null){
  return context+`<div class="country-sidebar-actions" aria-label="Actions du pays">${countryActionButtons(s,country,types,availability,agentId)}</div>`;
 }
 
-export function countryOperationModel(s,country,{type,agent,target,boost=false,group}={}){
+function panelActions(s,country,group,origin){
  const types=countryOperationTypes(s,country,group);
+ return origin&&group!=='access'&&types.length&&country!==s.player?['protect',...types]:types;
+}
+
+export function countryOperationModel(s,country,{type,agent,target,boost=false,group,origin}={}){
+ const types=panelActions(s,country,group,origin);
  if(!types.includes(type)){
   const availability=actionAvailability(s,country,types);
   type=types.find(id=>!availability.get(id))??types[0];
@@ -111,13 +117,14 @@ function proofChoices(targets,target,locked){
  return `<fieldset class="country-proof-choices"><legend>Pièce à vérifier</legend>${targets.map(([id,name,suspect])=>button(`<strong>${esc(suspect)}</strong><small>${esc(name)}</small>`,'workspace-proof','small country-proof-choice',`data-id="${esc(id)}" aria-pressed="${id===target}" ${locked?'disabled':''}`)).join('')}</fieldset>`;
 }
 
-function countryActionTabs(s,country,types,availability,active,panel){
+function countryActionTabs(s,country,types,availability,active,panel,group){
+ const tablist=types.includes(active);
  const tabs=types.map(type=>{
   const selected=type===active,reason=availability.get(type);
   return button(icon(ACTIONS[type].icon)+esc(actionName(s,country,type)),'workspace-action','country-action-tab',
-   `data-id="${type}" id="${panel}-${type}" role="tab" aria-controls="${panel}" aria-selected="${selected}" tabindex="${selected?0:-1}"${reason?` title="${esc(reason)}"`:''}`);
+   `data-id="${type}" data-group="${group}" id="${panel}-${type}" ${tablist?`role="tab" aria-controls="${panel}" aria-selected="${selected}" tabindex="${selected?0:-1}"`:'aria-pressed="false"'}${reason?` title="${esc(reason)}"`:''}`);
  }).join('');
- return `<div class="country-operation-types" role="tablist" aria-label="Actions du pays">${tabs}</div>`;
+ return `<div class="country-operation-types" role="${tablist?'tablist':'group'}"${tablist?' aria-orientation="vertical"':''} aria-label="Actions du pays">${tabs}</div>`;
 }
 
 function countryBoost(s,selected,active,locked,id){
@@ -138,40 +145,43 @@ export function countryOperationsMarkup(s,country,selection={},locked=''){
  let m=countryOperationModel(s,country,selection);
  if(selection.boost&&(!m.selected||m.selected.normal.boostGain===0||m.selected.reinforced.error)){selection.boost=false;m=countryOperationModel(s,country,selection);}
  const {type,types,targets,target,local,rows,selected}=m;selection.type=type;selection.agent=selected?.a.id;selection.target=target;
- const menuTypes=selection.group==='access'?types:types.length?['deploy',...types]:types;
- const availability=actionAvailability(s,country,menuTypes,locked);
+ const actor=selection.origin&&E.team(s).find(a=>a.id===selection.origin);
+ const main=panelActions(s,country,null,actor),access=countryOperationTypes(s,country,'access');
+ const availability=actionAvailability(s,country,['deploy',...main,...access],locked);
+ if(actor)availability.set('deploy',actionAvailability(s,country,['deploy'],locked,actor.id).get('deploy'));
  const d=ACTIONS[type];
  const blocked=locked||selected?.reason||availability.get(type)||(!selected?'Aucun agent disponible pour cette action.':'');
- const panel=`country-actions-${country}-${selection.group==='access'?'access':'field'}`;
+ const scope=`country-actions-${country}${actor?'-'+actor.id:''}`, panel=`${scope}-${selection.group==='access'?'access':'field'}`;
  const boost=d&&!d.safe?countryBoost(s,selected,!!selection.boost,locked,panel):'';
- const deploy=menuTypes.includes('deploy')?countryActionButtons(s,country,['deploy'],availability):'';
+ const movement=selection.movement,active=movement?null:type;
+ const moveButton=button(icon('plane')+esc(actor?'Voyager':'Déployer un agent'),actor?'workspace-travel':'workspace-deploy','small country-operation-button',
+  `data-id="${esc(actor?.id||country)}" aria-pressed="${!!movement}"${availability.get('deploy')?` disabled title="${esc(availability.get('deploy'))}"`:''}`);
+ const rail=`<div class="country-operation-navigation"><div class="country-deployment">${moveButton}</div>
+  ${countryActionTabs(s,country,main,availability,active,scope+'-field','field')}
+  ${access.length?`<details class="country-access-orders" ${selection.group==='access'&&!movement?'open':''}><summary>Actions du pays</summary>${countryActionTabs(s,country,access,availability,active,scope+'-access','access')}</details>`:''}</div>`;
  const showDestination=['cyberSupport','authorize'].includes(type)&&country===s.player;
- const targetPicker=type==='analyze'&&targets.length?proofChoices(targets,target,locked):showDestination?`<label>${type==='authorize'?'Pays du mandat':'Pays à hacker'}${countrySelect(
-  targets.map(([id,name])=>countryOption(id,`${name} · ${COUNTRY[id].city}`,{selected:id===target})).join(''),`data-country-target ${locked?'disabled':''}`
- )}</label>`:'';
+ const targetLabel=type==='authorize'?'Pays du mandat':'Pays à hacker';
+ const targetPicker=type==='analyze'&&targets.length?proofChoices(targets,target,locked):showDestination?countryOrderPicker(targetLabel,COUNTRY[target],countrySelect(
+  targets.map(([id,name])=>countryOption(id,`${name} · ${COUNTRY[id].city}`,{selected:id===target})).join(''),`data-country-target aria-label="${targetLabel}" ${locked?'disabled':''}`
+ )):'';
  const agentsLabel=operationLocation(s,country,type)===s.player?'Agents disponibles au QG':'Agents disponibles sur place';
- const details=d?actionResources(type,selected?.a)+operationIncidentMarkup(s,type,selected):'';
- return `<section class="workspace-body country-operations">
- <header class="country-operations-heading dossier-sheet">${countryArtHeader(s,country,{compact:true})}</header>
- ${d?`<div class="country-operation-navigation">
-  ${countryActionTabs(s,country,types,availability,type,panel)}
-  ${deploy?`<div class="country-deployment">${deploy}</div>`:''}
- </div>
+ const details=d?`<p>${esc(d.desc)}</p>${orderModifiers(selected)}${operationIncidentMarkup(s,type,selected)}`:'';
+ const header=actor?`<header class="order-agent-heading">${agentProfileCard(s,actor,{showCity:true,orderSheet:true})}</header>`:`<header class="country-operations-heading">${countryArtHeader(s,country,{compact:true})}</header>`;
+ const alerts=countryThreatButtons(s,country,actor?.id);
+ const detail=movement?deploymentPickerMarkup(s,movement.type,movement.target,movement.ids,{...movement,scope,locked,message:selection.message}):d?`
  <section class="country-operation-detail operation-card" id="${panel}" role="tabpanel" aria-labelledby="${panel}-${type}" tabindex="0">
-  ${operationSuccessMarkup(type)}${targetPicker}
+  <header class="deployment-heading"><h3>${icon(d.icon)} ${esc(actionName(s,country,type))}</h3></header>
+  ${targetPicker}${operationSuccessMarkup(type)}
   ${rows.length?`<div class="mission-compare-heading"><strong>${rows.length>1?'Comparer les agents':'Agent'}</strong><small>${agentsLabel}</small></div>`:''}
-  <div class="country-operation-agents" role="group" aria-label="${agentsLabel}">${rows.length?rows.map(r=>`<div class="country-operation-agent">
-   ${button(portrait(r.a),'agent','agent-photo',`data-id="${r.a.id}" aria-label="Consulter ${esc(r.a.name)}"`)}
-   ${button(`<span><strong>${esc(r.a.name)}</strong>${r.reason?`<small>${esc(r.reason)}</small>`:''}</span><span class="mission-candidate-readings"><b aria-label="Chances de réussite : ${r.o.chance} %">${r.o.chance} %</b>${rows.length>1?missionTimingMarkup(r.a,type,r.o):'<small>de réussite</small>'}</span>`,'workspace-agent','country-operation-choice',`data-id="${r.a.id}" aria-pressed="${selected?.a.id===r.a.id}" ${r.reason||locked?'disabled':''}`)}
-  </div>`).join(''):`<p class="muted">${operationLocation(s,country,type)===s.player?'Aucun agent disponible au QG.':'Aucun agent disponible sur place.'}</p>`}</div>
-  ${operationReadingsMarkup(s,type,selected,{showCredits:true})}
-  ${boost}
-  <footer class="country-order-footer"><p class="workspace-message" id="${panel}-status" role="status">${esc(selection.message||blocked)}</p>
+  ${rows.length?orderAgentComparison(s,type,rows,{label:agentsLabel,prefix:panel+'-agent',selected:selected?.a.id??null,locked,selectCommand:'workspace-agent',profileCommand:'agent'}):`<p class="muted">${operationLocation(s,country,type)===s.player?'Aucun agent disponible au QG.':'Aucun agent disponible sur place.'}</p>`}
+  ${actionResources(type,selected?.a)}
+  <details class="mission-briefing case-details"><summary>Détails</summary><div class="mission-briefing-content">${details}</div></details>
+  <footer class="country-order-footer">${orderReadings(s,type,[selected])}${boost}<p class="workspace-message" id="${panel}-status" role="status">${esc(selection.message||blocked)}</p>
    <div class="mission-confirm-control">${button(icon('check')+' '+(selected?'Confirmer avec '+esc(selected.a.name):'Confirmer'),'workspace-confirm','primary wide',blocked?`disabled aria-describedby="${panel}-status"`:'')}</div>
   </footer>
- </section>`:''}
- ${details?`<details class="mission-briefing case-details"><summary>Détails</summary><div class="mission-briefing-content">${details}</div></details>`:''}
- ${local.some(a=>a.task||a.status==='captured')?`<details class="country-local-missions"><summary>Agents occupés ou capturés</summary>${local.filter(a=>a.task||a.status==='captured').map(a=>button(`${esc(a.name)} · ${esc(a.task?ACTIONS[a.task.type].name:'En détention')}`,'agent','small',`data-id="${a.id}"`)).join('')}</details>`:''}</section>`;
+ </section>
+ ${local.some(a=>a.task||a.status==='captured')?`<details class="country-local-missions"><summary>Agents occupés ou capturés</summary>${local.filter(a=>a.task||a.status==='captured').map(a=>button(`${esc(a.name)} · ${esc(a.task?ACTIONS[a.task.type].name:'En détention')}`,'agent','small',`data-id="${a.id}"`)).join('')}</details>`:''}`:'';
+ return `<section class="workspace-body country-operations order-workspace">${header}${alerts?`<div class="order-local-threats">${alerts}</div>`:''}${types.length?orderPanel(rail,detail):''}</section>`;
 }
 export function floatingAgentMarkup(s,id,{locked=''}={}){
  const a=s.agents.find(a=>a.id===id);if(!a)return '<section class="workspace-body">Agent indisponible.</section>';

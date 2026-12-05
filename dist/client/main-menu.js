@@ -1,16 +1,16 @@
-import {hasReviewedPatchNotes,unreadPatchCount} from './patch-notes.js?v=250';
-import {AI_LEVELS} from './ai-difficulty.js?v=250';
-import {BUILD_VERSION} from './build-version.js?v=250';
-import {menuTitleMarkup} from './menu-title.js?v=250';
-import {campaignRules} from './campaign-rules.js?v=250';
-import {renderRatio} from './graphics.js?v=250';
-import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=250';
-import {hasDesktopDisplay} from './desktop-display.js?v=250';
-import {brand,button,esc,icon} from './ui.js?v=250';
-import {COUNTRY} from './data.js?v=250';
+import {hasReviewedPatchNotes,unreadPatchCount} from './patch-notes.js?v=251';
+import {AI_LEVELS} from './ai-difficulty.js?v=251';
+import {BUILD_VERSION} from './build-version.js?v=251';
+import {menuTitleMarkup} from './menu-title.js?v=251';
+import {campaignRules} from './campaign-rules.js?v=251';
+import {renderRatio} from './graphics.js?v=251';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=251';
+import {hasDesktopDisplay} from './desktop-display.js?v=251';
+import {brand,button,esc,icon} from './ui.js?v=251';
+import {COUNTRY} from './data.js?v=251';
 export function menuChromeMarkup(){
  const build=`<button type="button" class="menu-build" data-cmd="patch-notes">BUILD ${BUILD_VERSION}</button>`;
- return `<div class="menu-chrome">${build}${button(icon('arrow')+'<span>Retour</span>','menu-back','small command-back')}</div>`;
+ return `<div class="menu-chrome">${build}${button(icon('arrow')+'<span>Retour</span>','menu-back','small command-back','aria-keyshortcuts="Escape"')}</div>`;
 }
 
 export function menuSkyMarkup(){

@@ -1,5 +1,5 @@
-import {COUNTRIES,COUNTRY} from './data.js?v=250';
-import {OPERATION_REGIONS,operationRegion} from './operation-regions.js?v=250';
+import {COUNTRIES,COUNTRY} from './data.js?v=251';
+import {OPERATION_REGIONS,hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
 
 const fields=COUNTRIES.filter(c=>!c.power);
 const legacyFields=fields.filter(c=>!c.expansion).map(c=>c.id);
@@ -40,8 +40,8 @@ function compatibleRegions(participants,ids){
 export function validOperationMap(participants,ids,mode,regionRules){
  if(!Array.isArray(ids)||ids.length!==(mode==='cooperative'?8:6)||new Set(ids).size!==ids.length)return false;
  if(mode==='cooperative')return regionRules===undefined&&ids.every(id=>expandedFields.includes(id));
- if(regionRules===1){
-  const selected=ids.map(id=>operationRegion(id)?.id);
+ if(hasRegionalRules(regionRules)){
+  const selected=ids.map(id=>operationRegion(id,regionRules)?.id);
   return !selected.includes(undefined)&&new Set(selected).size===6&&compatibleRegions(participants,selected);
  }
  return regionRules===undefined&&ids.every(id=>expandedFields.includes(id))&&compatibleRegions(participants,ids);
@@ -79,13 +79,13 @@ function drawIndex(seed,length){
 
 export function selectOperationMap(participants,seed,mode,regionRules){
  if(mode==='cooperative')return [...expandedFields];
- const regional=regionRules===1;
+ const regional=hasRegionalRules(regionRules);
  const candidates=regional?compatibleOperationRegions(participants):legacySelections.filter(ids=>compatibleRegions(participants,ids));
  if(!candidates.length)throw Error('Aucune carte compatible avec les superpuissances choisies.');
  const ids=candidates[drawIndex(seed,candidates.length)];
  if(!regional)return [...ids];
  return ids.map(id=>{
-  const {countries}=operationRegion(id);
+  const {countries}=operationRegion(id,regionRules);
   const variantSeed=seed^Math.imul(regions.indexOf(id)+1,0x9e3779b9);
   return countries[drawIndex(variantSeed,countries.length)];
  });

@@ -12,11 +12,13 @@ import {makeScreens} from '../dist/client/screens.js';
 import {createCamera} from '../dist/client/globe.js';
 import {caseWindowRect} from '../dist/client/workspace-windows.js';
 const fresh=()=>{const s=E.createGame('FR',DEFAULT_TEAM_IDS,42);s.humanFactions=Object.keys(s.factions);return s;};
-test('Case files match the reference footprint and use the available width on phones',()=>{
+test('Case files open centered at their reference size and use the available width on phones',()=>{
  const box=caseWindowRect(3738,2079);
- for(const [field,expected] of Object.entries({x:514,y:127,width:2634,height:1755})){
+ for(const [field,expected] of Object.entries({width:2634,height:1755})){
   assert.ok(Math.abs(box[field]-expected)<=3,field);
  }
+ assert.equal(box.x,Math.round((3738-box.width)/2));
+ assert.equal(box.y,Math.round((2079-box.height)/2));
  assert.deepEqual(caseWindowRect(390,730),{x:8,y:8,width:374,height:714});
 });
 test('Every team is blocked from other superpowers by passport, clandestine travel and local actions; own HQ remains usable',()=>{
@@ -90,7 +92,7 @@ test('The agent fiche puts a colored bar gauge beside exposure and keeps the wea
   assert.match(gear,new RegExp(`class="weapon-status is-${weapon?'armed':'unarmed'}"`));
   assert.ok(gear.includes(icon('pistol')));
   assert.ok(gear.includes(`title="${weapon?'Avec arme':'Sans arme'}"`));
-  assert.equal(gear.replace(/<template>[\s\S]*?<\/template>/g,'').replace(/<[^>]*>/g,'').trim(),'');
+  assert.equal(gear.replace(/<template>[\s\S]*?<\/template>/g,'').replace(/<[^>]*>/g,'').trim(),'+5% Royaume-Uni');
   if(weapon){
    assert.match(gear,/data-rich-tooltip/);
    assert.match(gear,/\+10 % de chances de réussite/);

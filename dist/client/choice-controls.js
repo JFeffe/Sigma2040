@@ -1,4 +1,4 @@
-import {flag} from './ui.js?v=250';
+import {flag,icon} from './ui.js?v=251';
 
 const controls=new WeakMap();
 
@@ -26,7 +26,11 @@ function updateSelection(select,view){
 function selectOption(select,view,button){
  if(button.disabled)return;
  const index=Number(button.dataset.index);
- if(select.selectedIndex===index)return;
+ if(select.selectedIndex===index){
+  const route=select.closest('.deployment-route');
+  if(route){route.open=false;route.querySelector('summary').focus({preventScroll:true});}
+  return;
+ }
  const scope=select.closest('dialog')||document;
  const replacement=select.id?'#'+CSS.escape(select.id):select.hasAttribute('data-country-target')?'[data-country-target]':null;
  select.selectedIndex=index;
@@ -34,7 +38,11 @@ function selectOption(select,view,button){
  select.dispatchEvent(new Event('change',{bubbles:true}));
  if(!button.isConnected&&replacement){
   const next=scope.querySelector(replacement);
-  if(next instanceof HTMLSelectElement)focusChoice(next);
+  if(next instanceof HTMLSelectElement){
+   const closed=next.closest('details:not([open])');
+   if(closed)closed.querySelector('summary')?.focus({preventScroll:true});
+   else focusChoice(next);
+  }
  }
 }
 
@@ -72,6 +80,7 @@ function enhance(select){
    const emblem=document.createElement('span');emblem.className='country-option-flag';emblem.setAttribute('aria-hidden','true');
    emblem.innerHTML=flag(option.value);button.append(emblem);
   }
+  if(option.dataset.choiceIcon)button.insertAdjacentHTML('beforeend',icon(option.dataset.choiceIcon));
   button.append(option.dataset.choiceName||option.label.trim());
   choices.append(button);
  }

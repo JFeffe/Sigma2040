@@ -1,13 +1,13 @@
-import {isCooperative,visibleTeam} from './cooperative.js?v=250';
-import * as E from './engine.js?v=250';
-import {ACTIONS,COUNTRY,ROSTER,STAT_NAMES} from './data.js?v=250';
-import {agentLocation} from './agent-location.js?v=250';
-import {agentReadings} from './agent-readings.js?v=250';
-import {fullBody} from './visuals.js?v=250';
-import {availability} from './presentation.js?v=250';
-import {statActions} from './recruit-selection.js?v=250';
-import {proofTitle} from './intelligence.js?v=250';
-import {campaignHeading,esc,icon,button,portrait,nationalityFlags,talentBadge,sortedTalents,weaponStatus,regionalBonusLabels} from './ui.js?v=250';
+import {isCooperative,visibleTeam} from './cooperative.js?v=251';
+import * as E from './engine.js?v=251';
+import {ACTIONS,COUNTRY,ROSTER,STAT_NAMES} from './data.js?v=251';
+import {agentLocation} from './agent-location.js?v=251';
+import {agentReadings} from './agent-readings.js?v=251';
+import {fullBody} from './visuals.js?v=251';
+import {availability} from './presentation.js?v=251';
+import {statActions} from './recruit-selection.js?v=251';
+import {proofTitle} from './intelligence.js?v=251';
+import {campaignHeading,esc,icon,button,portrait,nationalityFlags,talentBadge,sortedTalents,weaponStatus,regionalBonusLabels} from './ui.js?v=251';
 
 const statIcons=['scan','target','shield'];
 
@@ -20,9 +20,12 @@ export function agentCapabilities(a,className='floating-agent-stats'){
  </span>`;
 }
 
-export function agentProfileCard(s,a){
+export function agentProfileCard(s,a,{showCity=false,orderSheet=false}={}){
  const status=availability(a),allied=a.faction!==s.player;
  const talents=sortedTalents(a).map(talentBadge).join('');
+ const traits=`${agentCapabilities(a)}
+   <div class="floating-agent-gear">${weaponStatus(a.weapon,{focusable:true})}${regionalBonusLabels(a,s.operationCountries)}</div>
+   <div class="talents" role="group" aria-label="Talents">${talents}</div>`;
  return `<div class="agent-profile-card">
   <figure class="personnel-portrait-stage"><div class="agent-profile-portrait">${fullBody(a,{profile:true})}</div></figure>
   <div class="floating-agent-facts agent-profile-facts">
@@ -30,15 +33,13 @@ export function agentProfileCard(s,a){
     <h2>${esc(a.name)} <span class="agent-nationality">${nationalityFlags(a)}</span></h2>
     <p>${esc(a.role)}</p>
    </header>
-   ${agentLocation(a,{compact:true,pin:true})}
+   ${agentLocation(a,{compact:true,pin:true,showCity})}
    <div class="floating-agent-status">
     <span class="availability ${status.kind}">${esc(status.label)}</span>
     ${allied?'<span class="floating-agent-partner" title="Partenaire : consultation uniquement"><span aria-hidden="true">Partenaire</span><span class="sr-only">Partenaire : consultation uniquement</span></span>':''}
    </div>
    ${agentReadings(a)}
-   ${agentCapabilities(a)}
-   <div class="floating-agent-gear">${weaponStatus(a.weapon,{focusable:true})}${regionalBonusLabels(a,s.operationCountries)}</div>
-   <div class="talents" role="group" aria-label="Talents">${talents}</div>
+   ${orderSheet?`<div class="order-profile-traits">${traits}</div>`:traits}
   </div>
  </div>`;
 }

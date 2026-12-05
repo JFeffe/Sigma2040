@@ -12,6 +12,7 @@ import {draftScreen,draftCandidate} from '../dist/client/draft-ui.js';
 import {missionCostsMarkup} from '../dist/client/operations-ui.js';
 import {missionCards,missionRevealMarkup} from '../dist/client/mission-reveal.js';
 import {gameShell} from '../dist/client/shell.js';
+import {CURRENT_REGION_RULES} from '../dist/client/operation-regions.js';
 
 const powers=COUNTRIES.filter(c=>c.power).map(c=>c.id),token=i=>'draft-player-token-0000000'+i;
 function lobby(count=2,observer=false,gameMode='regular'){const r=newRoom('draft-room-00000000000179','draft-invite-00000000179',token(0),'Hôte','FR',gameMode);if(observer)send(r,r.members[0],'observer',{observer:true});for(let i=1;i<count+(observer?1:0);i++)joinRoom(r,{invite:r.invite,token:token(i),name:'Joueur '+i});return r;}
@@ -140,7 +141,7 @@ test('Actual solo setup handlers draft four agents, reorder chief and save the c
  let pending;
  const context={
   setupDifficulty:'normal',setupMode:'advanced',setupMap:null,setupDraft:null,setupConfirmed:false,
-  setupDraftCandidate:null,setupCountry:'FR',setupAgents:[],E,usesDraft,createDraft,draftCountry,
+  setupDraftCandidate:null,setupCountry:'FR',setupAgents:[],E,usesDraft,createDraft,draftCountry,CURRENT_REGION_RULES,
   pickDraftAgent,advanceNpcDraft,reorderTeam,draftCandidate,render:()=>{},toast:()=>{},AI_LEVELS:{},state:null,
   saves:{slots:[],async refresh(){}},
   firstFreeCampaignSlot:()=>2,
@@ -169,6 +170,7 @@ test('Actual solo setup handlers draft four agents, reorder chief and save the c
  await pending;
  assert.equal(context.state.agents.length,16);
  assert.equal(context.state.gameMode,'advanced');
+ assert.equal(context.state.regionRules,CURRENT_REGION_RULES);
  assert.equal(E.team(context.state).find(a=>a.chief).id,chosen);
 });
 

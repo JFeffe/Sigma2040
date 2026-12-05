@@ -1,9 +1,9 @@
 {
   "name": "shadow-mandate-2040",
-  "version": "0.250.0",
+  "version": "0.251.0",
   "private": true,
   "type": "module",
-  "main": "desktop/main.mjs",
+  "main": "resources/app/main.cjs",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "dev": "vite",

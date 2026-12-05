@@ -1,19 +1,19 @@
-import {mapCountryName} from './globe-country-names.js?v=250';
-import {flightRoute} from './flight-routes.js?v=250';
-import {localizeContent,translateText} from './localization.js?v=250';
-import {mapCountries,countryOnMap,activeRegionalCountry} from './operation-map.js?v=250';
-import {operationRegion} from './operation-regions.js?v=250';
-import {countryRegionState,countryView,countryViewLabel,nextCountryView,globeRegionTags} from './globe-regions.js?v=250';
-import {renderRatio,terrainLimit} from './graphics.js?v=250';
-import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=250';
-import {readGlobeAppearance,toggleGlobeAppearance,orbitalGlobeBase,starField,polarMarkup,polarIce,reliefMarkup,radarMarkup,orbitalTracks,orbitalSatellites,mountOrbitalGlobe,supportActivityBadge} from './orbital-globe.js?v=250';
-import {COOPERATION} from './cooperation.js?v=250';
-import {paintSignals,signalSnapshot} from './feedback.js?v=250';
-import {domeRaw,limitDome} from './dome-projection.js?v=250';
-import {COUNTRY} from './data.js?v=250';
-import {team,knownTargets,visiblePlots,cyberStatus,hasSafehouse,travelInProgress,moduleSlots,headquartersOccupants} from './engine.js?v=250';
-import {icon,esc} from './ui.js?v=250';
-import {agentMapMarkers,mapAgents,mapSightings,OBSERVER_COLORS} from './map-markers.js?v=250';
+import {mapCountryName} from './globe-country-names.js?v=251';
+import {flightRoute} from './flight-routes.js?v=251';
+import {localizeContent,translateText} from './localization.js?v=251';
+import {mapCountries,countryOnMap,activeRegionalCountry} from './operation-map.js?v=251';
+import {hasRegionalRules,operationRegion} from './operation-regions.js?v=251';
+import {countryRegionState,countryView,countryViewLabel,nextCountryView,globeRegionTags} from './globe-regions.js?v=251';
+import {renderRatio,terrainLimit} from './graphics.js?v=251';
+import {requestGameFrame,cancelGameFrame} from './frame-clock.js?v=251';
+import {readGlobeAppearance,toggleGlobeAppearance,orbitalGlobeBase,starField,polarMarkup,polarIce,reliefMarkup,radarMarkup,orbitalTracks,orbitalSatellites,mountOrbitalGlobe,supportActivityBadge} from './orbital-globe.js?v=251';
+import {COOPERATION} from './cooperation.js?v=251';
+import {paintSignals,signalSnapshot} from './feedback.js?v=251';
+import {domeRaw,limitDome} from './dome-projection.js?v=251';
+import {COUNTRY} from './data.js?v=251';
+import {team,knownTargets,visiblePlots,cyberStatus,hasSafehouse,travelInProgress,moduleSlots,headquartersOccupants} from './engine.js?v=251';
+import {icon,esc} from './ui.js?v=251';
+import {agentMapMarkers,mapAgents,mapSightings,OBSERVER_COLORS} from './map-markers.js?v=251';
 export const createCamera=()=>({lon:25,lat:18,k:1,mode:'globe',yaw:0,pitch:0,panX:0,panY:0,expanded:false,foreign:false,foreignAvailable:false,regionLabels:false,countryView:'active',appearance:readGlobeAppearance(),orbitalTime:0});
 export function constrain(c){
  const latLimit=usesOrbitalGlobe(c)?90:80;
@@ -157,7 +157,7 @@ export function syncCameraTurn(camera,state,room='solo'){
  camera.turnKey=key;
  camera.foreignAvailable=available;
 }
-export function renderMap(s,selected,world,camera){context={s,selected,world};return `<div class="cartography ${camera.foreign===false?'foreign-hidden':''} ${camera.expanded?'map-expanded':''}${usesOrbitalGlobe(camera)?' orbital-view':''}"${s.regionRules===1?` data-country-view="${countryView(camera)}"`:''} ${camera.expanded?'role="dialog" aria-modal="true" aria-label="Carte agrandie"':''}>
+export function renderMap(s,selected,world,camera){context={s,selected,world};return `<div class="cartography ${camera.foreign===false?'foreign-hidden':''} ${camera.expanded?'map-expanded':''}${usesOrbitalGlobe(camera)?' orbital-view':''}"${hasRegionalRules(s.regionRules)?` data-country-view="${countryView(camera)}"`:''} ${camera.expanded?'role="dialog" aria-modal="true" aria-label="Carte agrandie"':''}>
  <div class="map-stage">${starField}<canvas class="earth-canvas" aria-hidden="true"></canvas><svg id="strategicMap" class="strategic-map" role="group" tabindex="0" aria-label="${camera.mode==='dome'?'Dôme interactif. Glisser pour orienter, ou déplacer après zoom.':'Globe interactif. Glisser pour tourner.'} Flèches pour déplacer. Plus et moins pour zoomer."></svg><p class="globe-loading" role="status">Chargement du globe…</p></div>
  </div>`;}
 export function mountMap(camera,getSelected,rerender){
@@ -193,10 +193,11 @@ export function mountMap(camera,getSelected,rerender){
   const active=f.country&&countryOnMap(s,f.country.id);
   const region=regionStates[i]?.region;
   const tooltip=region?name+' · '+esc(translateText(region.name)):name;
-  return active?`<path class="globe-country strategic" data-globe-role="${roleOnGlobe(f.country,s.player)}" data-cmd="map-country" data-id="${f.country.id}" data-country-tooltip="${tooltip}" aria-label="${name}"></path>`:
+  const color=region?` style="--region-color:${region.color};--orbital-land:url(#orbital-region-${region.id})"`:'';
+  return active?`<path class="globe-country strategic" data-globe-role="${roleOnGlobe(f.country,s.player)}" data-cmd="map-country" data-id="${f.country.id}" data-country-tooltip="${tooltip}" aria-label="${name}"${color}></path>`:
    `<path class="globe-country" data-globe-role="outside" data-country-tooltip="${name}" aria-label="${name}"></path>`;
  }).join('');
- const regionOutlines=regionStates.map((entry,index)=>entry?`<path data-feature-index="${index}" data-region-id="${entry.region.id}" data-region-state="${entry.kind}"/>`:'').join('');
+ const regionOutlines=regionStates.map((entry,index)=>entry?`<path data-feature-index="${index}" data-region-id="${entry.region.id}" data-region-state="${entry.kind}" style="--region-color:${entry.region.color}"/>`:'').join('');
  const plots=visiblePlots(s),targets=knownTargets(s);
   svg.innerHTML=`${orbitalGlobeBase}<path class="globe-outline"/><g class="globe-countries">${paths}</g>${polarMarkup}${radarMarkup}${reliefMarkup}<path class="globe-grid"/><g class="globe-region-outlines" aria-hidden="true">${regionOutlines}</g>${orbitalTracks}<g class="globe-routes"></g><g class="orbital-travel" aria-hidden="true"></g><path class="pin-label-tether" aria-hidden="true"/><path class="pin-label-tether selected-country-tether" aria-hidden="true"/><g class="globe-pins">${mapCountries(s).map(c=>countryPin(s,c,plots,targets)).join('')}</g><g class="globe-agents">${agentMapMarkers(s)}</g><g class="globe-region-tags">${globeRegionTags(s)}</g>${headquartersMarker(s)}${orbitalSatellites(moduleSlots(s))}`;
  localizeContent(svg);
@@ -204,7 +205,7 @@ export function mountMap(camera,getSelected,rerender){
  const outlineLayer=svg.querySelector('.globe-region-outlines');
  const outlines=[...outlineLayer.children].map(el=>({el,index:Number(el.dataset.featureIndex)}));
  const regionTags=[...svg.querySelectorAll('.globe-region-tag')].map(el=>{
-  const region=operationRegion(el.dataset.regionId);
+  const region=operationRegion(el.dataset.regionId,s.regionRules);
   return {el,region,active:activeRegionalCountry(s,region),box:el.querySelector('.globe-region-tag-box'),leader:el.querySelector('.globe-region-leader')};
  });
  const travelAgents=mapAgents(s).filter(a=>a.task&&['travel','sneak'].includes(a.task.type));
